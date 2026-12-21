@@ -1,0 +1,1811 @@
+# English source <TAB> translation; generated from the hand-written master table.
+Reset	リセット
+Stop	停止
+Baby Blue	ベビーブルー
+90s Sneakers	90年代スニーカー
+Anklets	アンクレット
+Aviators	アビエーター
+Backpacks	バックパック
+Bargain Sneakers	格安スニーカー
+Baseball Caps	ベースボールキャップ
+Basic Runners	ベーシックランニングシューズ
+Basic Slides	ベーシックサンダル
+Boots	ブーツ
+Bracelets	ブレスレット
+Bras	ブラ
+Cargo Pants	カーゴパンツ
+Cargo Shorts	カーゴショーツ
+Crop Tops	クロップトップス
+Denim Shorts	デニムショーツ
+Earrings	イヤリング
+Flat Brim Caps	フラットブリムキャップ
+Flip Flops	ビーチサンダル
+Football Jerseys	フットボールジャージ
+Goggles	ゴーグル
+Halter Neck Tops	ホルターネックトップス
+Headphones	ヘッドホン
+Heels	ヒール
+Helmets	ヘルメット
+High Top Sneakers	ハイトップスニーカー
+Hoodies	フーディー
+In-Ear Headphones	カナル型イヤホン
+Jackets	ジャケット
+Jeans	ジーンズ
+Leather Pants	レザーパンツ
+Long Sleeve Tops	長袖トップス
+Mini Skirts	ミニスカート
+Mom Jeans	マムジーンズ
+Necklaces	ネックレス
+Neckwear	ネックウェア
+Other Hair	その他の髪型
+Other Hats	その他の帽子
+Other Shoes	その他の靴
+Other Tops	その他のトップス
+Over-Ear Headphones	オーバーイヤーヘッドホン
+Pants	パンツ
+Piercings	ピアス
+Retro Sneakers	レトロスニーカー
+Rings	リング
+Sandals	サンダル
+Shirts	シャツ
+Shorts	ショーツ
+Signature Hairstyles	シグネチャーヘアスタイル
+Skirts	スカート
+Sneakers	スニーカー
+Souvenir Baseball Caps	お土産ベースボールキャップ
+Special Hairstyles	スペシャルヘアスタイル
+Spectacles	眼鏡
+Sports Bras	スポーツブラ
+Sports Pants	スポーツパンツ
+Sports Shorts	スポーツショーツ
+Standard Hairstyles	スタンダードヘアスタイル
+Suit Pants	スーツパンツ
+Sunglasses	サングラス
+Sweatshirts	スウェット
+Swim Shorts	スイムショーツ
+T-Shirts	Tシャツ
+Tank Tops	タンクトップ
+Tennis Shoes	テニスシューズ
+Undies	下着
+Vintage Eyewear	ヴィンテージアイウェア
+Watches	時計
+Mods	MOD
+Browse	ブラウズ
+Menu	メニュー
+Search	検索
+Favorites	お気に入り
+Settings	設定
+Keyboard Shortcuts	キーボードショートカット
+Player	プレイヤー
+Weapons	武器
+Vehicles	車両
+Teleport	テレポート
+World	ワールド
+Find anything	何でも検索
+Type to search	入力して検索
+Choose a letter	文字を選択
+No matches	一致なし
+Press F on any item to pin it	項目を選んで F でピン留め
+Press Y on any item to pin it	項目を選んで Y でピン留め
+Left / Right to choose    A to add    Down for results	左右で選択    Aで追加    下で結果
+Search pages, settings, vehicles and weapons	ページ、設定、車両、武器を検索
+CLOSE	閉じる
+OPEN	開く
+BACK	戻る
+FAV	お気に入り
+UNFAV	解除
+SET KEYBIND	キー割り当て
+REMOVE	削除
+REBIND	再割り当て
+On	オン
+Off	オフ
+Not Available	利用不可
+No image	画像なし
+Apply	適用
+Equip	装備
+EQUIP	装備
+Spawn	スポーン
+SPAWN	スポーン
+SPAWN + DRIVE	スポーン + 運転
+GO	移動
+SAVE	保存
+RELEASE	解放
+RESET	リセット
+CLEAR	クリア
+APPLY	適用
+Inspect	検査
+Bring	呼び寄せ
+No attachments	アタッチメントなし
+Hold the weapon	武器を装備
+Stock	標準
+None	なし
+Custom	カスタム
+Game	ゲーム
+Default	デフォルト
+Drunk	酔っ払い
+Injured	負傷
+Auto	自動
+Small	小
+Standard	標準
+Large	大
+Menu Scale	メニューサイズ
+Language	言語
+Button Icons	ボタンアイコン
+Reset to Defaults	デフォルトに戻す
+Reset everything	すべてリセット
+Press again to reset everything	もう一度押してすべてリセット
+Press a key...	キーを押してください...
+No keybinds yet. Press X (K) on any row to add one.	キー割り当てはありません。行で X (K) を押して追加
+RB + Right	RB + 右
+LB + RB	LB + RB
+LS + RS	LS + RS
+RB + Left	RB + 左
+Open Menu	メニューを開く
+Open Menu (Keyboard)	メニューを開く（キーボード）
+Open Menu (Controller)	メニューを開く（コントローラー）
+Keybinds	キー割り当て
+Press key… (Esc = Cancel)	キーを押してください…（Esc = キャンセル）
+Press combo… (B = Cancel)	ボタンの組み合わせを押してください…（B = キャンセル）
+Hold LB/RB/LT/RT + button	LB/RB/LT/RT を押しながらボタン
+Already used by Menu Open. Esc = Cancel	メニューを開くで使用中。Esc = キャンセル
+Already used by Menu Open. B = Cancel	メニューを開くで使用中。B = キャンセル
+Press again to confirm (changes save)	もう一度押して確定（変更を保存）
+Confirm	確定
+Open All	すべて開く
+Close All	すべて閉じる
+Driver	運転席
+Passenger	助手席
+Hood	ボンネット
+Trunk	トランク
+Left	左
+Right	右
+Hazards	ハザード
+Unlocked	ロック解除
+Locked	ロック中
+High Beam	ハイビーム
+Normal	通常
+Level 1	レベル 1
+Level 2	レベル 2
+Level 3	レベル 3
+Male	男性
+Female	女性
+Outfits	衣装
+Tops	トップス
+Bottoms	ボトムス
+Shoes	靴
+Accessories	アクセサリー
+Hats	帽子
+Glasses	メガネ
+Gloves	手袋
+Bags	バッグ
+Jewellery	ジュエリー
+Masks	マスク
+Socks	靴下
+Hair	髪型
+Presets	プリセット
+Manage	管理
+Save Current Settings	現在の設定を保存
+Save	保存
+Delete All Presets	すべてのプリセットを削除
+Delete all	すべて削除
+Press again to delete	もう一度押して削除
+No presets saved yet	保存されたプリセットはありません
+Load	読み込み
+Overwrite	上書き
+Delete	削除
+Rename	名前を変更
+Locations	場所
+Search Locations	場所を検索
+Actions	アクション
+Regions	地域
+Search by name or district	名前または地区で検索
+Counties & Wilderness	郡と荒野
+Keys & Islands	キーズと島々
+Towns	タウン
+Vice Beach	Vice Beach
+Vice City	Vice City
+Businesses & Other	企業・その他
+Emergency & Government	緊急・政府
+Entertainment & Leisure	娯楽・レジャー
+Food & Drink	飲食
+Gas Stations	ガソリンスタンド
+Homes & Apartments	住宅・アパート
+Hotels & Motels	ホテル・モーテル
+Industrial & Utilities	産業・公共施設
+Nature & Landmarks	自然・名所
+Services	サービス
+Shops	ショップ
+Transport	交通
+closed	閉鎖
+enterable	入れる
+unconfirmed	未確認
+under-construction	建設中
+Animations	アニメーション
+Dances	ダンス
+Emotes	エモート
+Gestures	ジェスチャー
+Sit & Lie	座る・横になる
+Fitness	フィットネス
+Work	仕事
+Sports & Tricks	スポーツ・技
+Misc	その他
+Playback	再生
+Controls	操作
+Stop Animation	アニメーション停止
+Loop	ループ
+Upper Body Only	上半身のみ
+Clear	クリア
+Play	再生
+Playing	再生中
+Stop active animation and clear ped tasks	再生中のアニメーションを停止しペットのタスクをクリア
+Repeat animation until stopped	停止するまでアニメーションを繰り返す
+Walk around while playing	再生中も歩き回る
+Hip Hop, Latin, Rock, Techno, Twerk & Club	ヒップホップ、ラテン、ロック、テクノ、トワーク、クラブ
+Cheers, poses, drinks, smoke, phone & idles	歓声、ポーズ、飲み物、喫煙、電話、待機
+Hand signs, nods, shrugs & expressions	ハンドサイン、うなずき、肩すくめ、表情
+Chairs, benches, beach, ground, lean & kneel	椅子、ベンチ、ビーチ、地面、もたれ掛かり、膝立ち
+Pushups, curls, gym machines & stretches	腕立て伏せ、カール、ジム機器、ストレッチ
+Cleaning, tools, cooking, shop & guard jobs	掃除、工具、料理、店員、警備
+Flips, dives, golf, basketball & fishing	宙返り、ダイブ、ゴルフ、バスケ、釣り
+ATMs, showers, reading, laptop & daily life	ATM、シャワー、読書、ノートPC、日常生活
+ESP	ESP
+ESP Mode	ESPモード
+ESP Range	ESP範囲
+Box Style	ボックススタイル
+Box Proportions	ボックス比率
+Labels	ラベル
+Colour Theme	カラーテーマ
+People	人物
+All	すべて
+25 m	25 m
+50 m	50 m
+100 m	100 m
+200 m	200 m
+300 m	300 m
+500 m	500 m
+Corners	コーナー
+Full Box	フルボックス
+Glow Corners	光るコーナー
+Natural	自然
+Slim	スリム
+Tall	背が高い
+Basic	基本
+Detailed	詳細
+Tactical	タクティカル
+Soft	ソフト
+High Contrast	ハイコントラスト
+Weapons Anywhere	どこでも武器
+Chest Physics	胸の物理
+Butt Physics	お尻の物理
+Low	低
+High	高
+Max	最大
+Health	ヘルス
+Movement	移動
+Look	ルック
+Wanted	手配度
+NoClip	NoClip
+Freecam	フリーカム
+Protection	プロテクション
+Vitals	バイタル
+On Foot	徒歩
+Water	水
+Physics	物理
+Speed	スピード
+Camera	カメラ
+Controller	コントローラー
+Body	ボディ
+Clothing	服装
+More Clothing	その他の服
+Active	有効
+Sprint Speed	スプリント速度
+Fast Multiplier	高速倍率
+Slow Multiplier	低速倍率
+Sprint Toggle	スプリント切替
+Field of View	視野
+Mouse Sensitivity	マウス感度
+Controller Sensitivity	コントローラー感度
+Stick Deadzone	スティックのデッドゾーン
+Invert Y	Y軸反転
+Freeze Player	プレイヤーを固定
+Block Idle Camera	待機カメラをブロック
+Sync Hair	髪を同期
+NPCs Ignore Slung Guns	NPCが携行武器を無視
+Undress	脱衣
+No Hat	帽子なし
+No Glasses	メガネなし
+Invincible	無敵
+Never Wanted	手配されない
+Wanted Level	手配度レベル
+Restore Vitals	バイタル回復
+Bullets	銃弾
+Fire	火災
+Explosions	爆発
+Falls & Crashes	転落と衝突
+Melee	近接
+Keep Vitals Full	バイタルを満タンに
+Run Speed	走行速度
+Super Jump	スーパージャンプ
+Never Ragdoll	ラグドール無効
+Unlimited Stamina	スタミナ無限
+Fast Swim	高速水泳
+Unlimited Breath	息切れなし
+No Gravity	重力なし
+No Collision	衝突なし
+Launch Up	上空へ発射
+Freeze Yourself	自分を固定
+Size	サイズ
+Stance	スタンス
+Physique	体格
+Opacity	不透明度
+Clean Up	整える
+Random	ランダム
+Unlimited Special Ability	スペシャルアビリティ無限
+Add Cash	現金追加
+Nearby NPCs	近くのNPC
+No items for this character	このキャラクターのアイテムなし
+Apply Physique	体格を適用
+Restore Physique	体格を復元
+Restore	復元
+Weight	体重
+Body / Muscle	筋肉
+Saved in game; updates after sleep	ゲーム内に保存。睡眠後に更新
+Writes to save; visible after sleep/reload	セーブに書き込み。睡眠/再読み込み後に反映
+Writes back first values from this session	このセッションの最初の値を書き戻す
+Press again to apply (writes to save)	もう一度押して適用（セーブに書き込み）
+Searching…	検索中…
+Searching body stats…	体格データを検索中…
+Stop When Moving	移動時に停止
+Cancel full-body animation when you move	移動すると全身アニメーションをキャンセル
+Hip Hop	ヒップホップ
+Latin	ラテン
+Rock	ロック
+Techno & EDM	テクノ＆EDM
+Club & Groove	クラブ＆グルーヴ
+Twerk & Pole	トワーク＆ポール
+Cheers & Social	乾杯＆交流
+Food, Drink & Smoke	食事・飲酒・喫煙
+Phone & Camera	電話＆カメラ
+Moods & Idles	気分＆待機
+Insults & Aggro	侮辱＆挑発
+Nods & Head	うなずき＆頭
+Waves & Greetings	手を振る＆挨拶
+Shrugs & Expressive	肩すくめ＆表現
+Police	警察
+Sitting	座る
+Lying & Beach	横になる・ビーチ
+Leaning	もたれる
+Kneel & Squat	ひざまずき＆しゃがみ
+Bodyweight & Warmup	自重＆ウォームアップ
+Free Weights	フリーウェイト
+Gym Machines & Bars	ジムマシン＆バー
+Cleaning	掃除
+Construction & Repair	建設＆修理
+Lawn & Garden	芝生＆庭
+Food & Retail	食事＆接客
+Security & Guard	セキュリティ＆警備
+Flips	宙返り
+Dives	ダイブ
+Reading & Tech	読書＆テクノロジー
+Street & Errands	街頭＆用事
+Water & Wash	水辺＆洗浄
+Bodyweight, free weights & gym machines	自重、フリーウェイト、ジムマシン
+Chairs, benches, beach, leaning & kneeling	椅子、ベンチ、ビーチ、もたれ・ひざまずき
+Cheers, drinks, smoke, phone, moods & idles	乾杯、飲み物、喫煙、電話、気分＆待機
+Cleaning, construction, lawn, retail & guard	掃除、建設、芝生、接客＆警備
+Insults, nods, waves, shrugs & police	侮辱、うなずき、手を振る、肩すくめ＆警察
+Hip Hop, Latin, Rock, Techno, Club & Twerk	ヒップホップ、ラテン、ロック、テクノ、クラブ＆トワーク
+Sports, flips & acrobatic dives	スポーツ、宙返り＆アクロバットダイブ
+Reading, tech, errands & water	読書、テクノロジー、用事＆水辺
+Colour	色
+Health Bar	ヘルスバー
+Range	範囲
+Show	表示
+People & Vehicles	人物＆車両
+Name & Distance	名前＆距離
+Name	名前
+Super	スーパー
+Sports	スポーツ
+Sports Classics	スポーツクラシック
+Muscle	マッスル
+Coupes & Sedans	クーペとセダン
+SUVs & Pickups	SUVとピックアップ
+Off-Road	オフロード
+Motorcycles & Bicycles	バイクと自転車
+Vans & Buses	バンとバス
+Industrial & Utility	産業用・実用車
+Emergency & Military	緊急・軍用
+Police & Service	警察・業務
+Boats	ボート
+Helicopters	ヘリコプター
+Planes	飛行機
+Special Versions	特別仕様
+Spawn Vehicle	車両をスポーン
+Current Vehicle	現在の車両
+Toggles	トグル
+Workshop	ワークショップ
+Paint	ペイント
+Neon Lights	ネオン
+Customize	カスタマイズ
+Performance	性能
+Ownership	所有権
+Vehicle	車両
+Last Vehicle	最後の車両
+Garage	ガレージ
+Categories	カテゴリ
+Spawn Inside	車内でスポーン
+Bring Last Vehicle	最後の車両を呼ぶ
+Explode Last Vehicle	最後の車両を爆破
+Repair	修理
+Flip Upright	起こす
+Wash	洗車
+Hard Stop	急停止
+Engine	エンジン
+Lights	ライト
+Doors	ドア
+Indicators	ウインカー
+Lock Doors	ドアをロック
+Fill Tanks	タンクを満タンに
+Waypoint Driving	ウェイポイント走行
+Delete Current Vehicle	現在の車両を削除
+No Vehicle Damage	車両ダメージなし
+Auto Repair	自動修理
+Keep Clean	汚れを防ぐ
+Keep Engine Running	エンジン稼働維持
+No Vehicle Gravity	車両の重力なし
+Body Color	ボディカラー
+Accent Color	アクセントカラー
+Cycle Body Color	ボディカラー切替
+Underglow	アンダーグロー
+Strip 1	ストリップ 1
+Strip 2	ストリップ 2
+Strip 3	ストリップ 3
+Strip 4	ストリップ 4
+Body Design	ボディデザイン
+Extra Parts	追加パーツ
+Cabin Light	室内灯
+Cover in Dirt	汚れを付ける
+Keep Tanks Full	タンクを満タン維持
+Engine Power	エンジン出力
+Speed Boost	スピードブースト
+Boost on Horn	クラクションでブースト
+Reduced Grip	グリップ低下
+Speed Limit	速度制限
+Max Performance	最大性能
+Max Power on Spawn	スポーン時に最大出力
+Mark Owned (session)	所有として記録（セッション）
+Clean Stolen Vehicle	盗難車の追跡を解除
+Removes tracker and clears all wanted stars	追跡装置を外し、手配度をすべて解除します
+Get in a vehicle first	先に車両に乗ってください
+Vehicle cleaned	車両の追跡を解除しました
+Vehicle already clean	車両はすでに追跡対象外です
+Tracker removal unconfirmed	追跡装置の取り外しを確認できません
+Vehicle cleanup incomplete	車両の追跡解除が未完了です
+Affects Wanted Level	手配度に影響
+Inspect Garage (read-only)	ガレージを確認（読み取り専用）
+Make It Mine (changes save)	自分のものにする（変更を保存）
+Puncture Protection	パンク防止
+Seat Belt	シートベルト
+Prevent Bike Falls	バイクの転倒防止
+Enable All	すべて有効
+Disable All	すべて無効
+Armory	武器庫
+Handguns	ハンドガン
+SMGs	SMG
+Rifles	ライフル
+Shotguns	ショットガン
+Marksman	マークスマン
+Heavy	ヘビー
+Throwables	投擲武器
+Loadout	装備構成
+Attachments	アタッチメント
+Suppressor	サプレッサー
+Muzzle	マズル
+Optic	光学サイト
+Magazine	マガジン
+Grip	グリップ
+Light	ライト
+Barrel	バレル
+Handguard	ハンドガード
+Iron Sight	アイアンサイト
+Receiver	レシーバー
+Trigger	トリガー
+Bolt	ボルト
+Slide	スライド
+Magwell	マグウェル
+Saddle	サドル
+Forend	フォレンド
+Other	その他
+Ammo	弾薬
+Damage	ダメージ
+Tools	ツール
+When Equipping	装備時
+Weapon in Hand	手に持った武器
+Inventory	インベントリ
+Fully Kitted	フルカスタム
+Kit Out	装備させる
+Strip Attachments	アタッチメントを外す
+Finish	仕上げ
+Refill Ammo	弾薬補給
+Drop Weapon in Hand	手の武器を落とす
+Clear Inventory	インベントリを空にする
+Endless Ammo	弾薬無限
+No Reload	リロード不要
+Explosive Rounds	炸裂弾
+Incendiary Rounds	焼夷弾
+One-Shot Takedown	一撃撃破
+Melee Boost	近接強化
+Warp Shot	ワープショット
+Auto Suppressor	自動サプレッサー
+Graphite	グラファイト
+Silver	シルバー
+Gold	ゴールド
+Bronze	ブロンズ
+Emerald	エメラルド
+Crimson	クリムゾン
+Midnight	ミッドナイト
+Teleport to Waypoint	ウェイポイントへテレポート
+Teleport to Last Vehicle	最後の車両へテレポート
+Teleport Forward	前方へテレポート
+Back to Previous Position	前の位置へ戻る
+Save Current Location	現在位置を保存
+Saved Locations	保存した場所
+Location unavailable	場所は利用不可
+Location	場所
+Go	移動
+Delete?	削除しますか？
+Time	時間
+Weather	天気
+NPCs	NPC
+Bodyguards	ボディガード
+Traffic & Population	交通と人口
+Hour	時
+Minute	分
+Morning  07:00	朝  07:00
+Noon  12:00	昼  12:00
+Evening  18:00	夕方  18:00
+Night  00:00	夜  00:00
+Freeze Time	時間を停止
+Clock Speed	時計速度
+Weather Type	天気の種類
+Keep Weather	天気を維持
+Release Weather	天気を解除
+Character	キャラクター
+Spawn NPC	NPCをスポーン
+Guard Model	ガードのモデル
+Group Size	グループ人数
+Equipment	装備
+Invincible Guards	無敵のガード
+Recruit Guards	ガードを雇う
+Dismiss All	すべて解散
+Traffic	交通量
+Population	人口
+Gravity	重力
+Game Speed	ゲーム速度
+Reset World	ワールドをリセット
+Sea Level	海面
+Clear Area Radius	エリア消去半径
+Clear Nearby Area	近くのエリアを消去
+Rain	雨
+Vehicle Preview	車両プレビュー
+Sound Test	サウンドテスト
+Armour	????
+Armour Vest	???????
+Bank	??
+Bank Amount	?????
+Cash	??
+Cash Amount	?????
+Everyone Ignores You	????????
+Explosive Landing	????
+Jump	????
+Jump Height	???????
+Remove Armour Vest	??????????
+First Person	一人称
+In Vehicles	車両内
+View	表示
+View: Off	表示: オフ
+View: Finding camera…	表示: カメラを検索中…
+View: First person	表示: 一人称
+View: Switching…	表示: 切り替え中…
+View: Paused (freecam)	表示: 一時停止 (フリーカム)
+View: Paused (vehicle)	表示: 一時停止 (車両)
+View: Paused (other first person)	表示: 一時停止 (他の一人称)
+View: Unavailable	表示: 利用不可
+Body Shape	体型
+Body Muscle	筋肉量
+Body Fat	体脂肪
+Apply Body Shape	体型を適用
+Restore Body Shape	体型を元に戻す
+Abdomen	腹部
+Hip Breadth	腰幅
+Hip Position	腰の位置
+Chest Position	胸の位置
+Restore Story Outfit	ストーリー衣装を復元
+Garage full: free a garage spot first	ガレージが満杯です：先にガレージの空きを作ってください
+Get in a vehicle as driver first	まず運転席で車両に乗ってください
+Must be in the driver seat	運転席に座っている必要があります
+Mission vehicle cannot be changed	ミッション車両は変更できません
+Vehicle is already your active personal car	この車両はすでにあなたの有効な個人車両です
+Make It Mine failed: see ModMenu.log	Make It Mine に失敗しました：ModMenu.log を確認してください
+No individual strip parts in this build - use an Underglow style	このビルドには個別のストリップパーツはありません - Underglow スタイルを使用してください
+Freeze Traffic & Peds	交通と歩行者を凍結
+Riot Mode	暴動モード
+Reveal Map (saved in game)	マップを公開（セーブに保存）
+Reveal Map (press again)	マップを公開（もう一度押す）
+Weather Group	天気グループ
+Main	メイン
+Classic	クラシック
+Winter	冬
+Spring	春
+Summer	夏
+Autumn	秋
+Mission	ミッション
+Weather Decides	天気任せ
+Drizzle	霧雨
+Light Rain	小雨
+Heavy Rain	大雨
+Wind	風
+Calm	無風
+Breeze	そよ風
+Windy	風が強い
+Strong	強風
+Gale	疾風
+Snow	雪
+Flurries	小雪
+Medium	中くらい
+Blizzard	吹雪
+Snow Day	雪の日
+Lightning Strike	落雷
+Back to Normal Weather	通常の天気に戻す
+Light Snow	小雪
+Medium Snow	中雪
+Heavy Snow	大雪
+Sky	空
+Effects	エフェクト
+Category	カテゴリ
+Animals	動物
+Birds	鳥類
+Cats	猫
+Dogs	犬
+Fish	魚類
+Other mammals	その他の哺乳類
+Reptiles	爬虫類
+Small species	小動物
+Objects	オブジェクト
+Architecture	建築
+Containers	容器
+Food and drink	飲食物
+Furniture	家具
+Lighting	照明
+Other props	その他の小物
+Plants	植物
+Recreation	娯楽
+Signage	標識
+Street fixtures	道路設備
+Transport equipment	輸送機器
+Encounters	出会い
+Everyday life	日常生活
+Gangs	ギャング
+Hospitality	接客業
+Missions	ミッション
+Named cast	名前付きの人物
+Public safety	公共安全
+Sport and leisure	スポーツとレジャー
+Supporting roles	脇役
+Trades and services	職人とサービス業
+Visitors	訪問者
+Spawner	生成
+Search models	モデルを検索
+Delete last spawned	最後に生成したものを削除
+Delete all spawned	生成したものをすべて削除
+Models	モデル
+DELETE	削除
+Chaos	カオス
+Clock	時計
+Create	作成
+Density	密度
+Environment	環境
+Map	マップ
+People & Traffic	人と交通
+Setup	設定
+Time Flow	時間の流れ
+Time of Day	時間帯
+NPC Hairstyles	NPCの髪型
+Restore Original Hair	元の髪型に戻す
+Named Characters	名前のあるキャラクター
+Braids and Twists	編み込み・ツイスト
+Curly Hair	カールヘア
+Straight Hair	ストレートヘア
+Wavy Hair	ウェーブヘア
+Other Hairstyles	その他の髪型
+NPC HAIRSTYLES	NPCの髪型
+Afro Braided L07 #06	アフロ 編み込み L07 #06
+Afro Braided L08 #07	アフロ 編み込み L08 #07
+Afro Curly L02 #00	アフロ カール L02 #00
+Afro Curly L02 #01	アフロ カール L02 #01
+Afro Curly L02 #03	アフロ カール L02 #03
+Afro Curly L02 #12	アフロ カール L02 #12
+Afro Curly L03 #00	アフロ カール L03 #00
+Afro Curly L03 #02	アフロ カール L03 #02
+Afro Curly L03 #04	アフロ カール L03 #04
+Afro Curly L03 #09	アフロ カール L03 #09
+Afro Curly L03 #10	アフロ カール L03 #10
+Afro Curly L03 #17	アフロ カール L03 #17
+Afro Curly L04 #00	アフロ カール L04 #00
+Afro Curly L04 #09	アフロ カール L04 #09
+Afro Curly L04 #11	アフロ カール L04 #11
+Afro Curly L04 #18	アフロ カール L04 #18
+Afro Curly L05 #00	アフロ カール L05 #00
+Afro Curly L05 #10	アフロ カール L05 #10
+Afro Curly L05 #14	アフロ カール L05 #14
+Afro Curly L05 #15	アフロ カール L05 #15
+Afro Curly L05 #16	アフロ カール L05 #16
+Afro Curly L06 #00	アフロ カール L06 #00
+Afro Curly L06 #05	アフロ カール L06 #05
+Afro Curly L06 #08	アフロ カール L06 #08
+Afro Curly L06 #14	アフロ カール L06 #14
+Afro Curly L06 #16	アフロ カール L06 #16
+Afro Curly L06 #19	アフロ カール L06 #19
+Afro Curly L07 #00	アフロ カール L07 #00
+Afro Curly L07 #13	アフロ カール L07 #13
+Afro Curly L08 #12	アフロ カール L08 #12
+Afropuff Curly L04 #01	アフロパフ カール L04 #01
+Afropuff Curly L05 #03	アフロパフ カール L05 #03
+Afropuff Curly L05 #05	アフロパフ カール L05 #05
+Afropuff Curly L06 #00	アフロパフ カール L06 #00
+Afropuff Curly L06 #02	アフロパフ カール L06 #02
+Afropuff Curly L06 #04	アフロパフ カール L06 #04
+Afropuff Curly L06 #06	アフロパフ カール L06 #06
+Afropuff Curly L07 #00	アフロパフ カール L07 #00
+Ali - Dreadlocks	Ali - ドレッド
+Andrea - Lob	Andrea - ロングボブ
+Andres - Caesar	Andres - シーザー
+Annabelle - Bob	Annabelle - ボブ
+Asher - Flow	Asher - かき上げ
+Baelux - Afro	Baelux - アフロ
+Baelux - Ponytail	Baelux - ポニーテール
+Benedict Halifax - Combover 2	Benedict Halifax - 横分け 2
+Billy - Flow	Billy - かき上げ
+Bob Curly L03 #24	ボブ カール L03 #24
+Bob Curly L04 #19	ボブ カール L04 #19
+Bob Curly L06 #00	ボブ カール L06 #00
+Bob Curly L06 #05	ボブ カール L06 #05
+Bob Curly L06 #12	ボブ カール L06 #12
+Bob Curly L06 #21	ボブ カール L06 #21
+Bob Curly L06 #27	ボブ カール L06 #27
+Bob Curly L06 #28	ボブ カール L06 #28
+Bob Straight L03 #22	ボブ ストレート L03 #22
+Bob Straight L04 #00	ボブ ストレート L04 #00
+Bob Straight L04 #23	ボブ ストレート L04 #23
+Bob Straight L05 #00	ボブ ストレート L05 #00
+Bob Straight L05 #01	ボブ ストレート L05 #01
+Bob Straight L05 #01 (2)	ボブ ストレート L05 #01 (2)
+Bob Straight L05 #02	ボブ ストレート L05 #02
+Bob Straight L05 #07	ボブ ストレート L05 #07
+Bob Straight L05 #17	ボブ ストレート L05 #17
+Bob Straight L05 #25	ボブ ストレート L05 #25
+Bob Straight L06 #00	ボブ ストレート L06 #00
+Bob Straight L06 #00 (2)	ボブ ストレート L06 #00 (2)
+Bob Straight L06 #01	ボブ ストレート L06 #01
+Bob Straight L06 #04	ボブ ストレート L06 #04
+Bob Straight L06 #08	ボブ ストレート L06 #08
+Bob Straight L06 #11	ボブ ストレート L06 #11
+Bob Straight L06 #14	ボブ ストレート L06 #14
+Bob Straight L06 #16	ボブ ストレート L06 #16
+Bob Straight L09 #00	ボブ ストレート L09 #00
+Bob Wavy L04 #25	ボブ ウェーブ L04 #25
+Bob Wavy L05 #00	ボブ ウェーブ L05 #00
+Bob Wavy L05 #13	ボブ ウェーブ L05 #13
+Bob Wavy L05 #20	ボブ ウェーブ L05 #20
+Bob Wavy L06 #00	ボブ ウェーブ L06 #00
+Bob Wavy L06 #03	ボブ ウェーブ L06 #03
+Bob Wavy L06 #06	ボブ ウェーブ L06 #06
+Bob Wavy L06 #15	ボブ ウェーブ L06 #15
+Bob Wavy L06 #18	ボブ ウェーブ L06 #18
+Bob Wavy L07 #00	ボブ ウェーブ L07 #00
+Bob Wavy L07 #09	ボブ ウェーブ L07 #09
+Bob Wavy L08 #10	ボブ ウェーブ L08 #10
+Boobie Ike - Fingerwave	Boobie Ike - フィンガーウェーブ
+Bouffant Curly L04 #01	ブーファン カール L04 #01
+Bouffant Wavy L04 #00	ブーファン ウェーブ L04 #00
+Boxbraid Braided L05 #03	ボックスブレイズ 編み込み L05 #03
+Boxbraid Braided L06 #04	ボックスブレイズ 編み込み L06 #04
+Boxbraid Braided L07 #05	ボックスブレイズ 編み込み L07 #05
+Boxbraid Braided L09 #01	ボックスブレイズ 編み込み L09 #01
+Boxbraid Curly L09 #02	ボックスブレイズ カール L09 #02
+Brian Heder - Receding	Brian Heder - 後退した生え際
+Bun Braided L06 #30	お団子 編み込み L06 #30
+Bun Braided L07 #26	お団子 編み込み L07 #26
+Bun Braided L07 #31	お団子 編み込み L07 #31
+Bun Braided L07 #32	お団子 編み込み L07 #32
+Bun Braided L08 #28	お団子 編み込み L08 #28
+Bun Braided L09 #27	お団子 編み込み L09 #27
+Bun Curly L03 #03	お団子 カール L03 #03
+Bun Curly L03 #11	お団子 カール L03 #11
+Bun Curly L05 #13	お団子 カール L05 #13
+Bun Curly L06 #05	お団子 カール L06 #05
+Bun Curly L06 #23	お団子 カール L06 #23
+Bun Curly L07 #21	お団子 カール L07 #21
+Bun Straight L05 #12	お団子 ストレート L05 #12
+Bun Straight L05 #14	お団子 ストレート L05 #14
+Bun Straight L05 #18	お団子 ストレート L05 #18
+Bun Straight L06 #00	お団子 ストレート L06 #00
+Bun Straight L06 #01	お団子 ストレート L06 #01
+Bun Straight L06 #17	お団子 ストレート L06 #17
+Bun Straight L06 #20	お団子 ストレート L06 #20
+Bun Straight L06 #24	お団子 ストレート L06 #24
+Bun Straight L06 #25	お団子 ストレート L06 #25
+Bun Straight L06 #33	お団子 ストレート L06 #33
+Bun Straight L06 #35	お団子 ストレート L06 #35
+Bun Straight L07 #01	お団子 ストレート L07 #01
+Bun Straight L07 #02	お団子 ストレート L07 #02
+Bun Straight L07 #07	お団子 ストレート L07 #07
+Bun Straight L08 #15	お団子 ストレート L08 #15
+Bun Straight L08 #16	お団子 ストレート L08 #16
+Bun Wavy L05 #10	お団子 ウェーブ L05 #10
+Bun Wavy L05 #29	お団子 ウェーブ L05 #29
+Bun Wavy L06 #04	お団子 ウェーブ L06 #04
+Bun Wavy L06 #06	お団子 ウェーブ L06 #06
+Bun Wavy L07 #01	お団子 ウェーブ L07 #01
+Bun Wavy L07 #08	お団子 ウェーブ L07 #08
+Bun Wavy L07 #19	お団子 ウェーブ L07 #19
+Bun Wavy L07 #34	お団子 ウェーブ L07 #34
+Bun Wavy L08 #09	お団子 ウェーブ L08 #09
+Buzzcut Curly L02 #05	坊主 カール L02 #05
+Buzzcut Straight L01 #01	坊主 ストレート L01 #01
+Buzzcut Straight L01 #02	坊主 ストレート L01 #02
+Buzzcut Straight L01 #03	坊主 ストレート L01 #03
+Buzzcut Straight L01 #08	坊主 ストレート L01 #08
+Buzzcut Straight L01 #11	坊主 ストレート L01 #11
+Buzzcut Straight L01 #12	坊主 ストレート L01 #12
+Buzzcut Straight L01 #13	坊主 ストレート L01 #13
+Buzzcut Straight L02 #00	坊主 ストレート L02 #00
+Buzzcut Straight L02 #06	坊主 ストレート L02 #06
+Buzzcut Straight L03 #00	坊主 ストレート L03 #00
+Buzzcut Straight L03 #04	坊主 ストレート L03 #04
+Buzzcut Straight L03 #09	坊主 ストレート L03 #09
+Buzzcut Straight L03 #10	坊主 ストレート L03 #10
+Buzzcut Wavy L01 #07	坊主 ウェーブ L01 #07
+Byron Dugal - Mohawk	Byron Dugal - モヒカン
+Caesar Curly L02 #01	シーザー カール L02 #01
+Caesar Curly L04 #09	シーザー カール L04 #09
+Caesar Straight L02 #07	シーザー ストレート L02 #07
+Caesar Straight L03 #01	シーザー ストレート L03 #01
+Caesar Straight L03 #02	シーザー ストレート L03 #02
+Caesar Straight L03 #02 (2)	シーザー ストレート L03 #02 (2)
+Caesar Straight L03 #03	シーザー ストレート L03 #03
+Caesar Straight L03 #08	シーザー ストレート L03 #08
+Caesar Straight L04 #10	シーザー ストレート L04 #10
+Caesar Straight L05 #00	シーザー ストレート L05 #00
+Caesar Wavy L01 #06	シーザー ウェーブ L01 #06
+Caesar Wavy L03 #05	シーザー ウェーブ L03 #05
+Caesar Wavy L04 #04	シーザー ウェーブ L04 #04
+Cal - Mullet	Cal - マレット
+Cap Buzz #01	キャップ 坊主 #01
+Castro - Spiky	Castro - ツンツン
+Cesar Navarro - Receding	Cesar Navarro - 後退した生え際
+Combover Curly L06 #02	横分け カール L06 #02
+Combover Straight L03 #01	横分け ストレート L03 #01
+Combover Straight L03 #03	横分け ストレート L03 #03
+Combover Wavy L03 #00	横分け ウェーブ L03 #00
+Connie - Lob 1	Connie - ロングボブ 1
+Cornrows Braided L04 #10	コーンロウ 編み込み L04 #10
+Cornrows Braided L04 #11	コーンロウ 編み込み L04 #11
+Cornrows Braided L04 #12	コーンロウ 編み込み L04 #12
+Cornrows Braided L04 #13	コーンロウ 編み込み L04 #13
+Cornrows Braided L05 #01	コーンロウ 編み込み L05 #01
+Cornrows Braided L05 #08	コーンロウ 編み込み L05 #08
+Cornrows Braided L07 #04	コーンロウ 編み込み L07 #04
+Cornrows Braided L07 #06	コーンロウ 編み込み L07 #06
+Cornrows Braided L07 #09	コーンロウ 編み込み L07 #09
+Cornrows Braided L08 #02	コーンロウ 編み込み L08 #02
+Cornrows Braided L08 #15	コーンロウ 編み込み L08 #15
+Cornrows Braided L09 #05	コーンロウ 編み込み L09 #05
+Cornrows Curly L03 #07	コーンロウ カール L03 #07
+Cornrows Curly L05 #03	コーンロウ カール L05 #03
+Cornrows Straight L07 #00	コーンロウ ストレート L07 #00
+Cornrows Straight L07 #14	コーンロウ ストレート L07 #14
+Crew Curly L02 #02	クルーカット カール L02 #02
+Crew Curly L03 #03	クルーカット カール L03 #03
+Crew Straight L03 #00	クルーカット ストレート L03 #00
+Crew Straight L03 #00 (2)	クルーカット ストレート L03 #00 (2)
+Crew Straight L03 #04	クルーカット ストレート L03 #04
+Crew Wavy L03 #00	クルーカット ウェーブ L03 #00
+Curtains Straight L04 #02	センター分け ストレート L04 #02
+Curtains Straight L04 #03	センター分け ストレート L04 #03
+Curtains Straight L06 #01	センター分け ストレート L06 #01
+Curtains Wavy L04 #00	センター分け ウェーブ L04 #00
+Curtains Wavy L05 #00	センター分け ウェーブ L05 #00
+Danny - Pompadour	Danny - ポンパドール
+Darianna - Afropuff	Darianna - アフロパフ
+Donnie - Flow	Donnie - かき上げ
+Doug - Flow	Doug - かき上げ
+Dreadlocks Braided L04 #21	ドレッド 編み込み L04 #21
+Dreadlocks Braided L05 #33	ドレッド 編み込み L05 #33
+Dreadlocks Braided L06 #18	ドレッド 編み込み L06 #18
+Dreadlocks Braided L06 #28	ドレッド 編み込み L06 #28
+Dreadlocks Braided L07 #08	ドレッド 編み込み L07 #08
+Dreadlocks Braided L08 #00	ドレッド 編み込み L08 #00
+Dreadlocks Braided L08 #10	ドレッド 編み込み L08 #10
+Dreadlocks Braided L08 #26	ドレッド 編み込み L08 #26
+Dreadlocks Braided L09 #09	ドレッド 編み込み L09 #09
+Dreadlocks Braided L09 #30	ドレッド 編み込み L09 #30
+Dreadlocks Curly L03 #06	ドレッド カール L03 #06
+Dreadlocks Curly L03 #31	ドレッド カール L03 #31
+Dreadlocks Curly L04 #13	ドレッド カール L04 #13
+Dreadlocks Curly L05 #11	ドレッド カール L05 #11
+Dreadlocks Curly L05 #12	ドレッド カール L05 #12
+Dreadlocks Curly L05 #34	ドレッド カール L05 #34
+Dreadlocks Curly L06 #15	ドレッド カール L06 #15
+Dreadlocks Curly L06 #36	ドレッド カール L06 #36
+Dreadlocks Curly L06 #37	ドレッド カール L06 #37
+Dreadlocks Curly L06 #38	ドレッド カール L06 #38
+Dreadlocks Curly L06 #39	ドレッド カール L06 #39
+Dreadlocks Curly L06 #40	ドレッド カール L06 #40
+Dreadlocks Curly L07 #17	ドレッド カール L07 #17
+Dreadlocks Straight L03 #14	ドレッド ストレート L03 #14
+Dreadlocks Straight L03 #24	ドレッド ストレート L03 #24
+Dreadlocks Straight L04 #04	ドレッド ストレート L04 #04
+Dreadlocks Straight L04 #22	ドレッド ストレート L04 #22
+Dreadlocks Straight L05 #02	ドレッド ストレート L05 #02
+Dreadlocks Straight L05 #05	ドレッド ストレート L05 #05
+Dreadlocks Straight L05 #07	ドレッド ストレート L05 #07
+Dreadlocks Straight L07 #01	ドレッド ストレート L07 #01
+Dreadlocks Straight L08 #03	ドレッド ストレート L08 #03
+Dreadlocks Straight L08 #16	ドレッド ストレート L08 #16
+Dreadlocks Straight L08 #32	ドレッド ストレート L08 #32
+Dreadlocks Twisted L04 #20	ドレッド ツイスト L04 #20
+Dreadlocks Twisted L04 #23	ドレッド ツイスト L04 #23
+Dreadlocks Twisted L04 #27	ドレッド ツイスト L04 #27
+Dreadlocks Twisted L07 #19	ドレッド ツイスト L07 #19
+Dreadlocks Wavy L05 #29	ドレッド ウェーブ L05 #29
+Drequan - Cornrows	Drequan - コーンロウ
+Dutchbraid Braided L08 #02	裏編み 編み込み L08 #02
+Dutchbraid Wavy L06 #03	裏編み ウェーブ L06 #03
+Dutchbraid Wavy L07 #04	裏編み ウェーブ L07 #04
+Dutchbraid Wavy L08 #01	裏編み ウェーブ L08 #01
+Dutchbraid Wavy L08 #05	裏編み ウェーブ L08 #05
+Dutchbraid Wavy L09 #00	裏編み ウェーブ L09 #00
+Dwnply - Dreadlocks	Dwnply - ドレッド
+Dylan - Cornrows	Dylan - コーンロウ
+Eartuck Straight L04 #04	耳かけ ストレート L04 #04
+Eartuck Straight L04 #05	耳かけ ストレート L04 #05
+Eartuck Straight L06 #01	耳かけ ストレート L06 #01
+Eartuck Straight L06 #03	耳かけ ストレート L06 #03
+Eartuck Straight L07 #00	耳かけ ストレート L07 #00
+Eartuck Wavy L06 #02	耳かけ ウェーブ L06 #02
+Evelyn - Bob	Evelyn - ボブ
+Farmm - Mullet	Farmm - マレット
+Fingerwave Wavy L01 #00	フィンガーウェーブ ウェーブ L01 #00
+Fingerwave Wavy L01 #01	フィンガーウェーブ ウェーブ L01 #01
+Fingerwave Wavy L03 #02	フィンガーウェーブ ウェーブ L03 #02
+Flattop Straight L03 #00	角刈り ストレート L03 #00
+Flow Curly L04 #26	かき上げ カール L04 #26
+Flow Curly L07 #19	かき上げ カール L07 #19
+Flow Straight L03 #08	かき上げ ストレート L03 #08
+Flow Straight L03 #09	かき上げ ストレート L03 #09
+Flow Straight L04 #00	かき上げ ストレート L04 #00
+Flow Straight L04 #05	かき上げ ストレート L04 #05
+Flow Straight L04 #10	かき上げ ストレート L04 #10
+Flow Straight L04 #21	かき上げ ストレート L04 #21
+Flow Straight L04 #22	かき上げ ストレート L04 #22
+Flow Straight L05 #00	かき上げ ストレート L05 #00
+Flow Straight L05 #11	かき上げ ストレート L05 #11
+Flow Straight L05 #28	かき上げ ストレート L05 #28
+Flow Straight L06 #00	かき上げ ストレート L06 #00
+Flow Straight L06 #14	かき上げ ストレート L06 #14
+Flow Straight L08 #00	かき上げ ストレート L08 #00
+Flow Straight L08 #02	かき上げ ストレート L08 #02
+Flow Straight L08 #25	かき上げ ストレート L08 #25
+Flow Straight L09 #01	かき上げ ストレート L09 #01
+Flow Wavy L03 #00	かき上げ ウェーブ L03 #00
+Flow Wavy L03 #17	かき上げ ウェーブ L03 #17
+Flow Wavy L03 #23	かき上げ ウェーブ L03 #23
+Flow Wavy L04 #16	かき上げ ウェーブ L04 #16
+Flow Wavy L04 #18	かき上げ ウェーブ L04 #18
+Flow Wavy L05 #00	かき上げ ウェーブ L05 #00
+Flow Wavy L05 #02	かき上げ ウェーブ L05 #02
+Flow Wavy L05 #07	かき上げ ウェーブ L05 #07
+Flow Wavy L05 #13	かき上げ ウェーブ L05 #13
+Flow Wavy L05 #20	かき上げ ウェーブ L05 #20
+Flow Wavy L05 #27	かき上げ ウェーブ L05 #27
+Flow Wavy L06 #04	かき上げ ウェーブ L06 #04
+Flow Wavy L06 #12	かき上げ ウェーブ L06 #12
+Flow Wavy L06 #15	かき上げ ウェーブ L06 #15
+Flow Wavy L06 #24	かき上げ ウェーブ L06 #24
+Flow Wavy L07 #00	かき上げ ウェーブ L07 #00
+Flow Wavy L08 #00	かき上げ ウェーブ L08 #00
+Flow Wavy L09 #06	かき上げ ウェーブ L09 #06
+Fohawk Straight L02 #04	ソフトモヒカン ストレート L02 #04
+Fohawk Straight L03 #00	ソフトモヒカン ストレート L03 #00
+Fohawk Straight L03 #01	ソフトモヒカン ストレート L03 #01
+Fohawk Straight L04 #02	ソフトモヒカン ストレート L04 #02
+Fohawk Wavy L03 #03	ソフトモヒカン ウェーブ L03 #03
+Frenchbraid Straight L05 #01	フレンチブレイド ストレート L05 #01
+Frenchbraid Straight L05 #02	フレンチブレイド ストレート L05 #02
+Frenchbraid Straight L05 #03	フレンチブレイド ストレート L05 #03
+Frenchbraid Straight L07 #00	フレンチブレイド ストレート L07 #00
+Gustavo - Buzzcut	Gustavo - 坊主
+Halfbun Curly L05 #02	ハーフお団子 カール L05 #02
+Halfbun Straight L05 #00	ハーフお団子 ストレート L05 #00
+Halfbun Straight L06 #05	ハーフお団子 ストレート L06 #05
+Halfbun Wavy L05 #04	ハーフお団子 ウェーブ L05 #04
+Halfbun Wavy L06 #00	ハーフお団子 ウェーブ L06 #00
+Halfbun Wavy L09 #03	ハーフお団子 ウェーブ L09 #03
+Hightop Curly L03 #01	ハイトップ カール L03 #01
+Hightop Wavy L03 #00	ハイトップ ウェーブ L03 #00
+Isabella - Lob	Isabella - ロングボブ
+Jada Watts - Afro	Jada Watts - アフロ
+Jason - Caesar	Jason - シーザー
+Jason - Caesar (2)	Jason - シーザー (2)
+Jason - Flow	Jason - かき上げ
+Jason - Flow 1	Jason - かき上げ 1
+Jason - Fohawk	Jason - ソフトモヒカン
+Jojo - Bob	Jojo - ボブ
+Karim - Mullet	Karim - マレット
+Kiara - Afro	Kiara - アフロ
+Knot Braided L04 #01	結び髪 編み込み L04 #01
+Knot Braided L06 #00	結び髪 編み込み L06 #00
+Knot Curly L02 #02	結び髪 カール L02 #02
+Kordell - Hightop	Kordell - ハイトップ
+Levi - Pixie	Levi - ピクシー
+Lob Curly L06 #00	ロングボブ カール L06 #00
+Lob Curly L07 #33	ロングボブ カール L07 #33
+Lob Curly L07 #34	ロングボブ カール L07 #34
+Lob Curly L08 #00	ロングボブ カール L08 #00
+Lob Curly L08 #27	ロングボブ カール L08 #27
+Lob Curly L08 #28	ロングボブ カール L08 #28
+Lob Curly L08 #43	ロングボブ カール L08 #43
+Lob Curly L08 #52	ロングボブ カール L08 #52
+Lob Curly L09 #26	ロングボブ カール L09 #26
+Lob Curly L09 #50	ロングボブ カール L09 #50
+Lob Straight L06 #04	ロングボブ ストレート L06 #04
+Lob Straight L06 #12	ロングボブ ストレート L06 #12
+Lob Straight L06 #37	ロングボブ ストレート L06 #37
+Lob Straight L06 #38	ロングボブ ストレート L06 #38
+Lob Straight L06 #48	ロングボブ ストレート L06 #48
+Lob Straight L07 #00	ロングボブ ストレート L07 #00
+Lob Straight L07 #06	ロングボブ ストレート L07 #06
+Lob Straight L07 #09	ロングボブ ストレート L07 #09
+Lob Straight L07 #15	ロングボブ ストレート L07 #15
+Lob Straight L07 #20	ロングボブ ストレート L07 #20
+Lob Straight L07 #42	ロングボブ ストレート L07 #42
+Lob Straight L07 #46	ロングボブ ストレート L07 #46
+Lob Straight L07 #47	ロングボブ ストレート L07 #47
+Lob Straight L08 #00	ロングボブ ストレート L08 #00
+Lob Straight L08 #00 (2)	ロングボブ ストレート L08 #00 (2)
+Lob Straight L08 #02	ロングボブ ストレート L08 #02
+Lob Straight L08 #13	ロングボブ ストレート L08 #13
+Lob Straight L08 #18	ロングボブ ストレート L08 #18
+Lob Straight L08 #25	ロングボブ ストレート L08 #25
+Lob Straight L08 #44	ロングボブ ストレート L08 #44
+Lob Straight L08 #49	ロングボブ ストレート L08 #49
+Lob Straight L09 #23	ロングボブ ストレート L09 #23
+Lob Straight L09 #40	ロングボブ ストレート L09 #40
+Lob Straight L09 #41	ロングボブ ストレート L09 #41
+Lob Wavy L06 #11	ロングボブ ウェーブ L06 #11
+Lob Wavy L06 #19	ロングボブ ウェーブ L06 #19
+Lob Wavy L06 #22	ロングボブ ウェーブ L06 #22
+Lob Wavy L06 #32	ロングボブ ウェーブ L06 #32
+Lob Wavy L07 #00	ロングボブ ウェーブ L07 #00
+Lob Wavy L07 #03	ロングボブ ウェーブ L07 #03
+Lob Wavy L07 #07	ロングボブ ウェーブ L07 #07
+Lob Wavy L07 #16	ロングボブ ウェーブ L07 #16
+Lob Wavy L07 #21	ロングボブ ウェーブ L07 #21
+Lob Wavy L07 #45	ロングボブ ウェーブ L07 #45
+Lob Wavy L08 #00	ロングボブ ウェーブ L08 #00
+Lob Wavy L08 #00 (2)	ロングボブ ウェーブ L08 #00 (2)
+Lob Wavy L08 #00 (3)	ロングボブ ウェーブ L08 #00 (3)
+Lob Wavy L08 #03	ロングボブ ウェーブ L08 #03
+Lob Wavy L08 #05	ロングボブ ウェーブ L08 #05
+Lob Wavy L08 #10	ロングボブ ウェーブ L08 #10
+Lob Wavy L08 #14	ロングボブ ウェーブ L08 #14
+Lob Wavy L08 #17	ロングボブ ウェーブ L08 #17
+Lob Wavy L08 #24	ロングボブ ウェーブ L08 #24
+Lob Wavy L08 #29	ロングボブ ウェーブ L08 #29
+Lob Wavy L08 #30	ロングボブ ウェーブ L08 #30
+Lob Wavy L08 #31	ロングボブ ウェーブ L08 #31
+Lob Wavy L08 #35	ロングボブ ウェーブ L08 #35
+Lob Wavy L08 #36	ロングボブ ウェーブ L08 #36
+Lob Wavy L08 #53	ロングボブ ウェーブ L08 #53
+Lob Wavy L09 #08	ロングボブ ウェーブ L09 #08
+Lori Heder - Lob	Lori Heder - ロングボブ
+Lori Heder - Lob (2)	Lori Heder - ロングボブ (2)
+Loz Billysgang - Afro	Loz Billysgang - アフロ
+Mam Matthews - Ponytail	Mam Matthews - ポニーテール
+Mattia - Caesar	Mattia - シーザー
+Mattia - Flow	Mattia - かき上げ
+Mattia - Flow (2)	Mattia - かき上げ (2)
+Mendez - Flow	Mendez - かき上げ
+Mia - Lob	Mia - ロングボブ
+Mister Mangrove - Lob	Mister Mangrove - ロングボブ
+Mohawk Curly L02 #01	モヒカン カール L02 #01
+Mohawk Curly L04 #03	モヒカン カール L04 #03
+Mohawk Straight L03 #00	モヒカン ストレート L03 #00
+Mohawk Twisted L03 #02	モヒカン ツイスト L03 #02
+Mohawk Wavy L03 #01	モヒカン ウェーブ L03 #01
+Monalisa - Pixie 5	Monalisa - ピクシー 5
+Monalisa - Ponytail	Monalisa - ポニーテール
+Morris - Afro	Morris - アフロ
+Mullet Curly L05 #09	マレット カール L05 #09
+Mullet Curly L06 #17	マレット カール L06 #17
+Mullet Curly L09 #18	マレット カール L09 #18
+Mullet Straight L04 #06	マレット ストレート L04 #06
+Mullet Straight L05 #04	マレット ストレート L05 #04
+Mullet Straight L05 #04 (2)	マレット ストレート L05 #04 (2)
+Mullet Straight L05 #12	マレット ストレート L05 #12
+Mullet Straight L06 #00	マレット ストレート L06 #00
+Mullet Straight L06 #02	マレット ストレート L06 #02
+Mullet Straight L06 #02 (2)	マレット ストレート L06 #02 (2)
+Mullet Straight L06 #05	マレット ストレート L06 #05
+Mullet Straight L06 #08	マレット ストレート L06 #08
+Mullet Straight L07 #02	マレット ストレート L07 #02
+Mullet Straight L07 #07	マレット ストレート L07 #07
+Mullet Straight L08 #11	マレット ストレート L08 #11
+Mullet Wavy L04 #00	マレット ウェーブ L04 #00
+Mullet Wavy L04 #01	マレット ウェーブ L04 #01
+Mullet Wavy L05 #10	マレット ウェーブ L05 #10
+Mullet Wavy L05 #13	マレット ウェーブ L05 #13
+Mullet Wavy L06 #00	マレット ウェーブ L06 #00
+Mullet Wavy L06 #14	マレット ウェーブ L06 #14
+Mullet Wavy L06 #16	マレット ウェーブ L06 #16
+Mullet Wavy L07 #02	マレット ウェーブ L07 #02
+Mullet Wavy L07 #19	マレット ウェーブ L07 #19
+Mullet Wavy L07 #20	マレット ウェーブ L07 #20
+Mullet Wavy L08 #03	マレット ウェーブ L08 #03
+Nastydimez Baelux - Ponytail	Nastydimez Baelux - ポニーテール
+Nastydimez Roxyrashad - Frenchbraid	Nastydimez Roxyrashad - フレンチブレイド
+Nate - Quiff 1	Nate - クイッフ 1
+Pete Galecki - Crew	Pete Galecki - クルーカット
+Petra Navarro - Lob	Petra Navarro - ロングボブ
+Pigtails Braided L05 #01	ツインテール 編み込み L05 #01
+Pigtails Braided L07 #06	ツインテール 編み込み L07 #06
+Pigtails Braided L09 #07	ツインテール 編み込み L09 #07
+Pigtails Braided L09 #08	ツインテール 編み込み L09 #08
+Pigtails Straight L08 #09	ツインテール ストレート L08 #09
+Pigtails Twisted L05 #05	ツインテール ツイスト L05 #05
+Pigtails Wavy L05 #04	ツインテール ウェーブ L05 #04
+Pigtails Wavy L08 #00	ツインテール ウェーブ L08 #00
+Pigtails Wavy L09 #02	ツインテール ウェーブ L09 #02
+Pixie Curly L02 #15	ピクシー カール L02 #15
+Pixie Curly L03 #00	ピクシー カール L03 #00
+Pixie Curly L03 #02	ピクシー カール L03 #02
+Pixie Curly L03 #08	ピクシー カール L03 #08
+Pixie Curly L04 #00	ピクシー カール L04 #00
+Pixie Straight L02 #00	ピクシー ストレート L02 #00
+Pixie Straight L02 #14	ピクシー ストレート L02 #14
+Pixie Straight L03 #01	ピクシー ストレート L03 #01
+Pixie Straight L03 #01 (2)	ピクシー ストレート L03 #01 (2)
+Pixie Straight L03 #09	ピクシー ストレート L03 #09
+Pixie Straight L03 #10	ピクシー ストレート L03 #10
+Pixie Straight L03 #12	ピクシー ストレート L03 #12
+Pixie Straight L03 #13	ピクシー ストレート L03 #13
+Pixie Straight L03 #16	ピクシー ストレート L03 #16
+Pixie Straight L03 #17	ピクシー ストレート L03 #17
+Pixie Straight L04 #00	ピクシー ストレート L04 #00
+Pixie Straight L04 #00 (2)	ピクシー ストレート L04 #00 (2)
+Pixie Straight L04 #01	ピクシー ストレート L04 #01
+Pixie Straight L04 #03	ピクシー ストレート L04 #03
+Pixie Straight L04 #04	ピクシー ストレート L04 #04
+Pixie Straight L05 #06	ピクシー ストレート L05 #06
+Pixie Wavy L03 #00	ピクシー ウェーブ L03 #00
+Pixie Wavy L04 #01	ピクシー ウェーブ L04 #01
+Pixie Wavy L04 #07	ピクシー ウェーブ L04 #07
+Pixie Wavy L04 #11	ピクシー ウェーブ L04 #11
+Pompadour Straight L03 #00	ポンパドール ストレート L03 #00
+Pompadour Straight L04 #01	ポンパドール ストレート L04 #01
+Pompadour Straight L04 #01 (2)	ポンパドール ストレート L04 #01 (2)
+Pompadour Straight L04 #02	ポンパドール ストレート L04 #02
+Ponytail Braided L04 #43	ポニーテール 編み込み L04 #43
+Ponytail Braided L09 #03	ポニーテール 編み込み L09 #03
+Ponytail Braided L09 #17	ポニーテール 編み込み L09 #17
+Ponytail Braided L09 #31	ポニーテール 編み込み L09 #31
+Ponytail Braided L09 #32	ポニーテール 編み込み L09 #32
+Ponytail Curly L04 #38	ポニーテール カール L04 #38
+Ponytail Curly L06 #03	ポニーテール カール L06 #03
+Ponytail Curly L06 #24	ポニーテール カール L06 #24
+Ponytail Curly L06 #27	ポニーテール カール L06 #27
+Ponytail Curly L08 #08	ポニーテール カール L08 #08
+Ponytail Curly L08 #28	ポニーテール カール L08 #28
+Ponytail Curly L09 #23	ポニーテール カール L09 #23
+Ponytail Curly L09 #26	ポニーテール カール L09 #26
+Ponytail Straight L04 #25	ポニーテール ストレート L04 #25
+Ponytail Straight L05 #22	ポニーテール ストレート L05 #22
+Ponytail Straight L05 #37	ポニーテール ストレート L05 #37
+Ponytail Straight L06 #02	ポニーテール ストレート L06 #02
+Ponytail Straight L06 #04	ポニーテール ストレート L06 #04
+Ponytail Straight L06 #18	ポニーテール ストレート L06 #18
+Ponytail Straight L06 #20	ポニーテール ストレート L06 #20
+Ponytail Straight L07 #01	ポニーテール ストレート L07 #01
+Ponytail Straight L07 #07	ポニーテール ストレート L07 #07
+Ponytail Straight L07 #19	ポニーテール ストレート L07 #19
+Ponytail Straight L07 #30	ポニーテール ストレート L07 #30
+Ponytail Straight L07 #34	ポニーテール ストレート L07 #34
+Ponytail Straight L08 #10	ポニーテール ストレート L08 #10
+Ponytail Straight L08 #12	ポニーテール ストレート L08 #12
+Ponytail Straight L08 #15	ポニーテール ストレート L08 #15
+Ponytail Straight L08 #33	ポニーテール ストレート L08 #33
+Ponytail Straight L08 #36	ポニーテール ストレート L08 #36
+Ponytail Straight L08 #45	ポニーテール ストレート L08 #45
+Ponytail Straight L09 #06	ポニーテール ストレート L09 #06
+Ponytail Straight L09 #48	ポニーテール ストレート L09 #48
+Ponytail Wavy L05 #21	ポニーテール ウェーブ L05 #21
+Ponytail Wavy L07 #11	ポニーテール ウェーブ L07 #11
+Ponytail Wavy L07 #40	ポニーテール ウェーブ L07 #40
+Ponytail Wavy L07 #42	ポニーテール ウェーブ L07 #42
+Ponytail Wavy L08 #00	ポニーテール ウェーブ L08 #00
+Ponytail Wavy L08 #01	ポニーテール ウェーブ L08 #01
+Ponytail Wavy L08 #05	ポニーテール ウェーブ L08 #05
+Ponytail Wavy L08 #09	ポニーテール ウェーブ L08 #09
+Ponytail Wavy L08 #13	ポニーテール ウェーブ L08 #13
+Ponytail Wavy L08 #14	ポニーテール ウェーブ L08 #14
+Ponytail Wavy L08 #16	ポニーテール ウェーブ L08 #16
+Ponytail Wavy L08 #29	ポニーテール ウェーブ L08 #29
+Ponytail Wavy L08 #35	ポニーテール ウェーブ L08 #35
+Ponytail Wavy L08 #41	ポニーテール ウェーブ L08 #41
+Ponytail Wavy L08 #44	ポニーテール ウェーブ L08 #44
+Ponytail Wavy L08 #46	ポニーテール ウェーブ L08 #46
+Pooch - Dreadlocks	Pooch - ドレッド
+Quiff Straight L03 #00	クイッフ ストレート L03 #00
+Quiff Straight L03 #00 (2)	クイッフ ストレート L03 #00 (2)
+Quiff Straight L03 #01	クイッフ ストレート L03 #01
+Quiff Straight L03 #02	クイッフ ストレート L03 #02
+Quiff Straight L03 #04	クイッフ ストレート L03 #04
+Quiff Straight L03 #05	クイッフ ストレート L03 #05
+Quiff Straight L03 #06	クイッフ ストレート L03 #06
+Quiff Straight L03 #07	クイッフ ストレート L03 #07
+Quiff Wavy L03 #03	クイッフ ウェーブ L03 #03
+Rafa - Quiff	Rafa - クイッフ
+Rafa - Quiff 1	Rafa - クイッフ 1
+Raina - Lob	Raina - ロングボブ
+Raina - Ponytail	Raina - ポニーテール
+Raul - Flow	Raul - かき上げ
+Raul - Flow (2)	Raul - かき上げ (2)
+Raul - Spiky	Raul - ツンツン
+Receding Curly L03 #13	後退した生え際 カール L03 #13
+Receding Curly L05 #12	後退した生え際 カール L05 #12
+Receding Straight L02 #09	後退した生え際 ストレート L02 #09
+Receding Straight L02 #10	後退した生え際 ストレート L02 #10
+Receding Straight L03 #01	後退した生え際 ストレート L03 #01
+Receding Straight L04 #04	後退した生え際 ストレート L04 #04
+Receding Straight L04 #06	後退した生え際 ストレート L04 #06
+Receding Straight L04 #08	後退した生え際 ストレート L04 #08
+Receding Straight L04 #11	後退した生え際 ストレート L04 #11
+Receding Straight L05 #00	後退した生え際 ストレート L05 #00
+Receding Straight L05 #03	後退した生え際 ストレート L05 #03
+Receding Straight L06 #00	後退した生え際 ストレート L06 #00
+Receding Wavy L03 #02	後退した生え際 ウェーブ L03 #02
+Receding Wavy L03 #05	後退した生え際 ウェーブ L03 #05
+Receding Wavy L05 #07	後退した生え際 ウェーブ L05 #07
+Sam - Ponytail	Sam - ポニーテール
+Sc Fast Demon Hairlob Straight L08 #00	Fast Demon - ロングボブ ストレート L08 #00
+Spiky Straight L02 #04	ツンツン ストレート L02 #04
+Spiky Straight L02 #06	ツンツン ストレート L02 #06
+Spiky Straight L03 #00	ツンツン ストレート L03 #00
+Spiky Straight L03 #00 (2)	ツンツン ストレート L03 #00 (2)
+Spiky Straight L03 #00 (3)	ツンツン ストレート L03 #00 (3)
+Spiky Straight L03 #03	ツンツン ストレート L03 #03
+Spiky Straight L03 #08	ツンツン ストレート L03 #08
+Spiky Straight L03 #09	ツンツン ストレート L03 #09
+Spiky Straight L04 #02	ツンツン ストレート L04 #02
+Spiky Straight L04 #05	ツンツン ストレート L04 #05
+Spiky Straight L04 #07	ツンツン ストレート L04 #07
+Stefanie - Afro	Stefanie - アフロ
+Stubbleregular Straight L01 #00	五厘刈り ストレート L01 #00
+Thomas Baby - Flow	Thomas Baby - かき上げ
+Thomas Toddler - Pixie	Thomas Toddler - ピクシー
+Topknot Straight L05 #04	高いお団子 ストレート L05 #04
+Topknot Straight L07 #01	高いお団子 ストレート L07 #01
+Topknot Straight L07 #05	高いお団子 ストレート L07 #05
+Topknot Wavy L04 #03	高いお団子 ウェーブ L04 #03
+Topknot Wavy L06 #08	高いお団子 ウェーブ L06 #08
+Topknot Wavy L06 #09	高いお団子 ウェーブ L06 #09
+Topknot Wavy L07 #07	高いお団子 ウェーブ L07 #07
+Topknot Wavy L08 #00	高いお団子 ウェーブ L08 #00
+Tyrone - Afro	Tyrone - アフロ
+Tyrone Russo - Cornrows	Tyrone Russo - コーンロウ
+U F O Up Rhonda Hairpixie Straight L04 #00	U F O Up Rhonda Hairpixie ストレート L04 #00
+U M M Clint Hairreceding Straight L05 #00	Clint - 後退した生え際 ストレート L05 #00
+U M M Raymond Hairdreadlocks Braided L08 #00	Raymond - ドレッド 編み込み L08 #00
+U M O Vern Hairponytail Wavy L08 #00	Vern - ポニーテール ウェーブ L08 #00
+Valentina - Lob 6	Valentina - ロングボブ 6
+Vicki - Bun	Vicki - お団子
+Vicki - Lob	Vicki - ロングボブ
+Vypertec - Caesar	Vypertec - シーザー
+Wigsbob Straight L05 #01	ボブウィッグ ストレート L05 #01
+Wigslob Wavy L09 #00	ロングボブウィッグ ウェーブ L09 #00
+Wyman - Mullet	Wyman - マレット
+Extras	エクストラ
+Cleanup	後片付け
+Affects	対象
+Any	すべて
+Attack Player	プレイヤーを攻撃
+Black Hole	ブラックホール
+Blast Effect	爆発エフェクト
+Blast Size	爆発サイズ
+Car Rain	車の雨
+Cash Clip	マネークリップ
+Cash Envelope	現金封筒
+Cash Roll	札束ロール
+Cash Style	現金スタイル
+Ceiling	上限高度
+Chain Explosions	連鎖爆発
+Chain Radius	連鎖半径
+Collapse	崩壊
+Collapse Blast	崩壊爆発
+Dash	ダッシュ
+Delete Everything Sandbox Spawned	サンドボックス生成物をすべて削除
+Distance	距離
+Down Time	ダウン時間
+Drop	落とす
+Drop All Now	すべて今すぐ落とす
+Drop Held	つかんだ物を離す
+Drop Kind	落下タイプ
+Duration	持続時間
+Earthquake	地震
+Eject	射出
+Eject Now	今すぐ射出
+Ejector Seat	射出座席
+Explode Vehicle	車両を爆破
+Fall Speed	落下速度
+Fire Trail	炎の軌跡
+Fireproof Self	自身を耐火
+Flame Time	炎の持続
+Float Time	浮遊時間
+Follow Player	プレイヤーを追尾
+Force Field	フォースフィールド
+Forces	フォース
+Freeze Gun	フリーズガン
+Fuse Delay	信管遅延
+Grab / Throw	つかむ / 投げる
+Gravity Flip	重力反転
+Gravity Gun	グラビティガン
+Gravity Share	重力割合
+Ground Slam	グラウンドスラム
+Gun Toys	ガントイ
+Height	高さ
+Hold Distance	保持距離
+Ignition Touch	発火タッチ
+Infected Share	感染割合
+Keep Alive	生かしておく
+Keep Limit	保持上限
+Knock Speed	吹き飛ばし速度
+Launch	発射
+Launch Now	今すぐ発射
+Launch Speed	発射速度
+Lift Speed	上昇速度
+Low-Gravity Cars	低重力カー
+Marked Bills	マーク付き紙幣
+Max Fires	最大炎数
+Meteor Shower	流星群
+Money Gun	マネーガン
+Particle Effects	パーティクル演出
+Ped Rain	歩行者の雨
+People & Animals	人と動物
+People Only	人のみ
+Per Shot	1発あたり
+Place	配置
+Place Where Looking	見ている場所に配置
+Powers	パワー
+Pull Strength	吸引力
+Punch Shockwave	パンチ衝撃波
+Radius	半径
+Ragdoll Gun	ラグドールガン
+Rate	頻度
+Safe Landing	安全着地
+Safe Radius	安全半径
+Shockwave	衝撃波
+Slam	スラム
+Spacing	間隔
+Spin Speed	回転速度
+Stay Put	その場に留まる
+Stop All Toys	すべてのトイを停止
+Strength	強さ
+Super Punch	スーパーパンチ
+Telekinesis	テレキネシス
+Throw Speed	投擲速度
+Tornado	トルネード
+Touch Range	接触範囲
+Trigger Dash	ダッシュ発動
+Trigger Ground Slam	グラウンドスラム発動
+Trigger Shockwave	衝撃波を発動
+Unfreeze	解除
+Unfreeze All	すべて解凍
+Use	使う
+Vehicle Class	車両クラス
+Vehicle Launcher	車両ランチャー
+Vehicles Only	車両のみ
+Wander	徘徊
+Zombie Mode	ゾンビモード
+Afro	アフロ
+Afro Puff	アフロパフ
+Bob	ボブ
+Box Braids	ボックスブレイズ
+Bun	お団子
+Buzzcut	丸刈り
+Caesar	シーザーカット
+Combover	サイドパート
+Cornrows	コーンロウ
+Crew Cut	クルーカット
+Curtains	センターパート
+Dreadlocks	ドレッド
+Dutch Braid	裏編み込み
+Ear Tuck	耳かけ
+Finger Waves	フィンガーウェーブ
+Flow	フロー
+Fohawk	ソフトモヒカン
+French Braid	編み込み
+Half Bun	ハーフお団子
+High Top	ハイトップ
+Knot	結び髪
+Lob	ロングボブ
+Mohawk	モヒカン
+Mullet	マレット
+Pigtails	ツインテール
+Pixie	ピクシー
+Pompadour	ポンパドール
+Ponytail	ポニーテール
+Quiff	クイフ
+Receding	後退した生え際
+Spiky	スパイキー
+Topknot	高めのお団子
+Speedometer	スピードメーター
+Units	単位
+km/h	km/h
+mph	mph
+Remember Options	????????
+HUD	HUD
+FPS Counter	FPSカウンター
+Position	位置
+Top Left	左上
+Top Right	右上
+Hide Game HUD	ゲームHUDを非表示
+Gore	ゴア
+Brutality	残虐性
+Dismemberment	四肢切断
+Vehicle Impacts	車両の衝突
+Gunshots	銃撃
+Damage Threshold	ダメージ閾値
+Survive Hand/Foot Loss	手・足の喪失を生き延びる
+Protect Partner & Story Cast	相棒とストーリーキャラを保護
+Blood Pools	血だまり
+Kill Cam	キルカメラ
+Kill Cam Speed	キルカメラ速度
+Kill Cam Cooldown	キルカメラのクールダウン
+Slow Motion	スローモーション
+Cinematic	シネマティック
+Hide Minimap	ミニマップを非表示
+Clear Wanted	?????
+Clear Crime Record	???????
+Clear Heat	?????????
+Clear Witnesses	????????
+Crimes Add No Stars	?????????
+Nearest Road	最寄りの道路
+Teleport Up	上へテレポート
+Nitro	ニトロ
+Bulletproof Tyres	防弾タイヤ
+Filters	フィルター
+Night Vision	暗視
+Thermal Vision	サーマルビジョン
+Blackout	停電
+Screen Filter	スクリーンフィルター
+Black & White	モノクロ
+Security Cam	防犯カメラ
+Night Vision Tint	暗視トーン
+Underwater	水中
+Deep Blue	ディープブルー
+Pink	ピンク
+Yellow	イエロー
+Retro Lines	レトロライン
+Warm Sun	ウォームサン
+Gunshot Chance	銃撃確率
+Full Limbs	四肢まるごと
+Post-Mortem Cuts	死後切断
+Add Bank	?????
+Maximum $20,000	?? $20,000
+Maximum $2,000,000	?? $2,000,000
+Fire while accelerating: Horn (E / L3)	加速中に発射：ホーン（E / L3）
+Scenarios	シナリオ
+Search Scenarios	シナリオを検索
+Stop Scenario	シナリオを停止
+Loop Scenario	シナリオをループ
+Dance & Club	ダンス＆クラブ
+Standing	立ち姿勢
+Lounging	くつろぎ
+Carrying	運搬
+World Props	ワールド小道具
+Vehicle Actions	乗り物アクション
+Action & Swim	アクション＆水泳
+Ambient Variants	環境バリエーション
+Protagonist	主人公
+Criminal Profile	犯罪プロフィール
+Relationship	関係値
+Status	ステータス
+Switch	切り替え
+Current	現在
+Modify	変更
+Value	数値
+Lock	ロック
+Active Protagonist	現在の主人公
+Partner Status	パートナー状態
+Refresh Status	状態を更新
+Swap to Partner	パートナーに交代
+Switch to Jason	ジェイソンに切り替え
+Switch to Lucia	ルシアに切り替え
+Jason Profile	ジェイソンのプロフィール
+Lucia Profile	ルシアのプロフィール
+Target Profile	変更先プロフィール
+Apply Profile	プロフィールを適用
+Reset to Professional	プロフェッショナルに戻す
+Lock Profile	プロフィールをロック
+Current Relationship	現在の関係値
+Read Relationship	関係値を取得
+Target Value	目標値
+Apply Relationship	関係値を適用
+Lock Relationship Level	関係レベルをロック
+Press again to lock	もう一度押してロック
+Unknown	不明
+Ready	準備完了
+Not Ready	準備未了
+Not Spawned	未スポーン
+Professional	プロフェッショナル
+Hardened	百戦錬磨
+Violent	凶暴
+Psycho	サイコ
+Irredeemable	救いようがない
+Tier	ティア
+Jason	ジェイソン
+Lucia	ルシア
+Driving	運転
+Special Weapons	特殊武器
+World Events	ワールドイベント
+Mayhem	大混乱
+On Foot FOV	On Foot FOV
+In Vehicles FOV	In Vehicles FOV
+Reset FOV	Reset FOV
+Saved Vehicles	保存済み車両
+Save Current As...	現在の車両を別名で保存...
+Rename a Slot...	スロット名を変更...
+Delete a Slot...	スロットを削除...
+Save Current Vehicle	現在の車両を保存
+No Saved Vehicles	保存済み車両なし
+Add More Slots	スロットを追加
+Add 10	10個追加
+Slots Used	使用スロット
+Slot is empty	スロットは空です
+All slots are full: replace one, delete one, or Add More Slots	すべてのスロットが満杯です: 置き換える、削除する、または追加してください
+Select to spawn; Right: put it on the vehicle you're in (same model).	選択で出現。右: 乗っている車両に適用（同じモデル）。
+That saved vehicle is another model: spawn it instead	その保存車両は別モデルです: 代わりに出現させてください
+Spawn failed: see ModMenu.log	出現に失敗しました: ModMenu.log を確認
+Restore failed: see ModMenu.log	復元に失敗しました: ModMenu.log を確認
+Rename failed: see ModMenu.log	名前の変更に失敗しました: ModMenu.log を確認
+Rename needs a keyboard	名前の変更にはキーボードが必要です
+Advanced Body Shape	詳細な体型
+Apply Build	体型を適用
+Arms & Shoulders	腕と肩
+Back & Neck	背中と首
+Back Fat	背中の脂肪
+Back Muscle	背中の筋肉
+Belly & Waist	お腹と腰
+Belly Fat	お腹の脂肪
+Belly Muscle	お腹の筋肉
+Belly Roundness	お腹の丸み
+Biceps	上腕二頭筋
+Body Regions	身体部位
+Breast Height	胸の高さ
+Breast Roundness	胸の丸み
+Breast Size	胸の大きさ
+Breast Spacing	胸の間隔
+Butt Fat	お尻の脂肪
+Butt Muscle	お尻の筋肉
+Butt Size	お尻の大きさ
+Calf Fat	ふくらはぎの脂肪
+Calf Muscle	ふくらはぎの筋肉
+Chest	胸
+Chest Fat	胸の脂肪
+Chest Height	胸の高さ
+Chest Muscle	胸の筋肉
+Cleavage	谷間
+Fat	脂肪
+Fine Tune	微調整
+Forearm Fat	前腕の脂肪
+Forearm Muscle	前腕の筋肉
+Grit	根性
+Hip Fat	腰の脂肪
+Hip Height	腰の高さ
+Hip Muscle	腰の筋肉
+Hip Width	腰幅
+Hips & Butt	腰とお尻
+Legs	脚
+Love Handles	わき腹の脂肪
+Love Handles Muscle	わき腹の筋肉
+Melee Stamina	近接スタミナ
+Neck Fat	首の脂肪
+Neck Muscle	首の筋肉
+Random Body	ランダム体型
+Reset Arms & Shoulders	腕と肩をリセット
+Reset Back & Neck	背中と首をリセット
+Reset Belly & Waist	お腹と腰をリセット
+Reset Body	身体をリセット
+Reset Chest	胸をリセット
+Reset Everything	すべてリセット
+Reset Hips & Butt	腰とお尻をリセット
+Reset Legs	脚をリセット
+Reset Physique	体格をリセット
+Reset This Region	この部位をリセット
+Restore Ranks	ランクを復元
+Shoulder Fat	肩の脂肪
+Shoulder Muscle	肩の筋肉
+Size & Stance	サイズと姿勢
+Slender	スリム
+Soft Body & Effects	ソフトボディと効果
+Stamina	スタミナ
+Thigh Fat	太ももの脂肪
+Thigh Muscle	太ももの筋肉
+Training Ranks	トレーニングランク
+Triceps	上腕三頭筋
+Upper Arm Fat	上腕の脂肪
+Upper Arm Muscle	上腕の筋肉
+Body / Fat	身体 / 脂肪
+Toned	引き締め
+Bodybuilder	ボディビルダー
+Champion	チャンピオン
+Broad	がっしり
+Head Width	頭の幅
+Head Height	頭の高さ
+Head Depth	頭の奥行き
+Back of the Head	後頭部
+Jaw Size	顎の大きさ
+Jaw Width	顎幅
+Jaw Forward	顎を前に
+Jaw Height	顎の高さ
+Chin Size	あご先の大きさ
+Chin Width	あご先の幅
+Chin Forward	あご先を前に
+Chin Height	あご先の高さ
+Cheek Fullness	頬のふくらみ
+Cheeks Out	頬を張る
+Cheek Height	頬の高さ
+Eye Size	目の大きさ
+Eye Spacing	目の間隔
+Eye Height	目の高さ
+Eye Depth	目の奥行き
+Iris Size	虹彩の大きさ
+Pupil Size	瞳孔の大きさ
+Ear Size	耳の大きさ
+Ears Out	耳を張る
+Ear Height	耳の高さ
+Earlobe Size	耳たぶの大きさ
+Ear Tips Height	耳先の高さ
+Ear Tips Out	耳先を張る
+Teeth Size	歯の大きさ
+Throat	のど
+Neck Sides	首の側面
+Head	頭
+Jaw & Chin	顎とあご先
+Cheeks	頬
+Eyes	目
+Ears	耳
+Teeth & Neck	歯と首
+Face Shape	顔の形
+Clothes Fit	服のフィット
+Bounce	揺れ
+Randomize & Reset	ランダムとリセット
+Body Size	体の大きさ
+Stand Straight When Taller	背が高くなったらまっすぐ立つ
+Random Face	ランダムな顔
+Reset Face	顔をリセット
+Reset Clothes Fit	服のフィットをリセット
+Bounce Off	揺れをオフ
+Clothes at the Chest	胸元の服
+Clothes at the Waist	ウエストの服
+Clothes at the Hips	腰まわりの服
+Clothes at the Legs	脚の服
+Clothes at the Shoulders	肩の服
+Bust of the Clothes	服のバスト
+Shoulder Width	肩幅
+Arm Length	腕の長さ
+Breast Bounce	胸の揺れ
+Butt Bounce	お尻の揺れ
+Bounce Softness	揺れの柔らかさ
+Bounce Settling	揺れの収まり
+Modify & Store	改造して保存
+Weapon Presets	武器プリセット
+Workbench	作業台
+Give & Apply	入手して装備
+Save Preset…	プリセットを保存…
+Update Preset	プリセットを更新
+Read Equipped Weapon	装備中の武器を読み込む
+Update from Weapon in Hand	手持ちの武器で更新
+Reset Draft	変更をリセット
+Right to modify	右で改造
+Right to manage	右で管理
+Build applied	装備しました
+Applying build…	装備中…
+Build failed — see ModMenu.log	装備失敗 — ModMenu.log を参照
+Preset failed — see ModMenu.log	プリセットエラー — ModMenu.log を参照
+Saved	保存しました
+Cancel	キャンセル
+Foregrip	フォアグリップ
+Pistol Grip	ピストルグリップ
+Buttstock	銃床
+No weapons confirmed	確認済みの武器なし
+Rotate	回転
+Pan	移動
+Zoom	ズーム
+Type	種類
+Brand	ブランド
+Magazine Size	マガジン容量
+Components	コンポーネント
+Design	デザイン
+Palettes	パレット
+Modifying	改造
+Accuracy	精度
+Handling	取り回し
+Select	選択
+Exit	終了
+The weapon you are currently holding.	現在手に持っている武器。
+Sidearms and revolvers for close-range defense.	近距離防御用の短銃とリボルバー。
+Compact automatic weapons for close quarters.	狭い場所向けの小型自動武器。
+Automatic rifles fed from magazines.	マガジン給弾の自動小銃。
+Close-range shotguns with heavy stopping power.	高い制圧力を持つ近距離用ショットガン。
+Precision rifles for long-range engagements.	遠距離戦闘用の精密ライフル。
+Heavy weapons and explosive launchers.	重火器とロケットランチャー。
+Grenades and thrown explosives.	手榴弾と投擲用爆発物。
+Close-combat weapons for silent takedowns.	静かに排除するための近接武器。
+Close	閉じる
+Open	開く
+Back	戻る
+ROTATE	回転
+PAN	移動
+ZOOM	ズーム
+Orbit	回転
+Reset View	表示をリセット
+Reset Camera	カメラをリセット
+New update available	新しいアップデートが利用可能
+Model Changer	Model Changer
+Humans	Humans
+Main & Story	Main & Story
+City & Street	City & Street
+Work & Services	Work & Services
+Law & Emergency	Law & Emergency
+Missions & Events	Missions & Events
+Pets & Farm	Pets & Farm
+Wildlife	Wildlife
+Sea Life	Sea Life
+Turtles, Crocs & Frogs	Turtles, Crocs & Frogs
+Return to My Character	Return to My Character
+Become	Become
+Aprons	エプロン
+Arm Armor	アームアーマー
+Armor Loadouts	アーマーロードアウト
+Bag Straps	バッグストラップ
+Bandanas	バンダナ
+Bikini Bottoms & Leggings	ビキニボトムス＆レギンス
+Bras & Bikini Tops	ブラ＆ビキニトップス
+Coveralls	つなぎ服
+Coveralls & Unitards	つなぎ服＆ユニタード
+Dresses	ドレス
+Dresses & Jumpsuits	ドレス＆ジャンプスーツ
+Face Wraps	フェイスラップ
+Footwear	フットウェア
+Gilets	ジレット
+Hats & Caps	帽子＆キャップ
+Headphones & Earbuds	ヘッドホン＆イヤホン
+Leg Armor	レッグアーマー
+Leggings	レギンス
+Lingerie	ランジェリー
+Mini Dresses	ミニドレス
+One Pieces	ワンピース
+Other Body Armor	その他のボディアーマー
+Other Coveralls	その他のつなぎ服
+Other Dresses	その他のドレス
+Other Gloves	その他の手袋
+Other Headphones	その他のヘッドホン
+Other Masks	その他のマスク
+Other Swimsuits	その他の水着
+Piercings & Earrings	ピアス＆イヤリング
+Swimsuits	水着
+Swimsuits & Bodysuits	水着＆ボディスーツ
+T-Shirts & Tops	Tシャツ＆トップス
+Vests & Gilets	ベスト＆ジレット

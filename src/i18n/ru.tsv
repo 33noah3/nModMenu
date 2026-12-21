@@ -1,0 +1,1811 @@
+# English source <TAB> translation; generated from the hand-written master table.
+Reset	Сброс
+Stop	Остановить
+Baby Blue	Голубой
+90s Sneakers	Кроссовки 90-х
+Anklets	Ножные браслеты
+Aviators	Авиаторы
+Backpacks	Рюкзаки
+Bargain Sneakers	Дешёвые кроссовки
+Baseball Caps	Бейсболки
+Basic Runners	Простые кроссовки
+Basic Slides	Простые сланцы
+Boots	Ботинки
+Bracelets	Браслеты
+Bras	Бюстгальтеры
+Cargo Pants	Карго-брюки
+Cargo Shorts	Карго-шорты
+Crop Tops	Короткие топы
+Denim Shorts	Джинсовые шорты
+Earrings	Серьги
+Flat Brim Caps	Кепки с плоским козырьком
+Flip Flops	Вьетнамки
+Football Jerseys	Футбольные майки
+Goggles	Защитные очки
+Halter Neck Tops	Топы с петлёй на шее
+Headphones	Наушники
+Heels	Каблуки
+Helmets	Шлемы
+High Top Sneakers	Высокие кроссовки
+Hoodies	Худи
+In-Ear Headphones	Внутриканальные наушники
+Jackets	Куртки
+Jeans	Джинсы
+Leather Pants	Кожаные брюки
+Long Sleeve Tops	Топы с длинным рукавом
+Mini Skirts	Мини-юбки
+Mom Jeans	Джинсы mom
+Necklaces	Ожерелья
+Neckwear	Шейные платки
+Other Hair	Другие причёски
+Other Hats	Другие шляпы
+Other Shoes	Другая обувь
+Other Tops	Другой верх
+Over-Ear Headphones	Накладные наушники
+Pants	Брюки
+Piercings	Пирсинг
+Retro Sneakers	Ретро-кроссовки
+Rings	Кольца
+Sandals	Сандалии
+Shirts	Рубашки
+Shorts	Шорты
+Signature Hairstyles	Фирменные причёски
+Skirts	Юбки
+Sneakers	Кроссовки
+Souvenir Baseball Caps	Сувенирные бейсболки
+Special Hairstyles	Особые причёски
+Spectacles	Очки
+Sports Bras	Спортивные бюстгальтеры
+Sports Pants	Спортивные брюки
+Sports Shorts	Спортивные шорты
+Standard Hairstyles	Стандартные причёски
+Suit Pants	Брюки от костюма
+Sunglasses	Солнечные очки
+Sweatshirts	Свитшоты
+Swim Shorts	Плавки
+T-Shirts	Футболки
+Tank Tops	Майки
+Tennis Shoes	Теннисные туфли
+Undies	Нижнее бельё
+Vintage Eyewear	Винтажные очки
+Watches	Часы
+Mods	Моды
+Browse	Обзор
+Menu	Меню
+Search	Поиск
+Favorites	Избранное
+Settings	Настройки
+Keyboard Shortcuts	Сочетания клавиш
+Player	Игрок
+Weapons	Оружие
+Vehicles	Транспорт
+Teleport	Телепорт
+World	Мир
+Find anything	Найти что угодно
+Type to search	Введите для поиска
+Choose a letter	Выберите букву
+No matches	Совпадений нет
+Press F on any item to pin it	Нажмите F на элементе, чтобы закрепить его
+Press Y on any item to pin it	Нажмите Y на элементе, чтобы закрепить его
+Left / Right to choose    A to add    Down for results	Влево / Вправо — выбор    A — добавить    Вниз — результаты
+Search pages, settings, vehicles and weapons	Поиск по страницам, настройкам, транспорту и оружию
+CLOSE	ЗАКРЫТЬ
+OPEN	ОТКРЫТЬ
+BACK	НАЗАД
+FAV	ИЗБР
+UNFAV	УБРАТЬ
+SET KEYBIND	НАЗНАЧИТЬ КЛАВИШУ
+REMOVE	УДАЛИТЬ
+REBIND	ПЕРЕНАЗНАЧИТЬ
+On	Вкл
+Off	Выкл
+Not Available	Недоступно
+No image	Нет изображения
+Apply	Применить
+Equip	Экипировать
+EQUIP	ЭКИПИРОВАТЬ
+Spawn	Заспавнить
+SPAWN	ЗАСПАВНИТЬ
+SPAWN + DRIVE	ЗАСПАВНИТЬ + ВЕСТИ
+GO	В ПУТЬ
+SAVE	СОХРАНИТЬ
+RELEASE	ОСВОБОДИТЬ
+RESET	СБРОС
+CLEAR	ОЧИСТИТЬ
+APPLY	ПРИМЕНИТЬ
+Inspect	Осмотреть
+Bring	Пригнать
+No attachments	Нет модулей
+Hold the weapon	Возьмите оружие в руки
+Stock	Штатный
+None	Нет
+Custom	Особый
+Game	Игра
+Default	По умолчанию
+Drunk	Пьяный
+Injured	Раненый
+Auto	Авто
+Small	Маленький
+Standard	Стандартный
+Large	Большой
+Menu Scale	Размер меню
+Language	Язык
+Button Icons	Значки кнопок
+Reset to Defaults	Сбросить по умолчанию
+Reset everything	Сбросить всё
+Press again to reset everything	Нажмите ещё раз, чтобы сбросить всё
+Press a key...	Нажмите клавишу...
+No keybinds yet. Press X (K) on any row to add one.	Назначений пока нет. Нажмите X (K) на строке, чтобы добавить.
+RB + Right	RB + Вправо
+LB + RB	LB + RB
+LS + RS	LS + RS
+RB + Left	RB + Влево
+Open Menu	Открыть меню
+Open Menu (Keyboard)	Открыть меню (клавиатура)
+Open Menu (Controller)	Открыть меню (геймпад)
+Keybinds	Назначения клавиш
+Press key… (Esc = Cancel)	Нажмите клавишу… (Esc = Отмена)
+Press combo… (B = Cancel)	Нажмите комбинацию… (B = Отмена)
+Hold LB/RB/LT/RT + button	Удерживайте LB/RB/LT/RT + кнопка
+Already used by Menu Open. Esc = Cancel	Уже используется для открытия меню. Esc = Отмена
+Already used by Menu Open. B = Cancel	Уже используется для открытия меню. B = Отмена
+Press again to confirm (changes save)	Нажмите ещё раз для подтверждения (изменения сохранятся)
+Confirm	Подтвердить
+Open All	Открыть все
+Close All	Закрыть все
+Driver	Водитель
+Passenger	Пассажир
+Hood	Капот
+Trunk	Багажник
+Left	Влево
+Right	Вправо
+Hazards	Аварийка
+Unlocked	Открыто
+Locked	Закрыто
+High Beam	Дальний свет
+Normal	Обычный
+Level 1	Уровень 1
+Level 2	Уровень 2
+Level 3	Уровень 3
+Male	Мужской
+Female	Женский
+Outfits	Наряды
+Tops	Верх
+Bottoms	Низ
+Shoes	Обувь
+Accessories	Аксессуары
+Hats	Шляпы
+Glasses	Очки
+Gloves	Перчатки
+Bags	Сумки
+Jewellery	Украшения
+Masks	Маски
+Socks	Носки
+Hair	Волосы
+Presets	Пресеты
+Manage	Управление
+Save Current Settings	Сохранить текущие настройки
+Save	Сохранить
+Delete All Presets	Удалить все пресеты
+Delete all	Удалить все
+Press again to delete	Нажмите ещё раз для удаления
+No presets saved yet	Сохранённых пресетов пока нет
+Load	Загрузить
+Overwrite	Перезаписать
+Delete	Удалить
+Rename	Переименовать
+Locations	Места
+Search Locations	Поиск мест
+Actions	Действия
+Regions	Регионы
+Search by name or district	Поиск по названию или району
+Counties & Wilderness	Округа и дикая природа
+Keys & Islands	Острова и рифы
+Towns	Города
+Vice Beach	Vice Beach
+Vice City	Vice City
+Businesses & Other	Компании и прочее
+Emergency & Government	Экстренные службы и власть
+Entertainment & Leisure	Развлечения и досуг
+Food & Drink	Еда и напитки
+Gas Stations	Заправки
+Homes & Apartments	Дома и квартиры
+Hotels & Motels	Отели и мотели
+Industrial & Utilities	Промышленность и коммунальные
+Nature & Landmarks	Природа и достопримечательности
+Services	Услуги
+Shops	Магазины
+Transport	Транспорт
+closed	закрыто
+enterable	можно войти
+unconfirmed	не подтверждено
+under-construction	строится
+Animations	Анимации
+Dances	Танцы
+Emotes	Эмоции
+Gestures	Жесты
+Sit & Lie	Сидеть и лежать
+Fitness	Фитнес
+Work	Работа
+Sports & Tricks	Спорт и трюки
+Misc	Разное
+Playback	Воспроизведение
+Controls	Управление
+Stop Animation	Остановить анимацию
+Loop	Цикл
+Upper Body Only	Только верх тела
+Clear	Очистить
+Play	Воспроизвести
+Playing	Воспроизведение
+Stop active animation and clear ped tasks	Остановить активную анимацию и очистить задачи персонажа
+Repeat animation until stopped	Повторять анимацию до остановки
+Walk around while playing	Ходить во время воспроизведения
+Hip Hop, Latin, Rock, Techno, Twerk & Club	Хип-хоп, латина, рок, техно, тверк и клуб
+Cheers, poses, drinks, smoke, phone & idles	Возгласы, позы, напитки, курение, телефон и ожидание
+Hand signs, nods, shrugs & expressions	Знаки руками, кивки, пожимания плечами и мимика
+Chairs, benches, beach, ground, lean & kneel	Стулья, скамейки, пляж, земля, опора и колени
+Pushups, curls, gym machines & stretches	Отжимания, сгибания, тренажёры и растяжка
+Cleaning, tools, cooking, shop & guard jobs	Уборка, инструменты, готовка, магазин и охрана
+Flips, dives, golf, basketball & fishing	Прыжки, ныряние, гольф, баскетбол и рыбалка
+ATMs, showers, reading, laptop & daily life	Банкоматы, душ, чтение, ноутбук и быт
+ESP	ESP
+ESP Mode	Режим ESP
+ESP Range	Дальность ESP
+Box Style	Стиль рамки
+Box Proportions	Пропорции рамки
+Labels	Подписи
+Colour Theme	Цветовая тема
+People	Люди
+All	Все
+25 m	25 м
+50 m	50 м
+100 m	100 м
+200 m	200 м
+300 m	300 м
+500 m	500 м
+Corners	Уголки
+Full Box	Полная рамка
+Glow Corners	Светящиеся уголки
+Natural	Естественный
+Slim	Узкий
+Tall	Высокий
+Basic	Базовый
+Detailed	Подробный
+Tactical	Тактический
+Soft	Мягкий
+High Contrast	Высокий контраст
+Weapons Anywhere	Оружие везде
+Chest Physics	Физика груди
+Butt Physics	Физика ягодиц
+Low	Низкий
+High	Высокий
+Max	Макс.
+Health	Здоровье
+Movement	Передвижение
+Look	Внешность
+Wanted	Розыск
+NoClip	NoClip
+Freecam	Свободная камера
+Protection	Защита
+Vitals	Жизненные показатели
+On Foot	Пешком
+Water	Вода
+Physics	Физика
+Speed	Скорость
+Camera	Камера
+Controller	Геймпад
+Body	Тело
+Clothing	Одежда
+More Clothing	Больше одежды
+Active	Активно
+Sprint Speed	Скорость бега
+Fast Multiplier	Быстрый множитель
+Slow Multiplier	Медленный множитель
+Sprint Toggle	Переключение бега
+Field of View	Угол обзора
+Mouse Sensitivity	Чувствительность мыши
+Controller Sensitivity	Чувствительность геймпада
+Stick Deadzone	Мёртвая зона стика
+Invert Y	Инвертировать Y
+Freeze Player	Заморозить игрока
+Block Idle Camera	Блокировать камеру простоя
+Sync Hair	Синхронизировать волосы
+NPCs Ignore Slung Guns	NPC игнорируют оружие на плече
+Undress	Раздеть
+No Hat	Без шляпы
+No Glasses	Без очков
+Invincible	Неуязвимый
+Never Wanted	Никогда в розыске
+Wanted Level	Уровень розыска
+Restore Vitals	Восстановить показатели
+Bullets	Пули
+Fire	Огонь
+Explosions	Взрывы
+Falls & Crashes	Падения и аварии
+Melee	Ближний бой
+Keep Vitals Full	Держать показатели полными
+Run Speed	Скорость бега
+Super Jump	Суперпрыжок
+Never Ragdoll	Без ragdoll
+Unlimited Stamina	Бесконечная выносливость
+Fast Swim	Быстрое плавание
+Unlimited Breath	Бесконечное дыхание
+No Gravity	Без гравитации
+No Collision	Без столкновений
+Launch Up	Подбросить вверх
+Freeze Yourself	Заморозить себя
+Size	Размер
+Stance	Стойка
+Physique	Телосложение
+Opacity	Прозрачность
+Clean Up	Привести в порядок
+Random	Случайно
+Unlimited Special Ability	Бесконечная спецспособность
+Add Cash	Добавить наличные
+Nearby NPCs	Ближайшие NPC
+No items for this character	Нет предметов для этого персонажа
+Apply Physique	Применить телосложение
+Restore Physique	Восстановить телосложение
+Restore	Восстановить
+Weight	Вес
+Body / Muscle	Мышцы
+Saved in game; updates after sleep	Сохраняется в игре; обновляется после сна
+Writes to save; visible after sleep/reload	Записывает в сохранение; видно после сна/перезагрузки
+Writes back first values from this session	Возвращает первые значения за эту сессию
+Press again to apply (writes to save)	Нажмите ещё раз для применения (запишет в сохранение)
+Searching…	Поиск…
+Searching body stats…	Поиск параметров телосложения…
+Stop When Moving	Остановка при движении
+Cancel full-body animation when you move	Отменять анимацию всего тела при движении
+Hip Hop	Хип-хоп
+Latin	Латина
+Rock	Рок
+Techno & EDM	Техно и EDM
+Club & Groove	Клуб и грув
+Twerk & Pole	Тверк и шест
+Cheers & Social	Тосты и общение
+Food, Drink & Smoke	Еда, напитки и курение
+Phone & Camera	Телефон и камера
+Moods & Idles	Настроения и стойки
+Insults & Aggro	Оскорбления и агрессия
+Nods & Head	Кивки и голова
+Waves & Greetings	Махи и приветствия
+Shrugs & Expressive	Пожатия плеч и выразительность
+Police	Полиция
+Sitting	Сидеть
+Lying & Beach	Лежать и пляж
+Leaning	Прислоняться
+Kneel & Squat	Стоять на коленях и приседать
+Bodyweight & Warmup	Собственный вес и разминка
+Free Weights	Свободные веса
+Gym Machines & Bars	Тренажёры и перекладины
+Cleaning	Уборка
+Construction & Repair	Строительство и ремонт
+Lawn & Garden	Газон и сад
+Food & Retail	Еда и торговля
+Security & Guard	Охрана и безопасность
+Flips	Кувырки и сальто
+Dives	Прыжки в воду
+Reading & Tech	Чтение и техника
+Street & Errands	Улица и дела
+Water & Wash	Вода и мытьё
+Bodyweight, free weights & gym machines	Собственный вес, свободные веса и тренажёры
+Chairs, benches, beach, leaning & kneeling	Стулья, скамейки, пляж, прислоняться и стоять на коленях
+Cheers, drinks, smoke, phone, moods & idles	Тосты, напитки, курение, телефон, настроения и стойки
+Cleaning, construction, lawn, retail & guard	Уборка, строительство, газон, торговля и охрана
+Insults, nods, waves, shrugs & police	Оскорбления, кивки, махи, пожатия плеч и полиция
+Hip Hop, Latin, Rock, Techno, Club & Twerk	Хип-хоп, латина, рок, техно, клуб и тверк
+Sports, flips & acrobatic dives	Спорт, сальто и акробатические прыжки в воду
+Reading, tech, errands & water	Чтение, техника, дела и вода
+Colour	Цвет
+Health Bar	Полоса здоровья
+Range	Дальность
+Show	Показывать
+People & Vehicles	Люди и транспорт
+Name & Distance	Имя и расстояние
+Name	Имя
+Super	Суперкары
+Sports	Спортивные
+Sports Classics	Спортивная классика
+Muscle	Маскл-кары
+Coupes & Sedans	Купе и седаны
+SUVs & Pickups	Внедорожники и пикапы
+Off-Road	Внедорожные
+Motorcycles & Bicycles	Мотоциклы и велосипеды
+Vans & Buses	Фургоны и автобусы
+Industrial & Utility	Промышленные и служебные
+Emergency & Military	Экстренные и военные
+Police & Service	Полиция и службы
+Boats	Катера
+Helicopters	Вертолёты
+Planes	Самолёты
+Special Versions	Особые версии
+Spawn Vehicle	Заспавнить транспорт
+Current Vehicle	Текущий транспорт
+Toggles	Переключатели
+Workshop	Мастерская
+Paint	Покраска
+Neon Lights	Неоновая подсветка
+Customize	Настроить
+Performance	Характеристики
+Ownership	Владение
+Vehicle	Транспорт
+Last Vehicle	Последний транспорт
+Garage	Гараж
+Categories	Категории
+Spawn Inside	Заспавнить внутри
+Bring Last Vehicle	Пригнать последний транспорт
+Explode Last Vehicle	Взорвать последний транспорт
+Repair	Починить
+Flip Upright	Перевернуть
+Wash	Помыть
+Hard Stop	Полная остановка
+Engine	Двигатель
+Lights	Фары
+Doors	Двери
+Indicators	Поворотники
+Lock Doors	Запереть двери
+Fill Tanks	Заполнить баки
+Waypoint Driving	Езда к точке
+Delete Current Vehicle	Удалить текущий транспорт
+No Vehicle Damage	Без урона транспорту
+Auto Repair	Авторемонт
+Keep Clean	Не пачкать
+Keep Engine Running	Держать двигатель запущенным
+No Vehicle Gravity	Без гравитации транспорта
+Body Color	Цвет кузова
+Accent Color	Акцентный цвет
+Cycle Body Color	Сменить цвет кузова
+Underglow	Нижняя подсветка
+Strip 1	Полоса 1
+Strip 2	Полоса 2
+Strip 3	Полоса 3
+Strip 4	Полоса 4
+Body Design	Дизайн кузова
+Extra Parts	Доп. детали
+Cabin Light	Подсветка салона
+Cover in Dirt	Покрыть грязью
+Keep Tanks Full	Держать баки полными
+Engine Power	Мощность двигателя
+Speed Boost	Ускорение
+Boost on Horn	Ускорение по сигналу
+Reduced Grip	Сниженное сцепление
+Speed Limit	Ограничение скорости
+Max Performance	Макс. характеристики
+Max Power on Spawn	Макс. мощность при спавне
+Mark Owned (session)	Отметить своим (сессия)
+Clean Stolen Vehicle	Снять угнанное авто с розыска
+Removes tracker and clears all wanted stars	Удаляет маячок и все звёзды розыска
+Get in a vehicle first	Сначала сядьте в транспорт
+Vehicle cleaned	Транспорт снят с розыска
+Vehicle already clean	Транспорт уже снят с розыска
+Tracker removal unconfirmed	Снятие маячка не подтверждено
+Vehicle cleanup incomplete	Не удалось полностью снять авто с розыска
+Affects Wanted Level	Влияет на уровень розыска
+Inspect Garage (read-only)	Осмотреть гараж (только чтение)
+Make It Mine (changes save)	Сделать своим (изменения сохранятся)
+Puncture Protection	Защита от проколов
+Seat Belt	Ремень безопасности
+Prevent Bike Falls	Предотвращать падения
+Enable All	Включить всё
+Disable All	Отключить всё
+Armory	Оружейная
+Handguns	Пистолеты
+SMGs	ПП
+Rifles	Винтовки
+Shotguns	Дробовики
+Marksman	Марксман
+Heavy	Тяжёлое
+Throwables	Метательное
+Loadout	Снаряжение
+Attachments	Модули
+Suppressor	Глушитель
+Muzzle	Дуло
+Optic	Оптика
+Magazine	Магазин
+Grip	Рукоять
+Light	Фонарь
+Barrel	Ствол
+Handguard	Цевьё
+Iron Sight	Открытый прицел
+Receiver	Ствольная коробка
+Trigger	Спусковой крючок
+Bolt	Затвор
+Slide	Затвор
+Magwell	Гнездо магазина
+Saddle	Седло
+Forend	Цевьё
+Other	Прочее
+Ammo	Боеприпасы
+Damage	Урон
+Tools	Инструменты
+When Equipping	При экипировке
+Weapon in Hand	Оружие в руках
+Inventory	Инвентарь
+Fully Kitted	Полностью укомплектовать
+Kit Out	Экипировать
+Strip Attachments	Снять модули
+Finish	Отделка
+Refill Ammo	Пополнить боеприпасы
+Drop Weapon in Hand	Выбросить оружие
+Clear Inventory	Очистить инвентарь
+Endless Ammo	Бесконечные патроны
+No Reload	Без перезарядки
+Explosive Rounds	Разрывные патроны
+Incendiary Rounds	Зажигательные патроны
+One-Shot Takedown	Снять с одного выстрела
+Melee Boost	Усиление ближнего боя
+Warp Shot	Выстрел-телепорт
+Auto Suppressor	Автоматический глушитель
+Graphite	Графит
+Silver	Серебро
+Gold	Золото
+Bronze	Бронза
+Emerald	Изумруд
+Crimson	Багряный
+Midnight	Полночь
+Teleport to Waypoint	Телепорт к точке
+Teleport to Last Vehicle	Телепорт к последнему транспорту
+Teleport Forward	Телепорт вперёд
+Back to Previous Position	Вернуться на прошлую позицию
+Save Current Location	Сохранить текущее место
+Saved Locations	Сохранённые места
+Location unavailable	Место недоступно
+Location	Место
+Go	В путь
+Delete?	Удалить?
+Time	Время
+Weather	Погода
+NPCs	NPC
+Bodyguards	Телохранители
+Traffic & Population	Трафик и население
+Hour	Час
+Minute	Минута
+Morning  07:00	Утро  07:00
+Noon  12:00	Полдень  12:00
+Evening  18:00	Вечер  18:00
+Night  00:00	Ночь  00:00
+Freeze Time	Заморозить время
+Clock Speed	Скорость часов
+Weather Type	Тип погоды
+Keep Weather	Удерживать погоду
+Release Weather	Освободить погоду
+Character	Персонаж
+Spawn NPC	Заспавнить NPC
+Guard Model	Модель телохранителя
+Group Size	Размер группы
+Equipment	Снаряжение
+Invincible Guards	Неуязвимые телохранители
+Recruit Guards	Нанять телохранителей
+Dismiss All	Распустить всех
+Traffic	Трафик
+Population	Население
+Gravity	Гравитация
+Game Speed	Скорость игры
+Reset World	Сбросить мир
+Sea Level	Уровень моря
+Clear Area Radius	Радиус очистки
+Clear Nearby Area	Очистить окрестности
+Rain	Дождь
+Vehicle Preview	Предпросмотр транспорта
+Sound Test	Тест звука
+Armour	?????
+Armour Vest	??????????
+Bank	????
+Bank Amount	????? ?????
+Cash	????????
+Cash Amount	????? ????????
+Everyone Ignores You	??? ???? ??????????
+Explosive Landing	???????? ???????
+Jump	??????
+Jump Height	?????? ??????
+Remove Armour Vest	????? ??????????
+First Person	От первого лица
+In Vehicles	В транспорте
+View	Вид
+View: Off	Вид: Выкл
+View: Finding camera…	Вид: Поиск камеры…
+View: First person	Вид: От первого лица
+View: Switching…	Вид: Переключение…
+View: Paused (freecam)	Вид: Пауза (свободная камера)
+View: Paused (vehicle)	Вид: Пауза (транспорт)
+View: Paused (other first person)	Вид: Пауза (другой вид от первого лица)
+View: Unavailable	Вид: Недоступно
+Body Shape	Телосложение
+Body Muscle	Мышечная масса
+Body Fat	Жировая масса
+Apply Body Shape	Применить телосложение
+Restore Body Shape	Сбросить телосложение
+Abdomen	Живот
+Hip Breadth	Ширина бёдер
+Hip Position	Положение бёдер
+Chest Position	Положение груди
+Restore Story Outfit	Восстановить сюжетный костюм
+Garage full: free a garage spot first	Гараж полон: сначала освободите место в гараже
+Get in a vehicle as driver first	Сначала сядьте в транспорт как водитель
+Must be in the driver seat	Нужно сидеть на месте водителя
+Mission vehicle cannot be changed	Нельзя изменить транспорт миссии
+Vehicle is already your active personal car	Этот транспорт уже ваш активный личный автомобиль
+Make It Mine failed: see ModMenu.log	Не удалось выполнить Make It Mine: см. ModMenu.log
+No individual strip parts in this build - use an Underglow style	В этой сборке нет отдельных частей полос - используйте стиль Underglow
+Freeze Traffic & Peds	Заморозить транспорт и пешеходов
+Riot Mode	Режим бунта
+Reveal Map (saved in game)	Открыть карту (сохраняется в игре)
+Reveal Map (press again)	Открыть карту (нажмите снова)
+Weather Group	Группа погоды
+Main	Основная
+Classic	Классическая
+Winter	Зима
+Spring	Весна
+Summer	Лето
+Autumn	Осень
+Mission	Миссия
+Weather Decides	Погода решает
+Drizzle	Морось
+Light Rain	Небольшой дождь
+Heavy Rain	Сильный дождь
+Wind	Ветер
+Calm	Штиль
+Breeze	Бриз
+Windy	Ветрено
+Strong	Сильный
+Gale	Шторм
+Snow	Снег
+Flurries	Снегопад
+Medium	Средний
+Blizzard	Метель
+Snow Day	Снежный день
+Lightning Strike	Удар молнии
+Back to Normal Weather	Вернуть обычную погоду
+Light Snow	Небольшой снег
+Medium Snow	Умеренный снег
+Heavy Snow	Сильный снег
+Sky	Небо
+Effects	Эффекты
+Category	Категория
+Animals	Животные
+Birds	Птицы
+Cats	Кошки
+Dogs	Собаки
+Fish	Рыбы
+Other mammals	Другие млекопитающие
+Reptiles	Рептилии
+Small species	Мелкие животные
+Objects	Объекты
+Architecture	Архитектура
+Containers	Ёмкости
+Food and drink	Еда и напитки
+Furniture	Мебель
+Lighting	Освещение
+Other props	Другие предметы
+Plants	Растения
+Recreation	Досуг
+Signage	Вывески
+Street fixtures	Уличное оборудование
+Transport equipment	Транспортное оборудование
+Encounters	Встречи
+Everyday life	Повседневная жизнь
+Gangs	Банды
+Hospitality	Гостиницы и рестораны
+Missions	Задания
+Named cast	Именные персонажи
+Public safety	Общественная безопасность
+Sport and leisure	Спорт и отдых
+Supporting roles	Второстепенные роли
+Trades and services	Ремёсла и услуги
+Visitors	Посетители
+Spawner	Создание
+Search models	Поиск моделей
+Delete last spawned	Удалить последний созданный объект
+Delete all spawned	Удалить все созданные объекты
+Models	Модели
+DELETE	УДАЛИТЬ
+Chaos	Хаос
+Clock	Часы
+Create	Создание
+Density	Плотность
+Environment	Окружение
+Map	Карта
+People & Traffic	Люди и трафик
+Setup	Настройка
+Time Flow	Ход времени
+Time of Day	Время суток
+NPC Hairstyles	Причёски NPC
+Restore Original Hair	Вернуть исходную причёску
+Named Characters	Именные персонажи
+Braids and Twists	Косы и жгуты
+Curly Hair	Кудрявые волосы
+Straight Hair	Прямые волосы
+Wavy Hair	Волнистые волосы
+Other Hairstyles	Другие причёски
+NPC HAIRSTYLES	ПРИЧЁСКИ NPC
+Afro Braided L07 #06	Афро Плетение L07 #06
+Afro Braided L08 #07	Афро Плетение L08 #07
+Afro Curly L02 #00	Афро Кудри L02 #00
+Afro Curly L02 #01	Афро Кудри L02 #01
+Afro Curly L02 #03	Афро Кудри L02 #03
+Afro Curly L02 #12	Афро Кудри L02 #12
+Afro Curly L03 #00	Афро Кудри L03 #00
+Afro Curly L03 #02	Афро Кудри L03 #02
+Afro Curly L03 #04	Афро Кудри L03 #04
+Afro Curly L03 #09	Афро Кудри L03 #09
+Afro Curly L03 #10	Афро Кудри L03 #10
+Afro Curly L03 #17	Афро Кудри L03 #17
+Afro Curly L04 #00	Афро Кудри L04 #00
+Afro Curly L04 #09	Афро Кудри L04 #09
+Afro Curly L04 #11	Афро Кудри L04 #11
+Afro Curly L04 #18	Афро Кудри L04 #18
+Afro Curly L05 #00	Афро Кудри L05 #00
+Afro Curly L05 #10	Афро Кудри L05 #10
+Afro Curly L05 #14	Афро Кудри L05 #14
+Afro Curly L05 #15	Афро Кудри L05 #15
+Afro Curly L05 #16	Афро Кудри L05 #16
+Afro Curly L06 #00	Афро Кудри L06 #00
+Afro Curly L06 #05	Афро Кудри L06 #05
+Afro Curly L06 #08	Афро Кудри L06 #08
+Afro Curly L06 #14	Афро Кудри L06 #14
+Afro Curly L06 #16	Афро Кудри L06 #16
+Afro Curly L06 #19	Афро Кудри L06 #19
+Afro Curly L07 #00	Афро Кудри L07 #00
+Afro Curly L07 #13	Афро Кудри L07 #13
+Afro Curly L08 #12	Афро Кудри L08 #12
+Afropuff Curly L04 #01	Афропучок Кудри L04 #01
+Afropuff Curly L05 #03	Афропучок Кудри L05 #03
+Afropuff Curly L05 #05	Афропучок Кудри L05 #05
+Afropuff Curly L06 #00	Афропучок Кудри L06 #00
+Afropuff Curly L06 #02	Афропучок Кудри L06 #02
+Afropuff Curly L06 #04	Афропучок Кудри L06 #04
+Afropuff Curly L06 #06	Афропучок Кудри L06 #06
+Afropuff Curly L07 #00	Афропучок Кудри L07 #00
+Ali - Dreadlocks	Ali - Дреды
+Andrea - Lob	Andrea - Длинный боб
+Andres - Caesar	Andres - Цезарь
+Annabelle - Bob	Annabelle - Боб
+Asher - Flow	Asher - Зачёс назад
+Baelux - Afro	Baelux - Афро
+Baelux - Ponytail	Baelux - Хвост
+Benedict Halifax - Combover 2	Benedict Halifax - Зачёс 2
+Billy - Flow	Billy - Зачёс назад
+Bob Curly L03 #24	Боб Кудри L03 #24
+Bob Curly L04 #19	Боб Кудри L04 #19
+Bob Curly L06 #00	Боб Кудри L06 #00
+Bob Curly L06 #05	Боб Кудри L06 #05
+Bob Curly L06 #12	Боб Кудри L06 #12
+Bob Curly L06 #21	Боб Кудри L06 #21
+Bob Curly L06 #27	Боб Кудри L06 #27
+Bob Curly L06 #28	Боб Кудри L06 #28
+Bob Straight L03 #22	Боб Прямые L03 #22
+Bob Straight L04 #00	Боб Прямые L04 #00
+Bob Straight L04 #23	Боб Прямые L04 #23
+Bob Straight L05 #00	Боб Прямые L05 #00
+Bob Straight L05 #01	Боб Прямые L05 #01
+Bob Straight L05 #01 (2)	Боб Прямые L05 #01 (2)
+Bob Straight L05 #02	Боб Прямые L05 #02
+Bob Straight L05 #07	Боб Прямые L05 #07
+Bob Straight L05 #17	Боб Прямые L05 #17
+Bob Straight L05 #25	Боб Прямые L05 #25
+Bob Straight L06 #00	Боб Прямые L06 #00
+Bob Straight L06 #00 (2)	Боб Прямые L06 #00 (2)
+Bob Straight L06 #01	Боб Прямые L06 #01
+Bob Straight L06 #04	Боб Прямые L06 #04
+Bob Straight L06 #08	Боб Прямые L06 #08
+Bob Straight L06 #11	Боб Прямые L06 #11
+Bob Straight L06 #14	Боб Прямые L06 #14
+Bob Straight L06 #16	Боб Прямые L06 #16
+Bob Straight L09 #00	Боб Прямые L09 #00
+Bob Wavy L04 #25	Боб Волны L04 #25
+Bob Wavy L05 #00	Боб Волны L05 #00
+Bob Wavy L05 #13	Боб Волны L05 #13
+Bob Wavy L05 #20	Боб Волны L05 #20
+Bob Wavy L06 #00	Боб Волны L06 #00
+Bob Wavy L06 #03	Боб Волны L06 #03
+Bob Wavy L06 #06	Боб Волны L06 #06
+Bob Wavy L06 #15	Боб Волны L06 #15
+Bob Wavy L06 #18	Боб Волны L06 #18
+Bob Wavy L07 #00	Боб Волны L07 #00
+Bob Wavy L07 #09	Боб Волны L07 #09
+Bob Wavy L08 #10	Боб Волны L08 #10
+Boobie Ike - Fingerwave	Boobie Ike - Холодная волна
+Bouffant Curly L04 #01	Начёс Кудри L04 #01
+Bouffant Wavy L04 #00	Начёс Волны L04 #00
+Boxbraid Braided L05 #03	Афрокосы Плетение L05 #03
+Boxbraid Braided L06 #04	Афрокосы Плетение L06 #04
+Boxbraid Braided L07 #05	Афрокосы Плетение L07 #05
+Boxbraid Braided L09 #01	Афрокосы Плетение L09 #01
+Boxbraid Curly L09 #02	Афрокосы Кудри L09 #02
+Brian Heder - Receding	Brian Heder - Залысины
+Bun Braided L06 #30	Пучок Плетение L06 #30
+Bun Braided L07 #26	Пучок Плетение L07 #26
+Bun Braided L07 #31	Пучок Плетение L07 #31
+Bun Braided L07 #32	Пучок Плетение L07 #32
+Bun Braided L08 #28	Пучок Плетение L08 #28
+Bun Braided L09 #27	Пучок Плетение L09 #27
+Bun Curly L03 #03	Пучок Кудри L03 #03
+Bun Curly L03 #11	Пучок Кудри L03 #11
+Bun Curly L05 #13	Пучок Кудри L05 #13
+Bun Curly L06 #05	Пучок Кудри L06 #05
+Bun Curly L06 #23	Пучок Кудри L06 #23
+Bun Curly L07 #21	Пучок Кудри L07 #21
+Bun Straight L05 #12	Пучок Прямые L05 #12
+Bun Straight L05 #14	Пучок Прямые L05 #14
+Bun Straight L05 #18	Пучок Прямые L05 #18
+Bun Straight L06 #00	Пучок Прямые L06 #00
+Bun Straight L06 #01	Пучок Прямые L06 #01
+Bun Straight L06 #17	Пучок Прямые L06 #17
+Bun Straight L06 #20	Пучок Прямые L06 #20
+Bun Straight L06 #24	Пучок Прямые L06 #24
+Bun Straight L06 #25	Пучок Прямые L06 #25
+Bun Straight L06 #33	Пучок Прямые L06 #33
+Bun Straight L06 #35	Пучок Прямые L06 #35
+Bun Straight L07 #01	Пучок Прямые L07 #01
+Bun Straight L07 #02	Пучок Прямые L07 #02
+Bun Straight L07 #07	Пучок Прямые L07 #07
+Bun Straight L08 #15	Пучок Прямые L08 #15
+Bun Straight L08 #16	Пучок Прямые L08 #16
+Bun Wavy L05 #10	Пучок Волны L05 #10
+Bun Wavy L05 #29	Пучок Волны L05 #29
+Bun Wavy L06 #04	Пучок Волны L06 #04
+Bun Wavy L06 #06	Пучок Волны L06 #06
+Bun Wavy L07 #01	Пучок Волны L07 #01
+Bun Wavy L07 #08	Пучок Волны L07 #08
+Bun Wavy L07 #19	Пучок Волны L07 #19
+Bun Wavy L07 #34	Пучок Волны L07 #34
+Bun Wavy L08 #09	Пучок Волны L08 #09
+Buzzcut Curly L02 #05	Под машинку Кудри L02 #05
+Buzzcut Straight L01 #01	Под машинку Прямые L01 #01
+Buzzcut Straight L01 #02	Под машинку Прямые L01 #02
+Buzzcut Straight L01 #03	Под машинку Прямые L01 #03
+Buzzcut Straight L01 #08	Под машинку Прямые L01 #08
+Buzzcut Straight L01 #11	Под машинку Прямые L01 #11
+Buzzcut Straight L01 #12	Под машинку Прямые L01 #12
+Buzzcut Straight L01 #13	Под машинку Прямые L01 #13
+Buzzcut Straight L02 #00	Под машинку Прямые L02 #00
+Buzzcut Straight L02 #06	Под машинку Прямые L02 #06
+Buzzcut Straight L03 #00	Под машинку Прямые L03 #00
+Buzzcut Straight L03 #04	Под машинку Прямые L03 #04
+Buzzcut Straight L03 #09	Под машинку Прямые L03 #09
+Buzzcut Straight L03 #10	Под машинку Прямые L03 #10
+Buzzcut Wavy L01 #07	Под машинку Волны L01 #07
+Byron Dugal - Mohawk	Byron Dugal - Ирокез
+Caesar Curly L02 #01	Цезарь Кудри L02 #01
+Caesar Curly L04 #09	Цезарь Кудри L04 #09
+Caesar Straight L02 #07	Цезарь Прямые L02 #07
+Caesar Straight L03 #01	Цезарь Прямые L03 #01
+Caesar Straight L03 #02	Цезарь Прямые L03 #02
+Caesar Straight L03 #02 (2)	Цезарь Прямые L03 #02 (2)
+Caesar Straight L03 #03	Цезарь Прямые L03 #03
+Caesar Straight L03 #08	Цезарь Прямые L03 #08
+Caesar Straight L04 #10	Цезарь Прямые L04 #10
+Caesar Straight L05 #00	Цезарь Прямые L05 #00
+Caesar Wavy L01 #06	Цезарь Волны L01 #06
+Caesar Wavy L03 #05	Цезарь Волны L03 #05
+Caesar Wavy L04 #04	Цезарь Волны L04 #04
+Cal - Mullet	Cal - Маллет
+Cap Buzz #01	Кепка Под машинку #01
+Castro - Spiky	Castro - Шипы
+Cesar Navarro - Receding	Cesar Navarro - Залысины
+Combover Curly L06 #02	Зачёс Кудри L06 #02
+Combover Straight L03 #01	Зачёс Прямые L03 #01
+Combover Straight L03 #03	Зачёс Прямые L03 #03
+Combover Wavy L03 #00	Зачёс Волны L03 #00
+Connie - Lob 1	Connie - Длинный боб 1
+Cornrows Braided L04 #10	Брейды Плетение L04 #10
+Cornrows Braided L04 #11	Брейды Плетение L04 #11
+Cornrows Braided L04 #12	Брейды Плетение L04 #12
+Cornrows Braided L04 #13	Брейды Плетение L04 #13
+Cornrows Braided L05 #01	Брейды Плетение L05 #01
+Cornrows Braided L05 #08	Брейды Плетение L05 #08
+Cornrows Braided L07 #04	Брейды Плетение L07 #04
+Cornrows Braided L07 #06	Брейды Плетение L07 #06
+Cornrows Braided L07 #09	Брейды Плетение L07 #09
+Cornrows Braided L08 #02	Брейды Плетение L08 #02
+Cornrows Braided L08 #15	Брейды Плетение L08 #15
+Cornrows Braided L09 #05	Брейды Плетение L09 #05
+Cornrows Curly L03 #07	Брейды Кудри L03 #07
+Cornrows Curly L05 #03	Брейды Кудри L05 #03
+Cornrows Straight L07 #00	Брейды Прямые L07 #00
+Cornrows Straight L07 #14	Брейды Прямые L07 #14
+Crew Curly L02 #02	Полубокс Кудри L02 #02
+Crew Curly L03 #03	Полубокс Кудри L03 #03
+Crew Straight L03 #00	Полубокс Прямые L03 #00
+Crew Straight L03 #00 (2)	Полубокс Прямые L03 #00 (2)
+Crew Straight L03 #04	Полубокс Прямые L03 #04
+Crew Wavy L03 #00	Полубокс Волны L03 #00
+Curtains Straight L04 #02	Шторки Прямые L04 #02
+Curtains Straight L04 #03	Шторки Прямые L04 #03
+Curtains Straight L06 #01	Шторки Прямые L06 #01
+Curtains Wavy L04 #00	Шторки Волны L04 #00
+Curtains Wavy L05 #00	Шторки Волны L05 #00
+Danny - Pompadour	Danny - Помпадур
+Darianna - Afropuff	Darianna - Афропучок
+Donnie - Flow	Donnie - Зачёс назад
+Doug - Flow	Doug - Зачёс назад
+Dreadlocks Braided L04 #21	Дреды Плетение L04 #21
+Dreadlocks Braided L05 #33	Дреды Плетение L05 #33
+Dreadlocks Braided L06 #18	Дреды Плетение L06 #18
+Dreadlocks Braided L06 #28	Дреды Плетение L06 #28
+Dreadlocks Braided L07 #08	Дреды Плетение L07 #08
+Dreadlocks Braided L08 #00	Дреды Плетение L08 #00
+Dreadlocks Braided L08 #10	Дреды Плетение L08 #10
+Dreadlocks Braided L08 #26	Дреды Плетение L08 #26
+Dreadlocks Braided L09 #09	Дреды Плетение L09 #09
+Dreadlocks Braided L09 #30	Дреды Плетение L09 #30
+Dreadlocks Curly L03 #06	Дреды Кудри L03 #06
+Dreadlocks Curly L03 #31	Дреды Кудри L03 #31
+Dreadlocks Curly L04 #13	Дреды Кудри L04 #13
+Dreadlocks Curly L05 #11	Дреды Кудри L05 #11
+Dreadlocks Curly L05 #12	Дреды Кудри L05 #12
+Dreadlocks Curly L05 #34	Дреды Кудри L05 #34
+Dreadlocks Curly L06 #15	Дреды Кудри L06 #15
+Dreadlocks Curly L06 #36	Дреды Кудри L06 #36
+Dreadlocks Curly L06 #37	Дреды Кудри L06 #37
+Dreadlocks Curly L06 #38	Дреды Кудри L06 #38
+Dreadlocks Curly L06 #39	Дреды Кудри L06 #39
+Dreadlocks Curly L06 #40	Дреды Кудри L06 #40
+Dreadlocks Curly L07 #17	Дреды Кудри L07 #17
+Dreadlocks Straight L03 #14	Дреды Прямые L03 #14
+Dreadlocks Straight L03 #24	Дреды Прямые L03 #24
+Dreadlocks Straight L04 #04	Дреды Прямые L04 #04
+Dreadlocks Straight L04 #22	Дреды Прямые L04 #22
+Dreadlocks Straight L05 #02	Дреды Прямые L05 #02
+Dreadlocks Straight L05 #05	Дреды Прямые L05 #05
+Dreadlocks Straight L05 #07	Дреды Прямые L05 #07
+Dreadlocks Straight L07 #01	Дреды Прямые L07 #01
+Dreadlocks Straight L08 #03	Дреды Прямые L08 #03
+Dreadlocks Straight L08 #16	Дреды Прямые L08 #16
+Dreadlocks Straight L08 #32	Дреды Прямые L08 #32
+Dreadlocks Twisted L04 #20	Дреды Жгуты L04 #20
+Dreadlocks Twisted L04 #23	Дреды Жгуты L04 #23
+Dreadlocks Twisted L04 #27	Дреды Жгуты L04 #27
+Dreadlocks Twisted L07 #19	Дреды Жгуты L07 #19
+Dreadlocks Wavy L05 #29	Дреды Волны L05 #29
+Drequan - Cornrows	Drequan - Брейды
+Dutchbraid Braided L08 #02	Голландская коса Плетение L08 #02
+Dutchbraid Wavy L06 #03	Голландская коса Волны L06 #03
+Dutchbraid Wavy L07 #04	Голландская коса Волны L07 #04
+Dutchbraid Wavy L08 #01	Голландская коса Волны L08 #01
+Dutchbraid Wavy L08 #05	Голландская коса Волны L08 #05
+Dutchbraid Wavy L09 #00	Голландская коса Волны L09 #00
+Dwnply - Dreadlocks	Dwnply - Дреды
+Dylan - Cornrows	Dylan - Брейды
+Eartuck Straight L04 #04	За ухом Прямые L04 #04
+Eartuck Straight L04 #05	За ухом Прямые L04 #05
+Eartuck Straight L06 #01	За ухом Прямые L06 #01
+Eartuck Straight L06 #03	За ухом Прямые L06 #03
+Eartuck Straight L07 #00	За ухом Прямые L07 #00
+Eartuck Wavy L06 #02	За ухом Волны L06 #02
+Evelyn - Bob	Evelyn - Боб
+Farmm - Mullet	Farmm - Маллет
+Fingerwave Wavy L01 #00	Холодная волна Волны L01 #00
+Fingerwave Wavy L01 #01	Холодная волна Волны L01 #01
+Fingerwave Wavy L03 #02	Холодная волна Волны L03 #02
+Flattop Straight L03 #00	Площадка Прямые L03 #00
+Flow Curly L04 #26	Зачёс назад Кудри L04 #26
+Flow Curly L07 #19	Зачёс назад Кудри L07 #19
+Flow Straight L03 #08	Зачёс назад Прямые L03 #08
+Flow Straight L03 #09	Зачёс назад Прямые L03 #09
+Flow Straight L04 #00	Зачёс назад Прямые L04 #00
+Flow Straight L04 #05	Зачёс назад Прямые L04 #05
+Flow Straight L04 #10	Зачёс назад Прямые L04 #10
+Flow Straight L04 #21	Зачёс назад Прямые L04 #21
+Flow Straight L04 #22	Зачёс назад Прямые L04 #22
+Flow Straight L05 #00	Зачёс назад Прямые L05 #00
+Flow Straight L05 #11	Зачёс назад Прямые L05 #11
+Flow Straight L05 #28	Зачёс назад Прямые L05 #28
+Flow Straight L06 #00	Зачёс назад Прямые L06 #00
+Flow Straight L06 #14	Зачёс назад Прямые L06 #14
+Flow Straight L08 #00	Зачёс назад Прямые L08 #00
+Flow Straight L08 #02	Зачёс назад Прямые L08 #02
+Flow Straight L08 #25	Зачёс назад Прямые L08 #25
+Flow Straight L09 #01	Зачёс назад Прямые L09 #01
+Flow Wavy L03 #00	Зачёс назад Волны L03 #00
+Flow Wavy L03 #17	Зачёс назад Волны L03 #17
+Flow Wavy L03 #23	Зачёс назад Волны L03 #23
+Flow Wavy L04 #16	Зачёс назад Волны L04 #16
+Flow Wavy L04 #18	Зачёс назад Волны L04 #18
+Flow Wavy L05 #00	Зачёс назад Волны L05 #00
+Flow Wavy L05 #02	Зачёс назад Волны L05 #02
+Flow Wavy L05 #07	Зачёс назад Волны L05 #07
+Flow Wavy L05 #13	Зачёс назад Волны L05 #13
+Flow Wavy L05 #20	Зачёс назад Волны L05 #20
+Flow Wavy L05 #27	Зачёс назад Волны L05 #27
+Flow Wavy L06 #04	Зачёс назад Волны L06 #04
+Flow Wavy L06 #12	Зачёс назад Волны L06 #12
+Flow Wavy L06 #15	Зачёс назад Волны L06 #15
+Flow Wavy L06 #24	Зачёс назад Волны L06 #24
+Flow Wavy L07 #00	Зачёс назад Волны L07 #00
+Flow Wavy L08 #00	Зачёс назад Волны L08 #00
+Flow Wavy L09 #06	Зачёс назад Волны L09 #06
+Fohawk Straight L02 #04	Ложный ирокез Прямые L02 #04
+Fohawk Straight L03 #00	Ложный ирокез Прямые L03 #00
+Fohawk Straight L03 #01	Ложный ирокез Прямые L03 #01
+Fohawk Straight L04 #02	Ложный ирокез Прямые L04 #02
+Fohawk Wavy L03 #03	Ложный ирокез Волны L03 #03
+Frenchbraid Straight L05 #01	Французская коса Прямые L05 #01
+Frenchbraid Straight L05 #02	Французская коса Прямые L05 #02
+Frenchbraid Straight L05 #03	Французская коса Прямые L05 #03
+Frenchbraid Straight L07 #00	Французская коса Прямые L07 #00
+Gustavo - Buzzcut	Gustavo - Под машинку
+Halfbun Curly L05 #02	Полупучок Кудри L05 #02
+Halfbun Straight L05 #00	Полупучок Прямые L05 #00
+Halfbun Straight L06 #05	Полупучок Прямые L06 #05
+Halfbun Wavy L05 #04	Полупучок Волны L05 #04
+Halfbun Wavy L06 #00	Полупучок Волны L06 #00
+Halfbun Wavy L09 #03	Полупучок Волны L09 #03
+Hightop Curly L03 #01	Высокое афро Кудри L03 #01
+Hightop Wavy L03 #00	Высокое афро Волны L03 #00
+Isabella - Lob	Isabella - Длинный боб
+Jada Watts - Afro	Jada Watts - Афро
+Jason - Caesar	Jason - Цезарь
+Jason - Caesar (2)	Jason - Цезарь (2)
+Jason - Flow	Jason - Зачёс назад
+Jason - Flow 1	Jason - Зачёс назад 1
+Jason - Fohawk	Jason - Ложный ирокез
+Jojo - Bob	Jojo - Боб
+Karim - Mullet	Karim - Маллет
+Kiara - Afro	Kiara - Афро
+Knot Braided L04 #01	Узел Плетение L04 #01
+Knot Braided L06 #00	Узел Плетение L06 #00
+Knot Curly L02 #02	Узел Кудри L02 #02
+Kordell - Hightop	Kordell - Высокое афро
+Levi - Pixie	Levi - Пикси
+Lob Curly L06 #00	Длинный боб Кудри L06 #00
+Lob Curly L07 #33	Длинный боб Кудри L07 #33
+Lob Curly L07 #34	Длинный боб Кудри L07 #34
+Lob Curly L08 #00	Длинный боб Кудри L08 #00
+Lob Curly L08 #27	Длинный боб Кудри L08 #27
+Lob Curly L08 #28	Длинный боб Кудри L08 #28
+Lob Curly L08 #43	Длинный боб Кудри L08 #43
+Lob Curly L08 #52	Длинный боб Кудри L08 #52
+Lob Curly L09 #26	Длинный боб Кудри L09 #26
+Lob Curly L09 #50	Длинный боб Кудри L09 #50
+Lob Straight L06 #04	Длинный боб Прямые L06 #04
+Lob Straight L06 #12	Длинный боб Прямые L06 #12
+Lob Straight L06 #37	Длинный боб Прямые L06 #37
+Lob Straight L06 #38	Длинный боб Прямые L06 #38
+Lob Straight L06 #48	Длинный боб Прямые L06 #48
+Lob Straight L07 #00	Длинный боб Прямые L07 #00
+Lob Straight L07 #06	Длинный боб Прямые L07 #06
+Lob Straight L07 #09	Длинный боб Прямые L07 #09
+Lob Straight L07 #15	Длинный боб Прямые L07 #15
+Lob Straight L07 #20	Длинный боб Прямые L07 #20
+Lob Straight L07 #42	Длинный боб Прямые L07 #42
+Lob Straight L07 #46	Длинный боб Прямые L07 #46
+Lob Straight L07 #47	Длинный боб Прямые L07 #47
+Lob Straight L08 #00	Длинный боб Прямые L08 #00
+Lob Straight L08 #00 (2)	Длинный боб Прямые L08 #00 (2)
+Lob Straight L08 #02	Длинный боб Прямые L08 #02
+Lob Straight L08 #13	Длинный боб Прямые L08 #13
+Lob Straight L08 #18	Длинный боб Прямые L08 #18
+Lob Straight L08 #25	Длинный боб Прямые L08 #25
+Lob Straight L08 #44	Длинный боб Прямые L08 #44
+Lob Straight L08 #49	Длинный боб Прямые L08 #49
+Lob Straight L09 #23	Длинный боб Прямые L09 #23
+Lob Straight L09 #40	Длинный боб Прямые L09 #40
+Lob Straight L09 #41	Длинный боб Прямые L09 #41
+Lob Wavy L06 #11	Длинный боб Волны L06 #11
+Lob Wavy L06 #19	Длинный боб Волны L06 #19
+Lob Wavy L06 #22	Длинный боб Волны L06 #22
+Lob Wavy L06 #32	Длинный боб Волны L06 #32
+Lob Wavy L07 #00	Длинный боб Волны L07 #00
+Lob Wavy L07 #03	Длинный боб Волны L07 #03
+Lob Wavy L07 #07	Длинный боб Волны L07 #07
+Lob Wavy L07 #16	Длинный боб Волны L07 #16
+Lob Wavy L07 #21	Длинный боб Волны L07 #21
+Lob Wavy L07 #45	Длинный боб Волны L07 #45
+Lob Wavy L08 #00	Длинный боб Волны L08 #00
+Lob Wavy L08 #00 (2)	Длинный боб Волны L08 #00 (2)
+Lob Wavy L08 #00 (3)	Длинный боб Волны L08 #00 (3)
+Lob Wavy L08 #03	Длинный боб Волны L08 #03
+Lob Wavy L08 #05	Длинный боб Волны L08 #05
+Lob Wavy L08 #10	Длинный боб Волны L08 #10
+Lob Wavy L08 #14	Длинный боб Волны L08 #14
+Lob Wavy L08 #17	Длинный боб Волны L08 #17
+Lob Wavy L08 #24	Длинный боб Волны L08 #24
+Lob Wavy L08 #29	Длинный боб Волны L08 #29
+Lob Wavy L08 #30	Длинный боб Волны L08 #30
+Lob Wavy L08 #31	Длинный боб Волны L08 #31
+Lob Wavy L08 #35	Длинный боб Волны L08 #35
+Lob Wavy L08 #36	Длинный боб Волны L08 #36
+Lob Wavy L08 #53	Длинный боб Волны L08 #53
+Lob Wavy L09 #08	Длинный боб Волны L09 #08
+Lori Heder - Lob	Lori Heder - Длинный боб
+Lori Heder - Lob (2)	Lori Heder - Длинный боб (2)
+Loz Billysgang - Afro	Loz Billysgang - Афро
+Mam Matthews - Ponytail	Mam Matthews - Хвост
+Mattia - Caesar	Mattia - Цезарь
+Mattia - Flow	Mattia - Зачёс назад
+Mattia - Flow (2)	Mattia - Зачёс назад (2)
+Mendez - Flow	Mendez - Зачёс назад
+Mia - Lob	Mia - Длинный боб
+Mister Mangrove - Lob	Mister Mangrove - Длинный боб
+Mohawk Curly L02 #01	Ирокез Кудри L02 #01
+Mohawk Curly L04 #03	Ирокез Кудри L04 #03
+Mohawk Straight L03 #00	Ирокез Прямые L03 #00
+Mohawk Twisted L03 #02	Ирокез Жгуты L03 #02
+Mohawk Wavy L03 #01	Ирокез Волны L03 #01
+Monalisa - Pixie 5	Monalisa - Пикси 5
+Monalisa - Ponytail	Monalisa - Хвост
+Morris - Afro	Morris - Афро
+Mullet Curly L05 #09	Маллет Кудри L05 #09
+Mullet Curly L06 #17	Маллет Кудри L06 #17
+Mullet Curly L09 #18	Маллет Кудри L09 #18
+Mullet Straight L04 #06	Маллет Прямые L04 #06
+Mullet Straight L05 #04	Маллет Прямые L05 #04
+Mullet Straight L05 #04 (2)	Маллет Прямые L05 #04 (2)
+Mullet Straight L05 #12	Маллет Прямые L05 #12
+Mullet Straight L06 #00	Маллет Прямые L06 #00
+Mullet Straight L06 #02	Маллет Прямые L06 #02
+Mullet Straight L06 #02 (2)	Маллет Прямые L06 #02 (2)
+Mullet Straight L06 #05	Маллет Прямые L06 #05
+Mullet Straight L06 #08	Маллет Прямые L06 #08
+Mullet Straight L07 #02	Маллет Прямые L07 #02
+Mullet Straight L07 #07	Маллет Прямые L07 #07
+Mullet Straight L08 #11	Маллет Прямые L08 #11
+Mullet Wavy L04 #00	Маллет Волны L04 #00
+Mullet Wavy L04 #01	Маллет Волны L04 #01
+Mullet Wavy L05 #10	Маллет Волны L05 #10
+Mullet Wavy L05 #13	Маллет Волны L05 #13
+Mullet Wavy L06 #00	Маллет Волны L06 #00
+Mullet Wavy L06 #14	Маллет Волны L06 #14
+Mullet Wavy L06 #16	Маллет Волны L06 #16
+Mullet Wavy L07 #02	Маллет Волны L07 #02
+Mullet Wavy L07 #19	Маллет Волны L07 #19
+Mullet Wavy L07 #20	Маллет Волны L07 #20
+Mullet Wavy L08 #03	Маллет Волны L08 #03
+Nastydimez Baelux - Ponytail	Nastydimez Baelux - Хвост
+Nastydimez Roxyrashad - Frenchbraid	Nastydimez Roxyrashad - Французская коса
+Nate - Quiff 1	Nate - Чуб 1
+Pete Galecki - Crew	Pete Galecki - Полубокс
+Petra Navarro - Lob	Petra Navarro - Длинный боб
+Pigtails Braided L05 #01	Хвостики Плетение L05 #01
+Pigtails Braided L07 #06	Хвостики Плетение L07 #06
+Pigtails Braided L09 #07	Хвостики Плетение L09 #07
+Pigtails Braided L09 #08	Хвостики Плетение L09 #08
+Pigtails Straight L08 #09	Хвостики Прямые L08 #09
+Pigtails Twisted L05 #05	Хвостики Жгуты L05 #05
+Pigtails Wavy L05 #04	Хвостики Волны L05 #04
+Pigtails Wavy L08 #00	Хвостики Волны L08 #00
+Pigtails Wavy L09 #02	Хвостики Волны L09 #02
+Pixie Curly L02 #15	Пикси Кудри L02 #15
+Pixie Curly L03 #00	Пикси Кудри L03 #00
+Pixie Curly L03 #02	Пикси Кудри L03 #02
+Pixie Curly L03 #08	Пикси Кудри L03 #08
+Pixie Curly L04 #00	Пикси Кудри L04 #00
+Pixie Straight L02 #00	Пикси Прямые L02 #00
+Pixie Straight L02 #14	Пикси Прямые L02 #14
+Pixie Straight L03 #01	Пикси Прямые L03 #01
+Pixie Straight L03 #01 (2)	Пикси Прямые L03 #01 (2)
+Pixie Straight L03 #09	Пикси Прямые L03 #09
+Pixie Straight L03 #10	Пикси Прямые L03 #10
+Pixie Straight L03 #12	Пикси Прямые L03 #12
+Pixie Straight L03 #13	Пикси Прямые L03 #13
+Pixie Straight L03 #16	Пикси Прямые L03 #16
+Pixie Straight L03 #17	Пикси Прямые L03 #17
+Pixie Straight L04 #00	Пикси Прямые L04 #00
+Pixie Straight L04 #00 (2)	Пикси Прямые L04 #00 (2)
+Pixie Straight L04 #01	Пикси Прямые L04 #01
+Pixie Straight L04 #03	Пикси Прямые L04 #03
+Pixie Straight L04 #04	Пикси Прямые L04 #04
+Pixie Straight L05 #06	Пикси Прямые L05 #06
+Pixie Wavy L03 #00	Пикси Волны L03 #00
+Pixie Wavy L04 #01	Пикси Волны L04 #01
+Pixie Wavy L04 #07	Пикси Волны L04 #07
+Pixie Wavy L04 #11	Пикси Волны L04 #11
+Pompadour Straight L03 #00	Помпадур Прямые L03 #00
+Pompadour Straight L04 #01	Помпадур Прямые L04 #01
+Pompadour Straight L04 #01 (2)	Помпадур Прямые L04 #01 (2)
+Pompadour Straight L04 #02	Помпадур Прямые L04 #02
+Ponytail Braided L04 #43	Хвост Плетение L04 #43
+Ponytail Braided L09 #03	Хвост Плетение L09 #03
+Ponytail Braided L09 #17	Хвост Плетение L09 #17
+Ponytail Braided L09 #31	Хвост Плетение L09 #31
+Ponytail Braided L09 #32	Хвост Плетение L09 #32
+Ponytail Curly L04 #38	Хвост Кудри L04 #38
+Ponytail Curly L06 #03	Хвост Кудри L06 #03
+Ponytail Curly L06 #24	Хвост Кудри L06 #24
+Ponytail Curly L06 #27	Хвост Кудри L06 #27
+Ponytail Curly L08 #08	Хвост Кудри L08 #08
+Ponytail Curly L08 #28	Хвост Кудри L08 #28
+Ponytail Curly L09 #23	Хвост Кудри L09 #23
+Ponytail Curly L09 #26	Хвост Кудри L09 #26
+Ponytail Straight L04 #25	Хвост Прямые L04 #25
+Ponytail Straight L05 #22	Хвост Прямые L05 #22
+Ponytail Straight L05 #37	Хвост Прямые L05 #37
+Ponytail Straight L06 #02	Хвост Прямые L06 #02
+Ponytail Straight L06 #04	Хвост Прямые L06 #04
+Ponytail Straight L06 #18	Хвост Прямые L06 #18
+Ponytail Straight L06 #20	Хвост Прямые L06 #20
+Ponytail Straight L07 #01	Хвост Прямые L07 #01
+Ponytail Straight L07 #07	Хвост Прямые L07 #07
+Ponytail Straight L07 #19	Хвост Прямые L07 #19
+Ponytail Straight L07 #30	Хвост Прямые L07 #30
+Ponytail Straight L07 #34	Хвост Прямые L07 #34
+Ponytail Straight L08 #10	Хвост Прямые L08 #10
+Ponytail Straight L08 #12	Хвост Прямые L08 #12
+Ponytail Straight L08 #15	Хвост Прямые L08 #15
+Ponytail Straight L08 #33	Хвост Прямые L08 #33
+Ponytail Straight L08 #36	Хвост Прямые L08 #36
+Ponytail Straight L08 #45	Хвост Прямые L08 #45
+Ponytail Straight L09 #06	Хвост Прямые L09 #06
+Ponytail Straight L09 #48	Хвост Прямые L09 #48
+Ponytail Wavy L05 #21	Хвост Волны L05 #21
+Ponytail Wavy L07 #11	Хвост Волны L07 #11
+Ponytail Wavy L07 #40	Хвост Волны L07 #40
+Ponytail Wavy L07 #42	Хвост Волны L07 #42
+Ponytail Wavy L08 #00	Хвост Волны L08 #00
+Ponytail Wavy L08 #01	Хвост Волны L08 #01
+Ponytail Wavy L08 #05	Хвост Волны L08 #05
+Ponytail Wavy L08 #09	Хвост Волны L08 #09
+Ponytail Wavy L08 #13	Хвост Волны L08 #13
+Ponytail Wavy L08 #14	Хвост Волны L08 #14
+Ponytail Wavy L08 #16	Хвост Волны L08 #16
+Ponytail Wavy L08 #29	Хвост Волны L08 #29
+Ponytail Wavy L08 #35	Хвост Волны L08 #35
+Ponytail Wavy L08 #41	Хвост Волны L08 #41
+Ponytail Wavy L08 #44	Хвост Волны L08 #44
+Ponytail Wavy L08 #46	Хвост Волны L08 #46
+Pooch - Dreadlocks	Pooch - Дреды
+Quiff Straight L03 #00	Чуб Прямые L03 #00
+Quiff Straight L03 #00 (2)	Чуб Прямые L03 #00 (2)
+Quiff Straight L03 #01	Чуб Прямые L03 #01
+Quiff Straight L03 #02	Чуб Прямые L03 #02
+Quiff Straight L03 #04	Чуб Прямые L03 #04
+Quiff Straight L03 #05	Чуб Прямые L03 #05
+Quiff Straight L03 #06	Чуб Прямые L03 #06
+Quiff Straight L03 #07	Чуб Прямые L03 #07
+Quiff Wavy L03 #03	Чуб Волны L03 #03
+Rafa - Quiff	Rafa - Чуб
+Rafa - Quiff 1	Rafa - Чуб 1
+Raina - Lob	Raina - Длинный боб
+Raina - Ponytail	Raina - Хвост
+Raul - Flow	Raul - Зачёс назад
+Raul - Flow (2)	Raul - Зачёс назад (2)
+Raul - Spiky	Raul - Шипы
+Receding Curly L03 #13	Залысины Кудри L03 #13
+Receding Curly L05 #12	Залысины Кудри L05 #12
+Receding Straight L02 #09	Залысины Прямые L02 #09
+Receding Straight L02 #10	Залысины Прямые L02 #10
+Receding Straight L03 #01	Залысины Прямые L03 #01
+Receding Straight L04 #04	Залысины Прямые L04 #04
+Receding Straight L04 #06	Залысины Прямые L04 #06
+Receding Straight L04 #08	Залысины Прямые L04 #08
+Receding Straight L04 #11	Залысины Прямые L04 #11
+Receding Straight L05 #00	Залысины Прямые L05 #00
+Receding Straight L05 #03	Залысины Прямые L05 #03
+Receding Straight L06 #00	Залысины Прямые L06 #00
+Receding Wavy L03 #02	Залысины Волны L03 #02
+Receding Wavy L03 #05	Залысины Волны L03 #05
+Receding Wavy L05 #07	Залысины Волны L05 #07
+Sam - Ponytail	Sam - Хвост
+Sc Fast Demon Hairlob Straight L08 #00	Fast Demon - Длинный боб Прямые L08 #00
+Spiky Straight L02 #04	Шипы Прямые L02 #04
+Spiky Straight L02 #06	Шипы Прямые L02 #06
+Spiky Straight L03 #00	Шипы Прямые L03 #00
+Spiky Straight L03 #00 (2)	Шипы Прямые L03 #00 (2)
+Spiky Straight L03 #00 (3)	Шипы Прямые L03 #00 (3)
+Spiky Straight L03 #03	Шипы Прямые L03 #03
+Spiky Straight L03 #08	Шипы Прямые L03 #08
+Spiky Straight L03 #09	Шипы Прямые L03 #09
+Spiky Straight L04 #02	Шипы Прямые L04 #02
+Spiky Straight L04 #05	Шипы Прямые L04 #05
+Spiky Straight L04 #07	Шипы Прямые L04 #07
+Stefanie - Afro	Stefanie - Афро
+Stubbleregular Straight L01 #00	Щетина Прямые L01 #00
+Thomas Baby - Flow	Thomas Baby - Зачёс назад
+Thomas Toddler - Pixie	Thomas Toddler - Пикси
+Topknot Straight L05 #04	Высокий пучок Прямые L05 #04
+Topknot Straight L07 #01	Высокий пучок Прямые L07 #01
+Topknot Straight L07 #05	Высокий пучок Прямые L07 #05
+Topknot Wavy L04 #03	Высокий пучок Волны L04 #03
+Topknot Wavy L06 #08	Высокий пучок Волны L06 #08
+Topknot Wavy L06 #09	Высокий пучок Волны L06 #09
+Topknot Wavy L07 #07	Высокий пучок Волны L07 #07
+Topknot Wavy L08 #00	Высокий пучок Волны L08 #00
+Tyrone - Afro	Tyrone - Афро
+Tyrone Russo - Cornrows	Tyrone Russo - Брейды
+U F O Up Rhonda Hairpixie Straight L04 #00	U F O Up Rhonda Hairpixie Прямые L04 #00
+U M M Clint Hairreceding Straight L05 #00	Clint - Залысины Прямые L05 #00
+U M M Raymond Hairdreadlocks Braided L08 #00	Raymond - Дреды Плетение L08 #00
+U M O Vern Hairponytail Wavy L08 #00	Vern - Хвост Волны L08 #00
+Valentina - Lob 6	Valentina - Длинный боб 6
+Vicki - Bun	Vicki - Пучок
+Vicki - Lob	Vicki - Длинный боб
+Vypertec - Caesar	Vypertec - Цезарь
+Wigsbob Straight L05 #01	Парик боб Прямые L05 #01
+Wigslob Wavy L09 #00	Парик длинный боб Волны L09 #00
+Wyman - Mullet	Wyman - Маллет
+Extras	Дополнительно
+Cleanup	Очистка
+Affects	Цель
+Any	Любой
+Attack Player	Атаковать игрока
+Black Hole	Чёрная дыра
+Blast Effect	Эффект взрыва
+Blast Size	Размер взрыва
+Car Rain	Дождь из машин
+Cash Clip	Зажим с деньгами
+Cash Envelope	Конверт с деньгами
+Cash Roll	Свёрток денег
+Cash Style	Вид наличных
+Ceiling	Потолок
+Chain Explosions	Цепные взрывы
+Chain Radius	Радиус цепи
+Collapse	Схлопнуть
+Collapse Blast	Взрыв схлопывания
+Dash	Рывок
+Delete Everything Sandbox Spawned	Удалить всё созданное в песочнице
+Distance	Дистанция
+Down Time	Время падения
+Drop	Отпустить
+Drop All Now	Отпустить всё сейчас
+Drop Held	Отпустить объект
+Drop Kind	Тип падения
+Duration	Длительность
+Earthquake	Землетрясение
+Eject	Катапульта
+Eject Now	Катапультироваться
+Ejector Seat	Катапультное кресло
+Explode Vehicle	Взорвать транспорт
+Fall Speed	Скорость падения
+Fire Trail	Огненный след
+Fireproof Self	Защита от огня
+Flame Time	Время пламени
+Float Time	Время парения
+Follow Player	Следовать за игроком
+Force Field	Силовое поле
+Forces	Силы
+Freeze Gun	Замораживающая пушка
+Fuse Delay	Задержка взрыва
+Grab / Throw	Схватить / Бросить
+Gravity Flip	Инверсия гравитации
+Gravity Gun	Гравипушка
+Gravity Share	Доля гравитации
+Ground Slam	Удар о землю
+Gun Toys	Оружейные игрушки
+Height	Высота
+Hold Distance	Дистанция удержания
+Ignition Touch	Огненное касание
+Infected Share	Доля заражённых
+Keep Alive	Оставлять в живых
+Keep Limit	Лимит объектов
+Knock Speed	Скорость толчка
+Launch	Запустить
+Launch Now	Запустить сейчас
+Launch Speed	Скорость запуска
+Lift Speed	Скорость подъёма
+Low-Gravity Cars	Машины с низкой гравитацией
+Marked Bills	Меченые купюры
+Max Fires	Макс. огней
+Meteor Shower	Метеоритный дождь
+Money Gun	Денежная пушка
+Particle Effects	Эффекты частиц
+Ped Rain	Дождь из пешеходов
+People & Animals	Люди и животные
+People Only	Только люди
+Per Shot	За выстрел
+Place	Поставить
+Place Where Looking	Поставить по взгляду
+Powers	Способности
+Pull Strength	Сила притяжения
+Punch Shockwave	Ударная волна
+Radius	Радиус
+Ragdoll Gun	Рэгдолл-пушка
+Rate	Частота
+Safe Landing	Безопасная посадка
+Safe Radius	Безопасный радиус
+Shockwave	Ударная волна
+Slam	Удар
+Spacing	Интервал
+Spin Speed	Скорость вращения
+Stay Put	На месте
+Stop All Toys	Остановить все игрушки
+Strength	Сила
+Super Punch	Суперудар
+Telekinesis	Телекинез
+Throw Speed	Скорость броска
+Tornado	Торнадо
+Touch Range	Дистанция касания
+Trigger Dash	Выполнить рывок
+Trigger Ground Slam	Выполнить удар о землю
+Trigger Shockwave	Запустить ударную волну
+Unfreeze	Разморозить
+Unfreeze All	Разморозить всё
+Use	Использовать
+Vehicle Class	Класс транспорта
+Vehicle Launcher	Пушка машинами
+Vehicles Only	Только транспорт
+Wander	Блуждать
+Zombie Mode	Режим зомби
+Afro	Афро
+Afro Puff	Афропучок
+Bob	Каре
+Box Braids	Бокс-брейды
+Bun	Пучок
+Buzzcut	Под машинку
+Caesar	Цезарь
+Combover	Зачёс набок
+Cornrows	Брейды
+Crew Cut	Армейская стрижка
+Curtains	Шторки
+Dreadlocks	Дреды
+Dutch Braid	Голландская коса
+Ear Tuck	За ушами
+Finger Waves	Холодная волна
+Flow	Свободные пряди
+Fohawk	Ложный ирокез
+French Braid	Французская коса
+Half Bun	Полупучок
+High Top	Хай-топ
+Knot	Узел
+Lob	Удлинённое каре
+Mohawk	Ирокез
+Mullet	Маллет
+Pigtails	Хвостики
+Pixie	Пикси
+Pompadour	Помпадур
+Ponytail	Конский хвост
+Quiff	Квифф
+Receding	Залысины
+Spiky	Ёжик
+Topknot	Высокий пучок
+Speedometer	Спидометр
+Units	Единицы
+km/h	км/ч
+mph	миль/ч
+Remember Options	?????????? ?????????
+HUD	HUD
+FPS Counter	Счётчик FPS
+Position	Позиция
+Top Left	Сверху слева
+Top Right	Сверху справа
+Hide Game HUD	Скрыть игровой HUD
+Gore	Гор
+Brutality	Жестокость
+Dismemberment	Расчленение
+Vehicle Impacts	Удары транспорта
+Gunshots	Выстрелы
+Damage Threshold	Порог урона
+Survive Hand/Foot Loss	Выжить при потере кисти/ступни
+Protect Partner & Story Cast	Защищать напарника и героев сюжета
+Blood Pools	Лужи крови
+Kill Cam	Камера убийства
+Kill Cam Speed	Скорость камеры убийства
+Kill Cam Cooldown	Перезарядка камеры убийства
+Slow Motion	Замедление
+Cinematic	Кинематографичный
+Hide Minimap	Скрыть миникарту
+Clear Wanted	???????? ??????
+Clear Crime Record	???????? ???????????? ??????
+Clear Heat	???????? ???????? ???????
+Clear Witnesses	??????? ?????? ??????????
+Crimes Add No Stars	???????????? ?? ???? ?????
+Nearest Road	Ближайшая дорога
+Teleport Up	Телепорт вверх
+Nitro	Нитро
+Bulletproof Tyres	Пуленепробиваемые шины
+Filters	Фильтры
+Night Vision	Ночное видение
+Thermal Vision	Тепловизор
+Blackout	Отключение света
+Screen Filter	Экранный фильтр
+Black & White	Чёрно-белый
+Security Cam	Камера наблюдения
+Night Vision Tint	Оттенок ночного видения
+Underwater	Под водой
+Deep Blue	Глубокий синий
+Pink	Розовый
+Yellow	Жёлтый
+Retro Lines	Ретро-линии
+Warm Sun	Тёплое солнце
+Gunshot Chance	Шанс выстрела
+Full Limbs	Целые конечности
+Post-Mortem Cuts	Посмертные разрезы
+Add Bank	???????? ? ????
+Maximum $20,000	???????? $20 000
+Maximum $2,000,000	???????? $2 000 000
+Fire while accelerating: Horn (E / L3)	Запуск при ускорении: гудок (E / L3)
+Scenarios	Сценарии
+Search Scenarios	Поиск сценариев
+Stop Scenario	Остановить сценарий
+Loop Scenario	Зациклить сценарий
+Dance & Club	Танцы и клуб
+Standing	Стоя
+Lounging	Отдых
+Carrying	Переноска
+World Props	Объекты мира
+Vehicle Actions	Действия с транспортом
+Action & Swim	Действия и плавание
+Ambient Variants	Варианты окружения
+Protagonist	Протагонист
+Criminal Profile	Криминальный профиль
+Relationship	Отношения
+Status	Статус
+Switch	Переключение
+Current	Текущее
+Modify	Изменить
+Value	Значение
+Lock	Блокировка
+Active Protagonist	Активный протагонист
+Partner Status	Статус напарника
+Refresh Status	Обновить статус
+Swap to Partner	Переключиться на напарника
+Switch to Jason	Переключиться на Джейсона
+Switch to Lucia	Переключиться на Лусию
+Jason Profile	Профиль Джейсона
+Lucia Profile	Профиль Лусии
+Target Profile	Целевой профиль
+Apply Profile	Применить профиль
+Reset to Professional	Сбросить на Профессионал
+Lock Profile	Заблокировать профиль
+Current Relationship	Текущие отношения
+Read Relationship	Прочитать отношения
+Target Value	Целевое значение
+Apply Relationship	Применить отношения
+Lock Relationship Level	Заблокировать уровень отношений
+Press again to lock	Нажмите ещё раз для блокировки
+Unknown	Неизвестно
+Ready	Готов
+Not Ready	Не готов
+Not Spawned	Не заспавнен
+Professional	Профессионал
+Hardened	Закалённый
+Violent	Жестокий
+Psycho	Псих
+Irredeemable	Неисправимый
+Tier	Уровень
+Jason	Джейсон
+Lucia	Лусия
+Driving	Вождение
+Special Weapons	Особое оружие
+World Events	Мировые события
+Mayhem	Хаос
+On Foot FOV	On Foot FOV
+In Vehicles FOV	In Vehicles FOV
+Reset FOV	Reset FOV
+Saved Vehicles	Сохранённые машины
+Save Current As...	Сохранить текущую как...
+Rename a Slot...	Переименовать слот...
+Delete a Slot...	Удалить слот...
+Save Current Vehicle	Сохранить текущую машину
+No Saved Vehicles	Нет сохранённых машин
+Add More Slots	Добавить слоты
+Add 10	Добавить 10
+Slots Used	Занято слотов
+Slot is empty	Слот пуст
+All slots are full: replace one, delete one, or Add More Slots	Все слоты заняты: замените, удалите или добавьте ещё
+Select to spawn; Right: put it on the vehicle you're in (same model).	Выберите для создания; Вправо: применить к машине, в которой вы сидите (та же модель).
+That saved vehicle is another model: spawn it instead	Сохранённая машина другой модели: создайте её вместо этого
+Spawn failed: see ModMenu.log	Не удалось создать: см. ModMenu.log
+Restore failed: see ModMenu.log	Не удалось восстановить: см. ModMenu.log
+Rename failed: see ModMenu.log	Не удалось переименовать: см. ModMenu.log
+Rename needs a keyboard	Для переименования нужна клавиатура
+Advanced Body Shape	Расширенная форма тела
+Apply Build	Применить телосложение
+Arms & Shoulders	Руки и плечи
+Back & Neck	Спина и шея
+Back Fat	Жир спины
+Back Muscle	Мышцы спины
+Belly & Waist	Живот и талия
+Belly Fat	Жир живота
+Belly Muscle	Мышцы живота
+Belly Roundness	Округлость живота
+Biceps	Бицепс
+Body Regions	Области тела
+Breast Height	Высота груди
+Breast Roundness	Округлость груди
+Breast Size	Размер груди
+Breast Spacing	Расстояние груди
+Butt Fat	Жир ягодиц
+Butt Muscle	Мышцы ягодиц
+Butt Size	Размер ягодиц
+Calf Fat	Жир голени
+Calf Muscle	Мышцы голени
+Chest	Грудь
+Chest Fat	Жир груди
+Chest Height	Высота груди
+Chest Muscle	Мышцы груди
+Cleavage	Ложбинка
+Fat	Жир
+Fine Tune	Точная настройка
+Forearm Fat	Жир предплечья
+Forearm Muscle	Мышцы предплечья
+Grit	Стойкость
+Hip Fat	Жир бёдер
+Hip Height	Высота бёдер
+Hip Muscle	Мышцы бёдер
+Hip Width	Ширина бёдер
+Hips & Butt	Бёдра и ягодицы
+Legs	Ноги
+Love Handles	Бока
+Love Handles Muscle	Мышцы боков
+Melee Stamina	Выносливость в ближнем бою
+Neck Fat	Жир шеи
+Neck Muscle	Мышцы шеи
+Random Body	Случайное тело
+Reset Arms & Shoulders	Сброс Руки и плечи
+Reset Back & Neck	Сброс Спина и шея
+Reset Belly & Waist	Сброс Живот и талия
+Reset Body	Сбросить тело
+Reset Chest	Сброс Грудь
+Reset Everything	Сбросить всё
+Reset Hips & Butt	Сброс Бёдра и ягодицы
+Reset Legs	Сброс Ноги
+Reset Physique	Сбросить телосложение
+Reset This Region	Сбросить эту область
+Restore Ranks	Восстановить ранги
+Shoulder Fat	Жир плеча
+Shoulder Muscle	Мышцы плеча
+Size & Stance	Размер и осанка
+Slender	Стройный
+Soft Body & Effects	Мягкое тело и эффекты
+Stamina	Выносливость
+Thigh Fat	Жир бедра
+Thigh Muscle	Мышцы бедра
+Training Ranks	Ранги тренировки
+Triceps	Трицепс
+Upper Arm Fat	Жир плеча
+Upper Arm Muscle	Мышцы плеча
+Body / Fat	Тело / Жир
+Toned	Подтянутый
+Bodybuilder	Культурист
+Champion	Чемпион
+Broad	Широкий
+Head Width	Ширина головы
+Head Height	Высота головы
+Head Depth	Глубина головы
+Back of the Head	Затылок
+Jaw Size	Размер челюсти
+Jaw Width	Ширина челюсти
+Jaw Forward	Челюсть вперёд
+Jaw Height	Высота челюсти
+Chin Size	Размер подбородка
+Chin Width	Ширина подбородка
+Chin Forward	Подбородок вперёд
+Chin Height	Высота подбородка
+Cheek Fullness	Полнота щёк
+Cheeks Out	Щёки наружу
+Cheek Height	Высота щёк
+Eye Size	Размер глаз
+Eye Spacing	Расстояние между глазами
+Eye Height	Высота глаз
+Eye Depth	Глубина глаз
+Iris Size	Размер радужки
+Pupil Size	Размер зрачка
+Ear Size	Размер ушей
+Ears Out	Уши наружу
+Ear Height	Высота ушей
+Earlobe Size	Размер мочки
+Ear Tips Height	Высота кончиков ушей
+Ear Tips Out	Кончики ушей наружу
+Teeth Size	Размер зубов
+Throat	Горло
+Neck Sides	Бока шеи
+Head	Голова
+Jaw & Chin	Челюсть и подбородок
+Cheeks	Щёки
+Eyes	Глаза
+Ears	Уши
+Teeth & Neck	Зубы и шея
+Face Shape	Форма лица
+Clothes Fit	Посадка одежды
+Bounce	Колыхание
+Randomize & Reset	Случайно и сброс
+Body Size	Размер тела
+Stand Straight When Taller	Стоять прямо при увеличении роста
+Random Face	Случайное лицо
+Reset Face	Сбросить лицо
+Reset Clothes Fit	Сбросить посадку одежды
+Bounce Off	Выключить колыхание
+Clothes at the Chest	Одежда на груди
+Clothes at the Waist	Одежда на талии
+Clothes at the Hips	Одежда на бёдрах
+Clothes at the Legs	Одежда на ногах
+Clothes at the Shoulders	Одежда на плечах
+Bust of the Clothes	Грудь одежды
+Shoulder Width	Ширина плеч
+Arm Length	Длина рук
+Breast Bounce	Колыхание груди
+Butt Bounce	Колыхание ягодиц
+Bounce Softness	Мягкость колыхания
+Bounce Settling	Затухание колыхания
+Modify & Store	Изменить и сохранить
+Weapon Presets	Сборки оружия
+Workbench	Верстак
+Give & Apply	Получить и взять в руки
+Save Preset…	Сохранить сборку…
+Update Preset	Обновить сборку
+Read Equipped Weapon	Считать оружие в руках
+Update from Weapon in Hand	Обновить по оружию в руках
+Reset Draft	Сбросить изменения
+Right to modify	Вправо для изменения
+Right to manage	Вправо для управления
+Build applied	Оружие экипировано
+Applying build…	Экипировка оружия…
+Build failed — see ModMenu.log	Ошибка экипировки — см. ModMenu.log
+Preset failed — see ModMenu.log	Ошибка сборки — см. ModMenu.log
+Saved	Сохранено
+Cancel	Отмена
+Foregrip	Передняя рукоятка
+Pistol Grip	Пистолетная рукоятка
+Buttstock	Приклад
+No weapons confirmed	Нет подтверждённого оружия
+Rotate	Вращение
+Pan	Сдвиг
+Zoom	Масштаб
+Type	Тип
+Brand	Бренд
+Magazine Size	Размер магазина
+Components	Компоненты
+Design	Дизайн
+Palettes	Палитры
+Modifying	Модификация
+Accuracy	Точность
+Handling	Управление
+Select	Выбрать
+Exit	Выход
+The weapon you are currently holding.	Оружие, которое вы сейчас держите.
+Sidearms and revolvers for close-range defense.	Пистолеты и револьверы для ближней самообороны.
+Compact automatic weapons for close quarters.	Компактное автоматическое оружие для тесных пространств.
+Automatic rifles fed from magazines.	Автоматические винтовки с магазинным питанием.
+Close-range shotguns with heavy stopping power.	Дробовики для ближнего боя с мощным останавливающим действием.
+Precision rifles for long-range engagements.	Снайперские винтовки для дальних перестрелок.
+Heavy weapons and explosive launchers.	Тяжёлое оружие и реактивные гранатомёты.
+Grenades and thrown explosives.	Гранаты и метательные взрывные устройства.
+Close-combat weapons for silent takedowns.	Ближний бой для бесшумного устранения.
+Close	Закрыть
+Open	Открыть
+Back	Назад
+ROTATE	ВРАЩЕНИЕ
+PAN	СДВИГ
+ZOOM	МАСШТАБ
+Orbit	Вращение
+Reset View	Сбросить вид
+Reset Camera	Сбросить камеру
+New update available	Доступно новое обновление
+Model Changer	Model Changer
+Humans	Humans
+Main & Story	Main & Story
+City & Street	City & Street
+Work & Services	Work & Services
+Law & Emergency	Law & Emergency
+Missions & Events	Missions & Events
+Pets & Farm	Pets & Farm
+Wildlife	Wildlife
+Sea Life	Sea Life
+Turtles, Crocs & Frogs	Turtles, Crocs & Frogs
+Return to My Character	Return to My Character
+Become	Become
+Aprons	Фартуки
+Arm Armor	Защита рук
+Armor Loadouts	Комплекты брони
+Bag Straps	Ремни для сумок
+Bandanas	Банданы
+Bikini Bottoms & Leggings	Трусы бикини и леггинсы
+Bras & Bikini Tops	Бюстгальтеры и верх бикини
+Coveralls	Комбинезоны
+Coveralls & Unitards	Комбинезоны и юнитарды
+Dresses	Платья
+Dresses & Jumpsuits	Платья и комбинезоны
+Face Wraps	Маски для лица
+Footwear	Обувь
+Gilets	Жилеты
+Hats & Caps	Шляпы и кепки
+Headphones & Earbuds	Наушники и вкладыши
+Leg Armor	Защита ног
+Leggings	Леггинсы
+Lingerie	Белье
+Mini Dresses	Короткие платья
+One Pieces	Цельные костюмы
+Other Body Armor	Другая броня
+Other Coveralls	Другие комбинезоны
+Other Dresses	Другие платья
+Other Gloves	Другие перчатки
+Other Headphones	Другие наушники
+Other Masks	Другие маски
+Other Swimsuits	Другие купальники
+Piercings & Earrings	Пирсинг и серьги
+Swimsuits	Купальники
+Swimsuits & Bodysuits	Купальники и боди
+T-Shirts & Tops	Футболки и топы
+Vests & Gilets	Жилеты и безрукавки

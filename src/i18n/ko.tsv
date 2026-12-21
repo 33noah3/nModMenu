@@ -1,0 +1,1811 @@
+# English source <TAB> translation; generated from the hand-written master table.
+Reset	초기화
+Stop	정지
+Baby Blue	베이비 블루
+90s Sneakers	90년대 스니커즈
+Anklets	발찌
+Aviators	에비에이터
+Backpacks	백팩
+Bargain Sneakers	저렴한 스니커즈
+Baseball Caps	야구 모자
+Basic Runners	기본 러닝화
+Basic Slides	기본 슬라이드
+Boots	부츠
+Bracelets	팔찌
+Bras	브라
+Cargo Pants	카고 팬츠
+Cargo Shorts	카고 반바지
+Crop Tops	크롭탑
+Denim Shorts	데님 반바지
+Earrings	귀걸이
+Flat Brim Caps	플랫 브림 모자
+Flip Flops	플립플롭
+Football Jerseys	축구 저지
+Goggles	고글
+Halter Neck Tops	홀터넥 상의
+Headphones	헤드폰
+Heels	하이힐
+Helmets	헬멧
+High Top Sneakers	하이탑 스니커즈
+Hoodies	후드티
+In-Ear Headphones	인이어 이어폰
+Jackets	재킷
+Jeans	청바지
+Leather Pants	가죽 팬츠
+Long Sleeve Tops	긴팔 상의
+Mini Skirts	미니스커트
+Mom Jeans	맘 청바지
+Necklaces	목걸이
+Neckwear	넥웨어
+Other Hair	기타 헤어
+Other Hats	기타 모자
+Other Shoes	기타 신발
+Other Tops	기타 상의
+Over-Ear Headphones	오버이어 헤드폰
+Pants	바지
+Piercings	피어싱
+Retro Sneakers	레트로 스니커즈
+Rings	반지
+Sandals	샌들
+Shirts	셔츠
+Shorts	반바지
+Signature Hairstyles	시그니처 헤어
+Skirts	스커트
+Sneakers	스니커즈
+Souvenir Baseball Caps	기념 야구 모자
+Special Hairstyles	특수 헤어
+Spectacles	안경
+Sports Bras	스포츠 브라
+Sports Pants	스포츠 팬츠
+Sports Shorts	스포츠 반바지
+Standard Hairstyles	표준 헤어
+Suit Pants	정장 바지
+Sunglasses	선글라스
+Sweatshirts	스웨트셔츠
+Swim Shorts	수영복 반바지
+T-Shirts	티셔츠
+Tank Tops	탱크톱
+Tennis Shoes	테니스화
+Undies	속옷
+Vintage Eyewear	빈티지 안경
+Watches	시계
+Mods	모드
+Browse	둘러보기
+Menu	메뉴
+Search	검색
+Favorites	즐겨찾기
+Settings	설정
+Keyboard Shortcuts	키보드 단축키
+Player	플레이어
+Weapons	무기
+Vehicles	차량
+Teleport	텔레포트
+World	월드
+Find anything	무엇이든 찾기
+Type to search	입력하여 검색
+Choose a letter	글자 선택
+No matches	일치 항목 없음
+Press F on any item to pin it	항목에서 F를 눌러 고정
+Press Y on any item to pin it	항목에서 Y를 눌러 고정
+Left / Right to choose    A to add    Down for results	좌우로 선택    A로 추가    아래로 결과
+Search pages, settings, vehicles and weapons	페이지, 설정, 차량 및 무기 검색
+CLOSE	닫기
+OPEN	열기
+BACK	뒤로
+FAV	즐겨찾기
+UNFAV	해제
+SET KEYBIND	키 지정
+REMOVE	삭제
+REBIND	다시 지정
+On	켜짐
+Off	꺼짐
+Not Available	사용 불가
+No image	이미지 없음
+Apply	적용
+Equip	장착
+EQUIP	장착
+Spawn	소환
+SPAWN	소환
+SPAWN + DRIVE	소환 + 운전
+GO	이동
+SAVE	저장
+RELEASE	해제
+RESET	초기화
+CLEAR	지우기
+APPLY	적용
+Inspect	검사
+Bring	가져오기
+No attachments	부착물 없음
+Hold the weapon	무기를 들고
+Stock	기본
+None	없음
+Custom	사용자 지정
+Game	게임
+Default	기본값
+Drunk	취함
+Injured	부상
+Auto	자동
+Small	작게
+Standard	표준
+Large	크게
+Menu Scale	메뉴 크기
+Language	언어
+Button Icons	버튼 아이콘
+Reset to Defaults	기본값으로 재설정
+Reset everything	모두 초기화
+Press again to reset everything	다시 눌러 모두 초기화
+Press a key...	키를 누르세요...
+No keybinds yet. Press X (K) on any row to add one.	지정된 키가 없습니다. 행에서 X (K)를 눌러 추가
+RB + Right	RB + 오른쪽
+LB + RB	LB + RB
+LS + RS	LS + RS
+RB + Left	RB + 왼쪽
+Open Menu	메뉴 열기
+Open Menu (Keyboard)	메뉴 열기 (키보드)
+Open Menu (Controller)	메뉴 열기 (컨트롤러)
+Keybinds	키 지정
+Press key… (Esc = Cancel)	키를 누르세요… (Esc = 취소)
+Press combo… (B = Cancel)	조합을 누르세요… (B = 취소)
+Hold LB/RB/LT/RT + button	LB/RB/LT/RT + 버튼을 누른 채로
+Already used by Menu Open. Esc = Cancel	이미 메뉴 열기에 사용됨. Esc = 취소
+Already used by Menu Open. B = Cancel	이미 메뉴 열기에 사용됨. B = 취소
+Press again to confirm (changes save)	다시 눌러 확인 (변경 사항 저장)
+Confirm	확인
+Open All	모두 열기
+Close All	모두 닫기
+Driver	운전석
+Passenger	조수석
+Hood	보닛
+Trunk	트렁크
+Left	왼쪽
+Right	오른쪽
+Hazards	비상등
+Unlocked	잠금 해제
+Locked	잠김
+High Beam	상향등
+Normal	보통
+Level 1	레벨 1
+Level 2	레벨 2
+Level 3	레벨 3
+Male	남성
+Female	여성
+Outfits	복장
+Tops	상의
+Bottoms	하의
+Shoes	신발
+Accessories	액세서리
+Hats	모자
+Glasses	안경
+Gloves	장갑
+Bags	가방
+Jewellery	주얼리
+Masks	마스크
+Socks	양말
+Hair	머리
+Presets	프리셋
+Manage	관리
+Save Current Settings	현재 설정 저장
+Save	저장
+Delete All Presets	모든 프리셋 삭제
+Delete all	모두 삭제
+Press again to delete	다시 눌러 삭제
+No presets saved yet	저장된 프리셋 없음
+Load	불러오기
+Overwrite	덮어쓰기
+Delete	삭제
+Rename	이름 바꾸기
+Locations	위치
+Search Locations	위치 검색
+Actions	작업
+Regions	지역
+Search by name or district	이름 또는 구역으로 검색
+Counties & Wilderness	카운티 및 야생
+Keys & Islands	키스 및 제도
+Towns	도시
+Vice Beach	Vice Beach
+Vice City	Vice City
+Businesses & Other	기업 및 기타
+Emergency & Government	긴급 및 정부
+Entertainment & Leisure	엔터테인먼트 및 여가
+Food & Drink	음식 및 음료
+Gas Stations	주유소
+Homes & Apartments	주택 및 아파트
+Hotels & Motels	호텔 및 모텔
+Industrial & Utilities	산업 및 공공시설
+Nature & Landmarks	자연 및 명소
+Services	서비스
+Shops	상점
+Transport	교통
+closed	폐쇄
+enterable	출입 가능
+unconfirmed	미확인
+under-construction	공사 중
+Animations	애니메이션
+Dances	댄스
+Emotes	이모트
+Gestures	제스처
+Sit & Lie	앉기 및 눕기
+Fitness	피트니스
+Work	작업
+Sports & Tricks	스포츠 및 트릭
+Misc	기타
+Playback	재생
+Controls	제어
+Stop Animation	애니메이션 중지
+Loop	반복
+Upper Body Only	상체만
+Clear	지우기
+Play	재생
+Playing	재생 중
+Stop active animation and clear ped tasks	활성 애니메이션 중지 및 페드 작업 지우기
+Repeat animation until stopped	중지할 때까지 애니메이션 반복
+Walk around while playing	재생 중 걸어 다니기
+Hip Hop, Latin, Rock, Techno, Twerk & Club	힙합, 라틴, 록, 테크노, 트워크 및 클럽
+Cheers, poses, drinks, smoke, phone & idles	환호, 포즈, 음료, 흡연, 전화 및 대기
+Hand signs, nods, shrugs & expressions	손짓, 고개 끄덕임, 어깨 으쓱 및 표정
+Chairs, benches, beach, ground, lean & kneel	의자, 벤치, 해변, 바닥, 기대기 및 무릎 꿇기
+Pushups, curls, gym machines & stretches	푸시업, 컬, 헬스 기구 및 스트레칭
+Cleaning, tools, cooking, shop & guard jobs	청소, 도구, 요리, 가게 및 경비 작업
+Flips, dives, golf, basketball & fishing	공중제비, 다이빙, 골프, 농구 및 낚시
+ATMs, showers, reading, laptop & daily life	ATM, 샤워, 독서, 노트북 및 일상
+ESP	ESP
+ESP Mode	ESP 모드
+ESP Range	ESP 범위
+Box Style	박스 스타일
+Box Proportions	박스 비율
+Labels	라벨
+Colour Theme	색상 테마
+People	사람
+All	전체
+25 m	25 m
+50 m	50 m
+100 m	100 m
+200 m	200 m
+300 m	300 m
+500 m	500 m
+Corners	모서리
+Full Box	전체 박스
+Glow Corners	발광 모서리
+Natural	자연스러움
+Slim	슬림
+Tall	키 큼
+Basic	기본
+Detailed	상세
+Tactical	전술
+Soft	부드러움
+High Contrast	고대비
+Weapons Anywhere	어디서나 무기
+Chest Physics	가슴 물리
+Butt Physics	엉덩이 물리
+Low	낮음
+High	높음
+Max	최대
+Health	체력
+Movement	이동
+Look	외형
+Wanted	수배
+NoClip	노클립
+Freecam	자유 카메라
+Protection	보호
+Vitals	활력
+On Foot	도보
+Water	물
+Physics	물리
+Speed	속도
+Camera	카메라
+Controller	컨트롤러
+Body	신체
+Clothing	의류
+More Clothing	추가 의류
+Active	활성
+Sprint Speed	전력질주 속도
+Fast Multiplier	빠른 배율
+Slow Multiplier	느린 배율
+Sprint Toggle	전력질주 전환
+Field of View	시야
+Mouse Sensitivity	마우스 감도
+Controller Sensitivity	컨트롤러 감도
+Stick Deadzone	스틱 데드존
+Invert Y	Y축 반전
+Freeze Player	플레이어 고정
+Block Idle Camera	대기 카메라 차단
+Sync Hair	머리 동기화
+NPCs Ignore Slung Guns	NPC가 휴대 무기 무시
+Undress	탈의
+No Hat	모자 없음
+No Glasses	안경 없음
+Invincible	무적
+Never Wanted	수배 안 됨
+Wanted Level	수배 등급
+Restore Vitals	활력 회복
+Bullets	총탄
+Fire	화재
+Explosions	폭발
+Falls & Crashes	추락 및 충돌
+Melee	근접
+Keep Vitals Full	활력 유지
+Run Speed	달리기 속도
+Super Jump	슈퍼 점프
+Never Ragdoll	래그돌 안 됨
+Unlimited Stamina	스태미나 무한
+Fast Swim	빠른 수영
+Unlimited Breath	숨 무한
+No Gravity	중력 없음
+No Collision	충돌 없음
+Launch Up	위로 발사
+Freeze Yourself	자신 고정
+Size	크기
+Stance	자세
+Physique	체격
+Opacity	불투명도
+Clean Up	정리
+Random	무작위
+Unlimited Special Ability	특수 능력 무한
+Add Cash	현금 추가
+Nearby NPCs	주변 NPC
+No items for this character	이 캐릭터의 아이템 없음
+Apply Physique	체형 적용
+Restore Physique	체형 복원
+Restore	복원
+Weight	체중
+Body / Muscle	근육
+Saved in game; updates after sleep	게임에 저장됨; 수면 후 갱신
+Writes to save; visible after sleep/reload	세이브에 기록; 수면/재로드 후 표시
+Writes back first values from this session	이번 세션의 첫 값으로 되돌림
+Press again to apply (writes to save)	다시 눌러 적용 (세이브에 기록)
+Searching…	검색 중…
+Searching body stats…	체형 능력치 검색 중…
+Stop When Moving	이동 시 중지
+Cancel full-body animation when you move	이동하면 전신 애니메이션 취소
+Hip Hop	힙합
+Latin	라틴
+Rock	록
+Techno & EDM	테크노 & EDM
+Club & Groove	클럽 & 그루브
+Twerk & Pole	트워크 & 폴
+Cheers & Social	건배 & 사교
+Food, Drink & Smoke	음식, 음료 & 흡연
+Phone & Camera	휴대폰 & 카메라
+Moods & Idles	기분 & 대기
+Insults & Aggro	모욕 & 공격성
+Nods & Head	고개 끄덕임 & 머리
+Waves & Greetings	손 흔들기 & 인사
+Shrugs & Expressive	어깨 으쓱 & 표현
+Police	경찰
+Sitting	앉기
+Lying & Beach	눕기 & 해변
+Leaning	기대기
+Kneel & Squat	무릎 꿇기 & 쪼그려 앉기
+Bodyweight & Warmup	맨몸 & 준비운동
+Free Weights	프리 웨이트
+Gym Machines & Bars	헬스장 기구 & 바
+Cleaning	청소
+Construction & Repair	건설 & 수리
+Lawn & Garden	잔디 & 정원
+Food & Retail	음식 & 소매
+Security & Guard	보안 & 경비
+Flips	공중제비
+Dives	다이빙
+Reading & Tech	독서 & 기술
+Street & Errands	거리 & 심부름
+Water & Wash	물 & 씻기
+Bodyweight, free weights & gym machines	맨몸, 프리 웨이트 & 헬스장 기구
+Chairs, benches, beach, leaning & kneeling	의자, 벤치, 해변, 기대기 & 무릎 꿇기
+Cheers, drinks, smoke, phone, moods & idles	건배, 음료, 흡연, 휴대폰, 기분 & 대기
+Cleaning, construction, lawn, retail & guard	청소, 건설, 잔디, 소매 & 경비
+Insults, nods, waves, shrugs & police	모욕, 고개 끄덕임, 손 흔들기, 어깨 으쓱 & 경찰
+Hip Hop, Latin, Rock, Techno, Club & Twerk	힙합, 라틴, 록, 테크노, 클럽 & 트워크
+Sports, flips & acrobatic dives	스포츠, 공중제비 & 곡예 다이빙
+Reading, tech, errands & water	독서, 기술, 심부름 & 물
+Colour	색상
+Health Bar	체력 바
+Range	범위
+Show	표시
+People & Vehicles	사람 & 차량
+Name & Distance	이름 & 거리
+Name	이름
+Super	슈퍼카
+Sports	스포츠카
+Sports Classics	클래식 스포츠카
+Muscle	머슬카
+Coupes & Sedans	쿠페 및 세단
+SUVs & Pickups	SUV 및 픽업
+Off-Road	오프로드
+Motorcycles & Bicycles	오토바이 및 자전거
+Vans & Buses	밴 및 버스
+Industrial & Utility	산업 및 다용도
+Emergency & Military	긴급 및 군용
+Police & Service	경찰 및 서비스
+Boats	보트
+Helicopters	헬리콥터
+Planes	비행기
+Special Versions	특별 버전
+Spawn Vehicle	차량 소환
+Current Vehicle	현재 차량
+Toggles	토글
+Workshop	작업장
+Paint	도색
+Neon Lights	네온
+Customize	커스터마이즈
+Performance	성능
+Ownership	소유권
+Vehicle	차량
+Last Vehicle	마지막 차량
+Garage	차고
+Categories	카테고리
+Spawn Inside	차량 안에서 소환
+Bring Last Vehicle	마지막 차량 가져오기
+Explode Last Vehicle	마지막 차량 폭파
+Repair	수리
+Flip Upright	바로 세우기
+Wash	세차
+Hard Stop	완전 정지
+Engine	엔진
+Lights	라이트
+Doors	문
+Indicators	방향지시등
+Lock Doors	문 잠금
+Fill Tanks	탱크 채우기
+Waypoint Driving	웨이포인트 주행
+Delete Current Vehicle	현재 차량 삭제
+No Vehicle Damage	차량 손상 없음
+Auto Repair	자동 수리
+Keep Clean	깨끗하게 유지
+Keep Engine Running	엔진 켜기 유지
+No Vehicle Gravity	차량 중력 없음
+Body Color	차체 색상
+Accent Color	포인트 색상
+Cycle Body Color	차체 색상 순환
+Underglow	언더글로우
+Strip 1	스트립 1
+Strip 2	스트립 2
+Strip 3	스트립 3
+Strip 4	스트립 4
+Body Design	차체 디자인
+Extra Parts	추가 부품
+Cabin Light	실내등
+Cover in Dirt	먼지 덮기
+Keep Tanks Full	탱크 가득 유지
+Engine Power	엔진 출력
+Speed Boost	속도 부스트
+Boost on Horn	경적 부스트
+Reduced Grip	접지력 감소
+Speed Limit	속도 제한
+Max Performance	최대 성능
+Max Power on Spawn	소환 시 최대 출력
+Mark Owned (session)	소유로 표시 (세션)
+Clean Stolen Vehicle	도난 차량 추적 해제
+Removes tracker and clears all wanted stars	추적기를 제거하고 수배 별을 모두 없앱니다
+Get in a vehicle first	먼저 차량에 탑승하세요
+Vehicle cleaned	차량 추적 해제 완료
+Vehicle already clean	이미 추적이 해제된 차량입니다
+Tracker removal unconfirmed	추적기 제거 여부를 확인할 수 없습니다
+Vehicle cleanup incomplete	차량 추적 해제 미완료
+Affects Wanted Level	수배 등급에 영향
+Inspect Garage (read-only)	차고 검사 (읽기 전용)
+Make It Mine (changes save)	내 것으로 만들기 (변경 사항 저장)
+Puncture Protection	펑크 방지
+Seat Belt	안전벨트
+Prevent Bike Falls	오토바이 넘어짐 방지
+Enable All	모두 활성화
+Disable All	모두 비활성화
+Armory	무기고
+Handguns	권총
+SMGs	기관단총
+Rifles	소총
+Shotguns	산탄총
+Marksman	저격총
+Heavy	중화기
+Throwables	투척 무기
+Loadout	장비 구성
+Attachments	부착물
+Suppressor	소음기
+Muzzle	총구
+Optic	광학 조준경
+Magazine	탄창
+Grip	그립
+Light	라이트
+Barrel	총열
+Handguard	핸드가드
+Iron Sight	기계식 조준기
+Receiver	리시버
+Trigger	방아쇠
+Bolt	노리쇠
+Slide	슬라이드
+Magwell	탄창 삽입구
+Saddle	거치대
+Forend	앞 손잡이
+Other	기타
+Ammo	탄약
+Damage	피해
+Tools	도구
+When Equipping	장착 시
+Weapon in Hand	든 무기
+Inventory	인벤토리
+Fully Kitted	완전 장비
+Kit Out	무장
+Strip Attachments	부착물 제거
+Finish	마감
+Refill Ammo	탄약 보충
+Drop Weapon in Hand	든 무기 떨어뜨리기
+Clear Inventory	인벤토리 비우기
+Endless Ammo	탄약 무한
+No Reload	재장전 없음
+Explosive Rounds	폭발탄
+Incendiary Rounds	소이탄
+One-Shot Takedown	일격 제압
+Melee Boost	근접 강화
+Warp Shot	워프 샷
+Auto Suppressor	자동 소음기
+Graphite	흑연
+Silver	실버
+Gold	골드
+Bronze	브론즈
+Emerald	에메랄드
+Crimson	크림슨
+Midnight	미드나이트
+Teleport to Waypoint	웨이포인트로 텔레포트
+Teleport to Last Vehicle	마지막 차량으로 텔레포트
+Teleport Forward	앞으로 텔레포트
+Back to Previous Position	이전 위치로 돌아가기
+Save Current Location	현재 위치 저장
+Saved Locations	저장된 위치
+Location unavailable	위치 사용 불가
+Location	위치
+Go	이동
+Delete?	삭제할까요?
+Time	시간
+Weather	날씨
+NPCs	NPC
+Bodyguards	경호원
+Traffic & Population	교통 및 인구
+Hour	시
+Minute	분
+Morning  07:00	아침  07:00
+Noon  12:00	정오  12:00
+Evening  18:00	저녁  18:00
+Night  00:00	밤  00:00
+Freeze Time	시간 정지
+Clock Speed	시계 속도
+Weather Type	날씨 유형
+Keep Weather	날씨 유지
+Release Weather	날씨 해제
+Character	캐릭터
+Spawn NPC	NPC 소환
+Guard Model	경호원 모델
+Group Size	그룹 크기
+Equipment	장비
+Invincible Guards	무적 경호원
+Recruit Guards	경호원 고용
+Dismiss All	모두 해산
+Traffic	교통량
+Population	인구
+Gravity	중력
+Game Speed	게임 속도
+Reset World	월드 초기화
+Sea Level	해수면
+Clear Area Radius	영역 정리 반경
+Clear Nearby Area	주변 영역 정리
+Rain	비
+Vehicle Preview	차량 미리보기
+Sound Test	사운드 테스트
+Armour	???
+Armour Vest	?? ??
+Bank	??
+Bank Amount	?? ??
+Cash	??
+Cash Amount	?? ??
+Everyone Ignores You	??? ??? ???
+Explosive Landing	?? ??
+Jump	??
+Jump Height	?? ??
+Remove Armour Vest	?? ?? ??
+First Person	1인칭
+In Vehicles	차량 내
+View	보기
+View: Off	보기: 꺼짐
+View: Finding camera…	보기: 카메라 찾는 중…
+View: First person	보기: 1인칭
+View: Switching…	보기: 전환 중…
+View: Paused (freecam)	보기: 일시 중지 (자유 카메라)
+View: Paused (vehicle)	보기: 일시 정지 (차량)
+View: Paused (other first person)	보기: 일시 정지 (다른 1인칭)
+View: Unavailable	보기: 사용 불가
+Body Shape	체형
+Body Muscle	근육량
+Body Fat	체지방
+Apply Body Shape	체형 적용
+Restore Body Shape	체형 복원
+Abdomen	복부
+Hip Breadth	골반 너비
+Hip Position	골반 위치
+Chest Position	가슴 위치
+Restore Story Outfit	스토리 의상 복원
+Garage full: free a garage spot first	차고가 가득 찼습니다: 먼저 차고 자리를 비우세요
+Get in a vehicle as driver first	먼저 운전석으로 차량에 탑승하세요
+Must be in the driver seat	운전석에 앉아 있어야 합니다
+Mission vehicle cannot be changed	미션 차량은 변경할 수 없습니다
+Vehicle is already your active personal car	이 차량은 이미 활성 개인 차량입니다
+Make It Mine failed: see ModMenu.log	Make It Mine 실패: ModMenu.log를 확인하세요
+No individual strip parts in this build - use an Underglow style	이 빌드에는 개별 스트립 부품이 없습니다 - Underglow 스타일을 사용하세요
+Freeze Traffic & Peds	교통 및 보행자 정지
+Riot Mode	폭동 모드
+Reveal Map (saved in game)	지도 공개 (게임에 저장됨)
+Reveal Map (press again)	지도 공개 (다시 누르기)
+Weather Group	날씨 그룹
+Main	기본
+Classic	클래식
+Winter	겨울
+Spring	봄
+Summer	여름
+Autumn	가을
+Mission	미션
+Weather Decides	날씨에 맡김
+Drizzle	이슬비
+Light Rain	약한 비
+Heavy Rain	폭우
+Wind	바람
+Calm	잔잔함
+Breeze	산들바람
+Windy	바람 많음
+Strong	강풍
+Gale	돌풍
+Snow	눈
+Flurries	눈발
+Medium	보통
+Blizzard	눈보라
+Snow Day	눈 오는 날
+Lightning Strike	낙뢰
+Back to Normal Weather	평소 날씨로 되돌리기
+Light Snow	눈 조금
+Medium Snow	눈 보통
+Heavy Snow	눈 많이
+Sky	하늘
+Effects	효과
+Category	카테고리
+Animals	동물
+Birds	새
+Cats	고양이
+Dogs	개
+Fish	물고기
+Other mammals	기타 포유류
+Reptiles	파충류
+Small species	소형 동물
+Objects	사물
+Architecture	건축
+Containers	용기
+Food and drink	음식과 음료
+Furniture	가구
+Lighting	조명
+Other props	기타 소품
+Plants	식물
+Recreation	오락
+Signage	표지판
+Street fixtures	거리 시설물
+Transport equipment	운송 장비
+Encounters	만남
+Everyday life	일상생활
+Gangs	갱단
+Hospitality	접객업
+Missions	임무
+Named cast	이름 있는 인물
+Public safety	공공 안전
+Sport and leisure	스포츠와 여가
+Supporting roles	조연
+Trades and services	기술직과 서비스업
+Visitors	방문객
+Spawner	생성기
+Search models	모델 검색
+Delete last spawned	마지막 생성 항목 삭제
+Delete all spawned	생성 항목 모두 삭제
+Models	모델
+DELETE	삭제
+Chaos	혼돈
+Clock	시계
+Create	생성
+Density	밀도
+Environment	환경
+Map	지도
+People & Traffic	사람 및 교통
+Setup	설정
+Time Flow	시간 흐름
+Time of Day	시간대
+NPC Hairstyles	NPC 헤어스타일
+Restore Original Hair	원래 헤어스타일 복원
+Named Characters	이름이 있는 캐릭터
+Braids and Twists	땋은 머리와 트위스트
+Curly Hair	곱슬머리
+Straight Hair	직모
+Wavy Hair	웨이브 머리
+Other Hairstyles	기타 헤어스타일
+NPC HAIRSTYLES	NPC 헤어스타일
+Afro Braided L07 #06	아프로 땋은 머리 L07 #06
+Afro Braided L08 #07	아프로 땋은 머리 L08 #07
+Afro Curly L02 #00	아프로 곱슬 L02 #00
+Afro Curly L02 #01	아프로 곱슬 L02 #01
+Afro Curly L02 #03	아프로 곱슬 L02 #03
+Afro Curly L02 #12	아프로 곱슬 L02 #12
+Afro Curly L03 #00	아프로 곱슬 L03 #00
+Afro Curly L03 #02	아프로 곱슬 L03 #02
+Afro Curly L03 #04	아프로 곱슬 L03 #04
+Afro Curly L03 #09	아프로 곱슬 L03 #09
+Afro Curly L03 #10	아프로 곱슬 L03 #10
+Afro Curly L03 #17	아프로 곱슬 L03 #17
+Afro Curly L04 #00	아프로 곱슬 L04 #00
+Afro Curly L04 #09	아프로 곱슬 L04 #09
+Afro Curly L04 #11	아프로 곱슬 L04 #11
+Afro Curly L04 #18	아프로 곱슬 L04 #18
+Afro Curly L05 #00	아프로 곱슬 L05 #00
+Afro Curly L05 #10	아프로 곱슬 L05 #10
+Afro Curly L05 #14	아프로 곱슬 L05 #14
+Afro Curly L05 #15	아프로 곱슬 L05 #15
+Afro Curly L05 #16	아프로 곱슬 L05 #16
+Afro Curly L06 #00	아프로 곱슬 L06 #00
+Afro Curly L06 #05	아프로 곱슬 L06 #05
+Afro Curly L06 #08	아프로 곱슬 L06 #08
+Afro Curly L06 #14	아프로 곱슬 L06 #14
+Afro Curly L06 #16	아프로 곱슬 L06 #16
+Afro Curly L06 #19	아프로 곱슬 L06 #19
+Afro Curly L07 #00	아프로 곱슬 L07 #00
+Afro Curly L07 #13	아프로 곱슬 L07 #13
+Afro Curly L08 #12	아프로 곱슬 L08 #12
+Afropuff Curly L04 #01	아프로 퍼프 곱슬 L04 #01
+Afropuff Curly L05 #03	아프로 퍼프 곱슬 L05 #03
+Afropuff Curly L05 #05	아프로 퍼프 곱슬 L05 #05
+Afropuff Curly L06 #00	아프로 퍼프 곱슬 L06 #00
+Afropuff Curly L06 #02	아프로 퍼프 곱슬 L06 #02
+Afropuff Curly L06 #04	아프로 퍼프 곱슬 L06 #04
+Afropuff Curly L06 #06	아프로 퍼프 곱슬 L06 #06
+Afropuff Curly L07 #00	아프로 퍼프 곱슬 L07 #00
+Ali - Dreadlocks	Ali - 드레드
+Andrea - Lob	Andrea - 긴 단발
+Andres - Caesar	Andres - 시저 컷
+Annabelle - Bob	Annabelle - 단발
+Asher - Flow	Asher - 넘긴 머리
+Baelux - Afro	Baelux - 아프로
+Baelux - Ponytail	Baelux - 포니테일
+Benedict Halifax - Combover 2	Benedict Halifax - 옆 가르마 2
+Billy - Flow	Billy - 넘긴 머리
+Bob Curly L03 #24	단발 곱슬 L03 #24
+Bob Curly L04 #19	단발 곱슬 L04 #19
+Bob Curly L06 #00	단발 곱슬 L06 #00
+Bob Curly L06 #05	단발 곱슬 L06 #05
+Bob Curly L06 #12	단발 곱슬 L06 #12
+Bob Curly L06 #21	단발 곱슬 L06 #21
+Bob Curly L06 #27	단발 곱슬 L06 #27
+Bob Curly L06 #28	단발 곱슬 L06 #28
+Bob Straight L03 #22	단발 직모 L03 #22
+Bob Straight L04 #00	단발 직모 L04 #00
+Bob Straight L04 #23	단발 직모 L04 #23
+Bob Straight L05 #00	단발 직모 L05 #00
+Bob Straight L05 #01	단발 직모 L05 #01
+Bob Straight L05 #01 (2)	단발 직모 L05 #01 (2)
+Bob Straight L05 #02	단발 직모 L05 #02
+Bob Straight L05 #07	단발 직모 L05 #07
+Bob Straight L05 #17	단발 직모 L05 #17
+Bob Straight L05 #25	단발 직모 L05 #25
+Bob Straight L06 #00	단발 직모 L06 #00
+Bob Straight L06 #00 (2)	단발 직모 L06 #00 (2)
+Bob Straight L06 #01	단발 직모 L06 #01
+Bob Straight L06 #04	단발 직모 L06 #04
+Bob Straight L06 #08	단발 직모 L06 #08
+Bob Straight L06 #11	단발 직모 L06 #11
+Bob Straight L06 #14	단발 직모 L06 #14
+Bob Straight L06 #16	단발 직모 L06 #16
+Bob Straight L09 #00	단발 직모 L09 #00
+Bob Wavy L04 #25	단발 웨이브 L04 #25
+Bob Wavy L05 #00	단발 웨이브 L05 #00
+Bob Wavy L05 #13	단발 웨이브 L05 #13
+Bob Wavy L05 #20	단발 웨이브 L05 #20
+Bob Wavy L06 #00	단발 웨이브 L06 #00
+Bob Wavy L06 #03	단발 웨이브 L06 #03
+Bob Wavy L06 #06	단발 웨이브 L06 #06
+Bob Wavy L06 #15	단발 웨이브 L06 #15
+Bob Wavy L06 #18	단발 웨이브 L06 #18
+Bob Wavy L07 #00	단발 웨이브 L07 #00
+Bob Wavy L07 #09	단발 웨이브 L07 #09
+Bob Wavy L08 #10	단발 웨이브 L08 #10
+Boobie Ike - Fingerwave	Boobie Ike - 핑거 웨이브
+Bouffant Curly L04 #01	부풀린 머리 곱슬 L04 #01
+Bouffant Wavy L04 #00	부풀린 머리 웨이브 L04 #00
+Boxbraid Braided L05 #03	박스 브레이드 땋은 머리 L05 #03
+Boxbraid Braided L06 #04	박스 브레이드 땋은 머리 L06 #04
+Boxbraid Braided L07 #05	박스 브레이드 땋은 머리 L07 #05
+Boxbraid Braided L09 #01	박스 브레이드 땋은 머리 L09 #01
+Boxbraid Curly L09 #02	박스 브레이드 곱슬 L09 #02
+Brian Heder - Receding	Brian Heder - 넓은 이마
+Bun Braided L06 #30	올림머리 땋은 머리 L06 #30
+Bun Braided L07 #26	올림머리 땋은 머리 L07 #26
+Bun Braided L07 #31	올림머리 땋은 머리 L07 #31
+Bun Braided L07 #32	올림머리 땋은 머리 L07 #32
+Bun Braided L08 #28	올림머리 땋은 머리 L08 #28
+Bun Braided L09 #27	올림머리 땋은 머리 L09 #27
+Bun Curly L03 #03	올림머리 곱슬 L03 #03
+Bun Curly L03 #11	올림머리 곱슬 L03 #11
+Bun Curly L05 #13	올림머리 곱슬 L05 #13
+Bun Curly L06 #05	올림머리 곱슬 L06 #05
+Bun Curly L06 #23	올림머리 곱슬 L06 #23
+Bun Curly L07 #21	올림머리 곱슬 L07 #21
+Bun Straight L05 #12	올림머리 직모 L05 #12
+Bun Straight L05 #14	올림머리 직모 L05 #14
+Bun Straight L05 #18	올림머리 직모 L05 #18
+Bun Straight L06 #00	올림머리 직모 L06 #00
+Bun Straight L06 #01	올림머리 직모 L06 #01
+Bun Straight L06 #17	올림머리 직모 L06 #17
+Bun Straight L06 #20	올림머리 직모 L06 #20
+Bun Straight L06 #24	올림머리 직모 L06 #24
+Bun Straight L06 #25	올림머리 직모 L06 #25
+Bun Straight L06 #33	올림머리 직모 L06 #33
+Bun Straight L06 #35	올림머리 직모 L06 #35
+Bun Straight L07 #01	올림머리 직모 L07 #01
+Bun Straight L07 #02	올림머리 직모 L07 #02
+Bun Straight L07 #07	올림머리 직모 L07 #07
+Bun Straight L08 #15	올림머리 직모 L08 #15
+Bun Straight L08 #16	올림머리 직모 L08 #16
+Bun Wavy L05 #10	올림머리 웨이브 L05 #10
+Bun Wavy L05 #29	올림머리 웨이브 L05 #29
+Bun Wavy L06 #04	올림머리 웨이브 L06 #04
+Bun Wavy L06 #06	올림머리 웨이브 L06 #06
+Bun Wavy L07 #01	올림머리 웨이브 L07 #01
+Bun Wavy L07 #08	올림머리 웨이브 L07 #08
+Bun Wavy L07 #19	올림머리 웨이브 L07 #19
+Bun Wavy L07 #34	올림머리 웨이브 L07 #34
+Bun Wavy L08 #09	올림머리 웨이브 L08 #09
+Buzzcut Curly L02 #05	반삭 곱슬 L02 #05
+Buzzcut Straight L01 #01	반삭 직모 L01 #01
+Buzzcut Straight L01 #02	반삭 직모 L01 #02
+Buzzcut Straight L01 #03	반삭 직모 L01 #03
+Buzzcut Straight L01 #08	반삭 직모 L01 #08
+Buzzcut Straight L01 #11	반삭 직모 L01 #11
+Buzzcut Straight L01 #12	반삭 직모 L01 #12
+Buzzcut Straight L01 #13	반삭 직모 L01 #13
+Buzzcut Straight L02 #00	반삭 직모 L02 #00
+Buzzcut Straight L02 #06	반삭 직모 L02 #06
+Buzzcut Straight L03 #00	반삭 직모 L03 #00
+Buzzcut Straight L03 #04	반삭 직모 L03 #04
+Buzzcut Straight L03 #09	반삭 직모 L03 #09
+Buzzcut Straight L03 #10	반삭 직모 L03 #10
+Buzzcut Wavy L01 #07	반삭 웨이브 L01 #07
+Byron Dugal - Mohawk	Byron Dugal - 모호크
+Caesar Curly L02 #01	시저 컷 곱슬 L02 #01
+Caesar Curly L04 #09	시저 컷 곱슬 L04 #09
+Caesar Straight L02 #07	시저 컷 직모 L02 #07
+Caesar Straight L03 #01	시저 컷 직모 L03 #01
+Caesar Straight L03 #02	시저 컷 직모 L03 #02
+Caesar Straight L03 #02 (2)	시저 컷 직모 L03 #02 (2)
+Caesar Straight L03 #03	시저 컷 직모 L03 #03
+Caesar Straight L03 #08	시저 컷 직모 L03 #08
+Caesar Straight L04 #10	시저 컷 직모 L04 #10
+Caesar Straight L05 #00	시저 컷 직모 L05 #00
+Caesar Wavy L01 #06	시저 컷 웨이브 L01 #06
+Caesar Wavy L03 #05	시저 컷 웨이브 L03 #05
+Caesar Wavy L04 #04	시저 컷 웨이브 L04 #04
+Cal - Mullet	Cal - 멀릿
+Cap Buzz #01	모자 반삭 #01
+Castro - Spiky	Castro - 뾰족 머리
+Cesar Navarro - Receding	Cesar Navarro - 넓은 이마
+Combover Curly L06 #02	옆 가르마 곱슬 L06 #02
+Combover Straight L03 #01	옆 가르마 직모 L03 #01
+Combover Straight L03 #03	옆 가르마 직모 L03 #03
+Combover Wavy L03 #00	옆 가르마 웨이브 L03 #00
+Connie - Lob 1	Connie - 긴 단발 1
+Cornrows Braided L04 #10	콘로우 땋은 머리 L04 #10
+Cornrows Braided L04 #11	콘로우 땋은 머리 L04 #11
+Cornrows Braided L04 #12	콘로우 땋은 머리 L04 #12
+Cornrows Braided L04 #13	콘로우 땋은 머리 L04 #13
+Cornrows Braided L05 #01	콘로우 땋은 머리 L05 #01
+Cornrows Braided L05 #08	콘로우 땋은 머리 L05 #08
+Cornrows Braided L07 #04	콘로우 땋은 머리 L07 #04
+Cornrows Braided L07 #06	콘로우 땋은 머리 L07 #06
+Cornrows Braided L07 #09	콘로우 땋은 머리 L07 #09
+Cornrows Braided L08 #02	콘로우 땋은 머리 L08 #02
+Cornrows Braided L08 #15	콘로우 땋은 머리 L08 #15
+Cornrows Braided L09 #05	콘로우 땋은 머리 L09 #05
+Cornrows Curly L03 #07	콘로우 곱슬 L03 #07
+Cornrows Curly L05 #03	콘로우 곱슬 L05 #03
+Cornrows Straight L07 #00	콘로우 직모 L07 #00
+Cornrows Straight L07 #14	콘로우 직모 L07 #14
+Crew Curly L02 #02	스포츠 머리 곱슬 L02 #02
+Crew Curly L03 #03	스포츠 머리 곱슬 L03 #03
+Crew Straight L03 #00	스포츠 머리 직모 L03 #00
+Crew Straight L03 #00 (2)	스포츠 머리 직모 L03 #00 (2)
+Crew Straight L03 #04	스포츠 머리 직모 L03 #04
+Crew Wavy L03 #00	스포츠 머리 웨이브 L03 #00
+Curtains Straight L04 #02	가운데 가르마 직모 L04 #02
+Curtains Straight L04 #03	가운데 가르마 직모 L04 #03
+Curtains Straight L06 #01	가운데 가르마 직모 L06 #01
+Curtains Wavy L04 #00	가운데 가르마 웨이브 L04 #00
+Curtains Wavy L05 #00	가운데 가르마 웨이브 L05 #00
+Danny - Pompadour	Danny - 퐁파두르
+Darianna - Afropuff	Darianna - 아프로 퍼프
+Donnie - Flow	Donnie - 넘긴 머리
+Doug - Flow	Doug - 넘긴 머리
+Dreadlocks Braided L04 #21	드레드 땋은 머리 L04 #21
+Dreadlocks Braided L05 #33	드레드 땋은 머리 L05 #33
+Dreadlocks Braided L06 #18	드레드 땋은 머리 L06 #18
+Dreadlocks Braided L06 #28	드레드 땋은 머리 L06 #28
+Dreadlocks Braided L07 #08	드레드 땋은 머리 L07 #08
+Dreadlocks Braided L08 #00	드레드 땋은 머리 L08 #00
+Dreadlocks Braided L08 #10	드레드 땋은 머리 L08 #10
+Dreadlocks Braided L08 #26	드레드 땋은 머리 L08 #26
+Dreadlocks Braided L09 #09	드레드 땋은 머리 L09 #09
+Dreadlocks Braided L09 #30	드레드 땋은 머리 L09 #30
+Dreadlocks Curly L03 #06	드레드 곱슬 L03 #06
+Dreadlocks Curly L03 #31	드레드 곱슬 L03 #31
+Dreadlocks Curly L04 #13	드레드 곱슬 L04 #13
+Dreadlocks Curly L05 #11	드레드 곱슬 L05 #11
+Dreadlocks Curly L05 #12	드레드 곱슬 L05 #12
+Dreadlocks Curly L05 #34	드레드 곱슬 L05 #34
+Dreadlocks Curly L06 #15	드레드 곱슬 L06 #15
+Dreadlocks Curly L06 #36	드레드 곱슬 L06 #36
+Dreadlocks Curly L06 #37	드레드 곱슬 L06 #37
+Dreadlocks Curly L06 #38	드레드 곱슬 L06 #38
+Dreadlocks Curly L06 #39	드레드 곱슬 L06 #39
+Dreadlocks Curly L06 #40	드레드 곱슬 L06 #40
+Dreadlocks Curly L07 #17	드레드 곱슬 L07 #17
+Dreadlocks Straight L03 #14	드레드 직모 L03 #14
+Dreadlocks Straight L03 #24	드레드 직모 L03 #24
+Dreadlocks Straight L04 #04	드레드 직모 L04 #04
+Dreadlocks Straight L04 #22	드레드 직모 L04 #22
+Dreadlocks Straight L05 #02	드레드 직모 L05 #02
+Dreadlocks Straight L05 #05	드레드 직모 L05 #05
+Dreadlocks Straight L05 #07	드레드 직모 L05 #07
+Dreadlocks Straight L07 #01	드레드 직모 L07 #01
+Dreadlocks Straight L08 #03	드레드 직모 L08 #03
+Dreadlocks Straight L08 #16	드레드 직모 L08 #16
+Dreadlocks Straight L08 #32	드레드 직모 L08 #32
+Dreadlocks Twisted L04 #20	드레드 트위스트 L04 #20
+Dreadlocks Twisted L04 #23	드레드 트위스트 L04 #23
+Dreadlocks Twisted L04 #27	드레드 트위스트 L04 #27
+Dreadlocks Twisted L07 #19	드레드 트위스트 L07 #19
+Dreadlocks Wavy L05 #29	드레드 웨이브 L05 #29
+Drequan - Cornrows	Drequan - 콘로우
+Dutchbraid Braided L08 #02	더치 브레이드 땋은 머리 L08 #02
+Dutchbraid Wavy L06 #03	더치 브레이드 웨이브 L06 #03
+Dutchbraid Wavy L07 #04	더치 브레이드 웨이브 L07 #04
+Dutchbraid Wavy L08 #01	더치 브레이드 웨이브 L08 #01
+Dutchbraid Wavy L08 #05	더치 브레이드 웨이브 L08 #05
+Dutchbraid Wavy L09 #00	더치 브레이드 웨이브 L09 #00
+Dwnply - Dreadlocks	Dwnply - 드레드
+Dylan - Cornrows	Dylan - 콘로우
+Eartuck Straight L04 #04	귀 뒤로 넘긴 머리 직모 L04 #04
+Eartuck Straight L04 #05	귀 뒤로 넘긴 머리 직모 L04 #05
+Eartuck Straight L06 #01	귀 뒤로 넘긴 머리 직모 L06 #01
+Eartuck Straight L06 #03	귀 뒤로 넘긴 머리 직모 L06 #03
+Eartuck Straight L07 #00	귀 뒤로 넘긴 머리 직모 L07 #00
+Eartuck Wavy L06 #02	귀 뒤로 넘긴 머리 웨이브 L06 #02
+Evelyn - Bob	Evelyn - 단발
+Farmm - Mullet	Farmm - 멀릿
+Fingerwave Wavy L01 #00	핑거 웨이브 웨이브 L01 #00
+Fingerwave Wavy L01 #01	핑거 웨이브 웨이브 L01 #01
+Fingerwave Wavy L03 #02	핑거 웨이브 웨이브 L03 #02
+Flattop Straight L03 #00	각진 머리 직모 L03 #00
+Flow Curly L04 #26	넘긴 머리 곱슬 L04 #26
+Flow Curly L07 #19	넘긴 머리 곱슬 L07 #19
+Flow Straight L03 #08	넘긴 머리 직모 L03 #08
+Flow Straight L03 #09	넘긴 머리 직모 L03 #09
+Flow Straight L04 #00	넘긴 머리 직모 L04 #00
+Flow Straight L04 #05	넘긴 머리 직모 L04 #05
+Flow Straight L04 #10	넘긴 머리 직모 L04 #10
+Flow Straight L04 #21	넘긴 머리 직모 L04 #21
+Flow Straight L04 #22	넘긴 머리 직모 L04 #22
+Flow Straight L05 #00	넘긴 머리 직모 L05 #00
+Flow Straight L05 #11	넘긴 머리 직모 L05 #11
+Flow Straight L05 #28	넘긴 머리 직모 L05 #28
+Flow Straight L06 #00	넘긴 머리 직모 L06 #00
+Flow Straight L06 #14	넘긴 머리 직모 L06 #14
+Flow Straight L08 #00	넘긴 머리 직모 L08 #00
+Flow Straight L08 #02	넘긴 머리 직모 L08 #02
+Flow Straight L08 #25	넘긴 머리 직모 L08 #25
+Flow Straight L09 #01	넘긴 머리 직모 L09 #01
+Flow Wavy L03 #00	넘긴 머리 웨이브 L03 #00
+Flow Wavy L03 #17	넘긴 머리 웨이브 L03 #17
+Flow Wavy L03 #23	넘긴 머리 웨이브 L03 #23
+Flow Wavy L04 #16	넘긴 머리 웨이브 L04 #16
+Flow Wavy L04 #18	넘긴 머리 웨이브 L04 #18
+Flow Wavy L05 #00	넘긴 머리 웨이브 L05 #00
+Flow Wavy L05 #02	넘긴 머리 웨이브 L05 #02
+Flow Wavy L05 #07	넘긴 머리 웨이브 L05 #07
+Flow Wavy L05 #13	넘긴 머리 웨이브 L05 #13
+Flow Wavy L05 #20	넘긴 머리 웨이브 L05 #20
+Flow Wavy L05 #27	넘긴 머리 웨이브 L05 #27
+Flow Wavy L06 #04	넘긴 머리 웨이브 L06 #04
+Flow Wavy L06 #12	넘긴 머리 웨이브 L06 #12
+Flow Wavy L06 #15	넘긴 머리 웨이브 L06 #15
+Flow Wavy L06 #24	넘긴 머리 웨이브 L06 #24
+Flow Wavy L07 #00	넘긴 머리 웨이브 L07 #00
+Flow Wavy L08 #00	넘긴 머리 웨이브 L08 #00
+Flow Wavy L09 #06	넘긴 머리 웨이브 L09 #06
+Fohawk Straight L02 #04	포호크 직모 L02 #04
+Fohawk Straight L03 #00	포호크 직모 L03 #00
+Fohawk Straight L03 #01	포호크 직모 L03 #01
+Fohawk Straight L04 #02	포호크 직모 L04 #02
+Fohawk Wavy L03 #03	포호크 웨이브 L03 #03
+Frenchbraid Straight L05 #01	프렌치 브레이드 직모 L05 #01
+Frenchbraid Straight L05 #02	프렌치 브레이드 직모 L05 #02
+Frenchbraid Straight L05 #03	프렌치 브레이드 직모 L05 #03
+Frenchbraid Straight L07 #00	프렌치 브레이드 직모 L07 #00
+Gustavo - Buzzcut	Gustavo - 반삭
+Halfbun Curly L05 #02	반묶음 곱슬 L05 #02
+Halfbun Straight L05 #00	반묶음 직모 L05 #00
+Halfbun Straight L06 #05	반묶음 직모 L06 #05
+Halfbun Wavy L05 #04	반묶음 웨이브 L05 #04
+Halfbun Wavy L06 #00	반묶음 웨이브 L06 #00
+Halfbun Wavy L09 #03	반묶음 웨이브 L09 #03
+Hightop Curly L03 #01	하이톱 곱슬 L03 #01
+Hightop Wavy L03 #00	하이톱 웨이브 L03 #00
+Isabella - Lob	Isabella - 긴 단발
+Jada Watts - Afro	Jada Watts - 아프로
+Jason - Caesar	Jason - 시저 컷
+Jason - Caesar (2)	Jason - 시저 컷 (2)
+Jason - Flow	Jason - 넘긴 머리
+Jason - Flow 1	Jason - 넘긴 머리 1
+Jason - Fohawk	Jason - 포호크
+Jojo - Bob	Jojo - 단발
+Karim - Mullet	Karim - 멀릿
+Kiara - Afro	Kiara - 아프로
+Knot Braided L04 #01	매듭 땋은 머리 L04 #01
+Knot Braided L06 #00	매듭 땋은 머리 L06 #00
+Knot Curly L02 #02	매듭 곱슬 L02 #02
+Kordell - Hightop	Kordell - 하이톱
+Levi - Pixie	Levi - 픽시
+Lob Curly L06 #00	긴 단발 곱슬 L06 #00
+Lob Curly L07 #33	긴 단발 곱슬 L07 #33
+Lob Curly L07 #34	긴 단발 곱슬 L07 #34
+Lob Curly L08 #00	긴 단발 곱슬 L08 #00
+Lob Curly L08 #27	긴 단발 곱슬 L08 #27
+Lob Curly L08 #28	긴 단발 곱슬 L08 #28
+Lob Curly L08 #43	긴 단발 곱슬 L08 #43
+Lob Curly L08 #52	긴 단발 곱슬 L08 #52
+Lob Curly L09 #26	긴 단발 곱슬 L09 #26
+Lob Curly L09 #50	긴 단발 곱슬 L09 #50
+Lob Straight L06 #04	긴 단발 직모 L06 #04
+Lob Straight L06 #12	긴 단발 직모 L06 #12
+Lob Straight L06 #37	긴 단발 직모 L06 #37
+Lob Straight L06 #38	긴 단발 직모 L06 #38
+Lob Straight L06 #48	긴 단발 직모 L06 #48
+Lob Straight L07 #00	긴 단발 직모 L07 #00
+Lob Straight L07 #06	긴 단발 직모 L07 #06
+Lob Straight L07 #09	긴 단발 직모 L07 #09
+Lob Straight L07 #15	긴 단발 직모 L07 #15
+Lob Straight L07 #20	긴 단발 직모 L07 #20
+Lob Straight L07 #42	긴 단발 직모 L07 #42
+Lob Straight L07 #46	긴 단발 직모 L07 #46
+Lob Straight L07 #47	긴 단발 직모 L07 #47
+Lob Straight L08 #00	긴 단발 직모 L08 #00
+Lob Straight L08 #00 (2)	긴 단발 직모 L08 #00 (2)
+Lob Straight L08 #02	긴 단발 직모 L08 #02
+Lob Straight L08 #13	긴 단발 직모 L08 #13
+Lob Straight L08 #18	긴 단발 직모 L08 #18
+Lob Straight L08 #25	긴 단발 직모 L08 #25
+Lob Straight L08 #44	긴 단발 직모 L08 #44
+Lob Straight L08 #49	긴 단발 직모 L08 #49
+Lob Straight L09 #23	긴 단발 직모 L09 #23
+Lob Straight L09 #40	긴 단발 직모 L09 #40
+Lob Straight L09 #41	긴 단발 직모 L09 #41
+Lob Wavy L06 #11	긴 단발 웨이브 L06 #11
+Lob Wavy L06 #19	긴 단발 웨이브 L06 #19
+Lob Wavy L06 #22	긴 단발 웨이브 L06 #22
+Lob Wavy L06 #32	긴 단발 웨이브 L06 #32
+Lob Wavy L07 #00	긴 단발 웨이브 L07 #00
+Lob Wavy L07 #03	긴 단발 웨이브 L07 #03
+Lob Wavy L07 #07	긴 단발 웨이브 L07 #07
+Lob Wavy L07 #16	긴 단발 웨이브 L07 #16
+Lob Wavy L07 #21	긴 단발 웨이브 L07 #21
+Lob Wavy L07 #45	긴 단발 웨이브 L07 #45
+Lob Wavy L08 #00	긴 단발 웨이브 L08 #00
+Lob Wavy L08 #00 (2)	긴 단발 웨이브 L08 #00 (2)
+Lob Wavy L08 #00 (3)	긴 단발 웨이브 L08 #00 (3)
+Lob Wavy L08 #03	긴 단발 웨이브 L08 #03
+Lob Wavy L08 #05	긴 단발 웨이브 L08 #05
+Lob Wavy L08 #10	긴 단발 웨이브 L08 #10
+Lob Wavy L08 #14	긴 단발 웨이브 L08 #14
+Lob Wavy L08 #17	긴 단발 웨이브 L08 #17
+Lob Wavy L08 #24	긴 단발 웨이브 L08 #24
+Lob Wavy L08 #29	긴 단발 웨이브 L08 #29
+Lob Wavy L08 #30	긴 단발 웨이브 L08 #30
+Lob Wavy L08 #31	긴 단발 웨이브 L08 #31
+Lob Wavy L08 #35	긴 단발 웨이브 L08 #35
+Lob Wavy L08 #36	긴 단발 웨이브 L08 #36
+Lob Wavy L08 #53	긴 단발 웨이브 L08 #53
+Lob Wavy L09 #08	긴 단발 웨이브 L09 #08
+Lori Heder - Lob	Lori Heder - 긴 단발
+Lori Heder - Lob (2)	Lori Heder - 긴 단발 (2)
+Loz Billysgang - Afro	Loz Billysgang - 아프로
+Mam Matthews - Ponytail	Mam Matthews - 포니테일
+Mattia - Caesar	Mattia - 시저 컷
+Mattia - Flow	Mattia - 넘긴 머리
+Mattia - Flow (2)	Mattia - 넘긴 머리 (2)
+Mendez - Flow	Mendez - 넘긴 머리
+Mia - Lob	Mia - 긴 단발
+Mister Mangrove - Lob	Mister Mangrove - 긴 단발
+Mohawk Curly L02 #01	모호크 곱슬 L02 #01
+Mohawk Curly L04 #03	모호크 곱슬 L04 #03
+Mohawk Straight L03 #00	모호크 직모 L03 #00
+Mohawk Twisted L03 #02	모호크 트위스트 L03 #02
+Mohawk Wavy L03 #01	모호크 웨이브 L03 #01
+Monalisa - Pixie 5	Monalisa - 픽시 5
+Monalisa - Ponytail	Monalisa - 포니테일
+Morris - Afro	Morris - 아프로
+Mullet Curly L05 #09	멀릿 곱슬 L05 #09
+Mullet Curly L06 #17	멀릿 곱슬 L06 #17
+Mullet Curly L09 #18	멀릿 곱슬 L09 #18
+Mullet Straight L04 #06	멀릿 직모 L04 #06
+Mullet Straight L05 #04	멀릿 직모 L05 #04
+Mullet Straight L05 #04 (2)	멀릿 직모 L05 #04 (2)
+Mullet Straight L05 #12	멀릿 직모 L05 #12
+Mullet Straight L06 #00	멀릿 직모 L06 #00
+Mullet Straight L06 #02	멀릿 직모 L06 #02
+Mullet Straight L06 #02 (2)	멀릿 직모 L06 #02 (2)
+Mullet Straight L06 #05	멀릿 직모 L06 #05
+Mullet Straight L06 #08	멀릿 직모 L06 #08
+Mullet Straight L07 #02	멀릿 직모 L07 #02
+Mullet Straight L07 #07	멀릿 직모 L07 #07
+Mullet Straight L08 #11	멀릿 직모 L08 #11
+Mullet Wavy L04 #00	멀릿 웨이브 L04 #00
+Mullet Wavy L04 #01	멀릿 웨이브 L04 #01
+Mullet Wavy L05 #10	멀릿 웨이브 L05 #10
+Mullet Wavy L05 #13	멀릿 웨이브 L05 #13
+Mullet Wavy L06 #00	멀릿 웨이브 L06 #00
+Mullet Wavy L06 #14	멀릿 웨이브 L06 #14
+Mullet Wavy L06 #16	멀릿 웨이브 L06 #16
+Mullet Wavy L07 #02	멀릿 웨이브 L07 #02
+Mullet Wavy L07 #19	멀릿 웨이브 L07 #19
+Mullet Wavy L07 #20	멀릿 웨이브 L07 #20
+Mullet Wavy L08 #03	멀릿 웨이브 L08 #03
+Nastydimez Baelux - Ponytail	Nastydimez Baelux - 포니테일
+Nastydimez Roxyrashad - Frenchbraid	Nastydimez Roxyrashad - 프렌치 브레이드
+Nate - Quiff 1	Nate - 퀴프 1
+Pete Galecki - Crew	Pete Galecki - 스포츠 머리
+Petra Navarro - Lob	Petra Navarro - 긴 단발
+Pigtails Braided L05 #01	양 갈래 땋은 머리 L05 #01
+Pigtails Braided L07 #06	양 갈래 땋은 머리 L07 #06
+Pigtails Braided L09 #07	양 갈래 땋은 머리 L09 #07
+Pigtails Braided L09 #08	양 갈래 땋은 머리 L09 #08
+Pigtails Straight L08 #09	양 갈래 직모 L08 #09
+Pigtails Twisted L05 #05	양 갈래 트위스트 L05 #05
+Pigtails Wavy L05 #04	양 갈래 웨이브 L05 #04
+Pigtails Wavy L08 #00	양 갈래 웨이브 L08 #00
+Pigtails Wavy L09 #02	양 갈래 웨이브 L09 #02
+Pixie Curly L02 #15	픽시 곱슬 L02 #15
+Pixie Curly L03 #00	픽시 곱슬 L03 #00
+Pixie Curly L03 #02	픽시 곱슬 L03 #02
+Pixie Curly L03 #08	픽시 곱슬 L03 #08
+Pixie Curly L04 #00	픽시 곱슬 L04 #00
+Pixie Straight L02 #00	픽시 직모 L02 #00
+Pixie Straight L02 #14	픽시 직모 L02 #14
+Pixie Straight L03 #01	픽시 직모 L03 #01
+Pixie Straight L03 #01 (2)	픽시 직모 L03 #01 (2)
+Pixie Straight L03 #09	픽시 직모 L03 #09
+Pixie Straight L03 #10	픽시 직모 L03 #10
+Pixie Straight L03 #12	픽시 직모 L03 #12
+Pixie Straight L03 #13	픽시 직모 L03 #13
+Pixie Straight L03 #16	픽시 직모 L03 #16
+Pixie Straight L03 #17	픽시 직모 L03 #17
+Pixie Straight L04 #00	픽시 직모 L04 #00
+Pixie Straight L04 #00 (2)	픽시 직모 L04 #00 (2)
+Pixie Straight L04 #01	픽시 직모 L04 #01
+Pixie Straight L04 #03	픽시 직모 L04 #03
+Pixie Straight L04 #04	픽시 직모 L04 #04
+Pixie Straight L05 #06	픽시 직모 L05 #06
+Pixie Wavy L03 #00	픽시 웨이브 L03 #00
+Pixie Wavy L04 #01	픽시 웨이브 L04 #01
+Pixie Wavy L04 #07	픽시 웨이브 L04 #07
+Pixie Wavy L04 #11	픽시 웨이브 L04 #11
+Pompadour Straight L03 #00	퐁파두르 직모 L03 #00
+Pompadour Straight L04 #01	퐁파두르 직모 L04 #01
+Pompadour Straight L04 #01 (2)	퐁파두르 직모 L04 #01 (2)
+Pompadour Straight L04 #02	퐁파두르 직모 L04 #02
+Ponytail Braided L04 #43	포니테일 땋은 머리 L04 #43
+Ponytail Braided L09 #03	포니테일 땋은 머리 L09 #03
+Ponytail Braided L09 #17	포니테일 땋은 머리 L09 #17
+Ponytail Braided L09 #31	포니테일 땋은 머리 L09 #31
+Ponytail Braided L09 #32	포니테일 땋은 머리 L09 #32
+Ponytail Curly L04 #38	포니테일 곱슬 L04 #38
+Ponytail Curly L06 #03	포니테일 곱슬 L06 #03
+Ponytail Curly L06 #24	포니테일 곱슬 L06 #24
+Ponytail Curly L06 #27	포니테일 곱슬 L06 #27
+Ponytail Curly L08 #08	포니테일 곱슬 L08 #08
+Ponytail Curly L08 #28	포니테일 곱슬 L08 #28
+Ponytail Curly L09 #23	포니테일 곱슬 L09 #23
+Ponytail Curly L09 #26	포니테일 곱슬 L09 #26
+Ponytail Straight L04 #25	포니테일 직모 L04 #25
+Ponytail Straight L05 #22	포니테일 직모 L05 #22
+Ponytail Straight L05 #37	포니테일 직모 L05 #37
+Ponytail Straight L06 #02	포니테일 직모 L06 #02
+Ponytail Straight L06 #04	포니테일 직모 L06 #04
+Ponytail Straight L06 #18	포니테일 직모 L06 #18
+Ponytail Straight L06 #20	포니테일 직모 L06 #20
+Ponytail Straight L07 #01	포니테일 직모 L07 #01
+Ponytail Straight L07 #07	포니테일 직모 L07 #07
+Ponytail Straight L07 #19	포니테일 직모 L07 #19
+Ponytail Straight L07 #30	포니테일 직모 L07 #30
+Ponytail Straight L07 #34	포니테일 직모 L07 #34
+Ponytail Straight L08 #10	포니테일 직모 L08 #10
+Ponytail Straight L08 #12	포니테일 직모 L08 #12
+Ponytail Straight L08 #15	포니테일 직모 L08 #15
+Ponytail Straight L08 #33	포니테일 직모 L08 #33
+Ponytail Straight L08 #36	포니테일 직모 L08 #36
+Ponytail Straight L08 #45	포니테일 직모 L08 #45
+Ponytail Straight L09 #06	포니테일 직모 L09 #06
+Ponytail Straight L09 #48	포니테일 직모 L09 #48
+Ponytail Wavy L05 #21	포니테일 웨이브 L05 #21
+Ponytail Wavy L07 #11	포니테일 웨이브 L07 #11
+Ponytail Wavy L07 #40	포니테일 웨이브 L07 #40
+Ponytail Wavy L07 #42	포니테일 웨이브 L07 #42
+Ponytail Wavy L08 #00	포니테일 웨이브 L08 #00
+Ponytail Wavy L08 #01	포니테일 웨이브 L08 #01
+Ponytail Wavy L08 #05	포니테일 웨이브 L08 #05
+Ponytail Wavy L08 #09	포니테일 웨이브 L08 #09
+Ponytail Wavy L08 #13	포니테일 웨이브 L08 #13
+Ponytail Wavy L08 #14	포니테일 웨이브 L08 #14
+Ponytail Wavy L08 #16	포니테일 웨이브 L08 #16
+Ponytail Wavy L08 #29	포니테일 웨이브 L08 #29
+Ponytail Wavy L08 #35	포니테일 웨이브 L08 #35
+Ponytail Wavy L08 #41	포니테일 웨이브 L08 #41
+Ponytail Wavy L08 #44	포니테일 웨이브 L08 #44
+Ponytail Wavy L08 #46	포니테일 웨이브 L08 #46
+Pooch - Dreadlocks	Pooch - 드레드
+Quiff Straight L03 #00	퀴프 직모 L03 #00
+Quiff Straight L03 #00 (2)	퀴프 직모 L03 #00 (2)
+Quiff Straight L03 #01	퀴프 직모 L03 #01
+Quiff Straight L03 #02	퀴프 직모 L03 #02
+Quiff Straight L03 #04	퀴프 직모 L03 #04
+Quiff Straight L03 #05	퀴프 직모 L03 #05
+Quiff Straight L03 #06	퀴프 직모 L03 #06
+Quiff Straight L03 #07	퀴프 직모 L03 #07
+Quiff Wavy L03 #03	퀴프 웨이브 L03 #03
+Rafa - Quiff	Rafa - 퀴프
+Rafa - Quiff 1	Rafa - 퀴프 1
+Raina - Lob	Raina - 긴 단발
+Raina - Ponytail	Raina - 포니테일
+Raul - Flow	Raul - 넘긴 머리
+Raul - Flow (2)	Raul - 넘긴 머리 (2)
+Raul - Spiky	Raul - 뾰족 머리
+Receding Curly L03 #13	넓은 이마 곱슬 L03 #13
+Receding Curly L05 #12	넓은 이마 곱슬 L05 #12
+Receding Straight L02 #09	넓은 이마 직모 L02 #09
+Receding Straight L02 #10	넓은 이마 직모 L02 #10
+Receding Straight L03 #01	넓은 이마 직모 L03 #01
+Receding Straight L04 #04	넓은 이마 직모 L04 #04
+Receding Straight L04 #06	넓은 이마 직모 L04 #06
+Receding Straight L04 #08	넓은 이마 직모 L04 #08
+Receding Straight L04 #11	넓은 이마 직모 L04 #11
+Receding Straight L05 #00	넓은 이마 직모 L05 #00
+Receding Straight L05 #03	넓은 이마 직모 L05 #03
+Receding Straight L06 #00	넓은 이마 직모 L06 #00
+Receding Wavy L03 #02	넓은 이마 웨이브 L03 #02
+Receding Wavy L03 #05	넓은 이마 웨이브 L03 #05
+Receding Wavy L05 #07	넓은 이마 웨이브 L05 #07
+Sam - Ponytail	Sam - 포니테일
+Sc Fast Demon Hairlob Straight L08 #00	Fast Demon - 긴 단발 직모 L08 #00
+Spiky Straight L02 #04	뾰족 머리 직모 L02 #04
+Spiky Straight L02 #06	뾰족 머리 직모 L02 #06
+Spiky Straight L03 #00	뾰족 머리 직모 L03 #00
+Spiky Straight L03 #00 (2)	뾰족 머리 직모 L03 #00 (2)
+Spiky Straight L03 #00 (3)	뾰족 머리 직모 L03 #00 (3)
+Spiky Straight L03 #03	뾰족 머리 직모 L03 #03
+Spiky Straight L03 #08	뾰족 머리 직모 L03 #08
+Spiky Straight L03 #09	뾰족 머리 직모 L03 #09
+Spiky Straight L04 #02	뾰족 머리 직모 L04 #02
+Spiky Straight L04 #05	뾰족 머리 직모 L04 #05
+Spiky Straight L04 #07	뾰족 머리 직모 L04 #07
+Stefanie - Afro	Stefanie - 아프로
+Stubbleregular Straight L01 #00	짧은 머리 직모 L01 #00
+Thomas Baby - Flow	Thomas Baby - 넘긴 머리
+Thomas Toddler - Pixie	Thomas Toddler - 픽시
+Topknot Straight L05 #04	높은 올림머리 직모 L05 #04
+Topknot Straight L07 #01	높은 올림머리 직모 L07 #01
+Topknot Straight L07 #05	높은 올림머리 직모 L07 #05
+Topknot Wavy L04 #03	높은 올림머리 웨이브 L04 #03
+Topknot Wavy L06 #08	높은 올림머리 웨이브 L06 #08
+Topknot Wavy L06 #09	높은 올림머리 웨이브 L06 #09
+Topknot Wavy L07 #07	높은 올림머리 웨이브 L07 #07
+Topknot Wavy L08 #00	높은 올림머리 웨이브 L08 #00
+Tyrone - Afro	Tyrone - 아프로
+Tyrone Russo - Cornrows	Tyrone Russo - 콘로우
+U F O Up Rhonda Hairpixie Straight L04 #00	U F O Up Rhonda Hairpixie 직모 L04 #00
+U M M Clint Hairreceding Straight L05 #00	Clint - 넓은 이마 직모 L05 #00
+U M M Raymond Hairdreadlocks Braided L08 #00	Raymond - 드레드 땋은 머리 L08 #00
+U M O Vern Hairponytail Wavy L08 #00	Vern - 포니테일 웨이브 L08 #00
+Valentina - Lob 6	Valentina - 긴 단발 6
+Vicki - Bun	Vicki - 올림머리
+Vicki - Lob	Vicki - 긴 단발
+Vypertec - Caesar	Vypertec - 시저 컷
+Wigsbob Straight L05 #01	단발 가발 직모 L05 #01
+Wigslob Wavy L09 #00	긴 단발 가발 웨이브 L09 #00
+Wyman - Mullet	Wyman - 멀릿
+Extras	추가 기능
+Cleanup	정리
+Affects	적용 대상
+Any	전체
+Attack Player	플레이어 공격
+Black Hole	블랙홀
+Blast Effect	폭발 효과
+Blast Size	폭발 크기
+Car Rain	자동차 비
+Cash Clip	지폐 클립
+Cash Envelope	현금 봉투
+Cash Roll	지폐 뭉치
+Cash Style	현금 종류
+Ceiling	최대 높이
+Chain Explosions	연쇄 폭발
+Chain Radius	연쇄 반경
+Collapse	붕괴
+Collapse Blast	붕괴 폭발
+Dash	대시
+Delete Everything Sandbox Spawned	샌드박스 생성물 모두 삭제
+Distance	거리
+Down Time	다운 시간
+Drop	놓기
+Drop All Now	모두 지금 떨어뜨리기
+Drop Held	잡은 대상 놓기
+Drop Kind	낙하 유형
+Duration	지속 시간
+Earthquake	지진
+Eject	사출
+Eject Now	지금 사출
+Ejector Seat	사출 좌석
+Explode Vehicle	차량 폭파
+Fall Speed	낙하 속도
+Fire Trail	화염 궤적
+Fireproof Self	자신 화염 면역
+Flame Time	화염 시간
+Float Time	부유 시간
+Follow Player	플레이어 추적
+Force Field	포스 필드
+Forces	물리력
+Freeze Gun	냉동 총
+Fuse Delay	지연 시간
+Grab / Throw	잡기 / 던지기
+Gravity Flip	중력 반전
+Gravity Gun	중력 총
+Gravity Share	중력 비율
+Ground Slam	그라운드 슬램
+Gun Toys	총기 장난감
+Height	높이
+Hold Distance	유지 거리
+Ignition Touch	점화 접촉
+Infected Share	감염 비율
+Keep Alive	생존 유지
+Keep Limit	유지 한도
+Knock Speed	넉백 속도
+Launch	발사
+Launch Now	지금 발사
+Launch Speed	발사 속도
+Lift Speed	상승 속도
+Low-Gravity Cars	저중력 차량
+Marked Bills	표시된 지폐
+Max Fires	최대 화염 수
+Meteor Shower	유성우
+Money Gun	돈 총
+Particle Effects	파티클 효과
+Ped Rain	보행자 비
+People & Animals	사람과 동물
+People Only	사람만
+Per Shot	발사당 수량
+Place	배치
+Place Where Looking	보는 위치에 배치
+Powers	초능력
+Pull Strength	끌어당김 강도
+Punch Shockwave	펀치 충격파
+Radius	반경
+Ragdoll Gun	래그돌 총
+Rate	빈도
+Safe Landing	안전 착지
+Safe Radius	안전 반경
+Shockwave	충격파
+Slam	강타
+Spacing	간격
+Spin Speed	회전 속도
+Stay Put	제자리 고정
+Stop All Toys	모든 장난감 중지
+Strength	강도
+Super Punch	슈퍼 펀치
+Telekinesis	염력
+Throw Speed	투척 속도
+Tornado	토네이도
+Touch Range	접촉 범위
+Trigger Dash	대시 발동
+Trigger Ground Slam	그라운드 슬램 발동
+Trigger Shockwave	충격파 발동
+Unfreeze	해제
+Unfreeze All	모두 해동
+Use	사용
+Vehicle Class	차량 종류
+Vehicle Launcher	차량 발사기
+Vehicles Only	차량만
+Wander	배회
+Zombie Mode	좀비 모드
+Afro	아프로
+Afro Puff	아프로 퍼프
+Bob	단발
+Box Braids	박스 브레이드
+Bun	올림머리
+Buzzcut	반삭
+Caesar	시저 컷
+Combover	옆으로 넘긴 머리
+Cornrows	콘로우
+Crew Cut	크루 컷
+Curtains	가르마 머리
+Dreadlocks	드레드록
+Dutch Braid	더치 브레이드
+Ear Tuck	귀 뒤로 넘긴 머리
+Finger Waves	핑거 웨이브
+Flow	플로우
+Fohawk	포호크
+French Braid	프렌치 브레이드
+Half Bun	반묶음 번
+High Top	하이톱
+Knot	매듭머리
+Lob	긴 단발
+Mohawk	모호크
+Mullet	멀릿
+Pigtails	양갈래
+Pixie	픽시 컷
+Pompadour	퐁파두르
+Ponytail	포니테일
+Quiff	퀴프
+Receding	후퇴한 헤어라인
+Spiky	뾰족머리
+Topknot	높은 올림머리
+Speedometer	속도계
+Units	단위
+km/h	km/h
+mph	mph
+Remember Options	?? ??
+HUD	HUD
+FPS Counter	FPS 카운터
+Position	위치
+Top Left	왼쪽 위
+Top Right	오른쪽 위
+Hide Game HUD	게임 HUD 숨기기
+Gore	고어
+Brutality	잔혹함
+Dismemberment	사지 절단
+Vehicle Impacts	차량 충돌
+Gunshots	총격
+Damage Threshold	피해 임계값
+Survive Hand/Foot Loss	손·발 절단 생존
+Protect Partner & Story Cast	파트너·스토리 캐릭터 보호
+Blood Pools	혈흔 웅덩이
+Kill Cam	킬캠
+Kill Cam Speed	킬캠 속도
+Kill Cam Cooldown	킬캠 재사용 대기시간
+Slow Motion	슬로우 모션
+Cinematic	시네마틱
+Hide Minimap	미니맵 숨기기
+Clear Wanted	?? ??
+Clear Crime Record	?? ?? ??
+Clear Heat	?? ??? ???
+Clear Witnesses	??? ?? ???
+Crimes Add No Stars	??? ?? ?? ??
+Nearest Road	가장 가까운 도로
+Teleport Up	위로 텔레포트
+Nitro	니트로
+Bulletproof Tyres	방탄 타이어
+Filters	필터
+Night Vision	야간 시야
+Thermal Vision	열화상
+Blackout	정전
+Screen Filter	화면 필터
+Black & White	흑백
+Security Cam	보안 카메라
+Night Vision Tint	야간 시야 색조
+Underwater	수중
+Deep Blue	딥 블루
+Pink	핑크
+Yellow	옐로
+Retro Lines	레트로 라인
+Warm Sun	웜 선
+Gunshot Chance	총격 확률
+Full Limbs	온전한 사지
+Post-Mortem Cuts	사후 절단
+Add Bank	?? ??
+Maximum $20,000	?? $20,000
+Maximum $2,000,000	?? $2,000,000
+Fire while accelerating: Horn (E / L3)	가속 중 발동: 경적 (E / L3)
+Scenarios	시나리오
+Search Scenarios	시나리오 검색
+Stop Scenario	시나리오 중지
+Loop Scenario	시나리오 반복
+Dance & Club	댄스 & 클럽
+Standing	서기
+Lounging	휴식
+Carrying	운반
+World Props	월드 소품
+Vehicle Actions	차량 동작
+Action & Swim	액션 & 수영
+Ambient Variants	주변 변형
+Protagonist	주인공
+Criminal Profile	범죄 성향
+Relationship	관계
+Status	상태
+Switch	전환
+Current	현재
+Modify	변경
+Value	수치
+Lock	잠금
+Active Protagonist	현재 주인공
+Partner Status	파트너 상태
+Refresh Status	상태 새로고침
+Swap to Partner	파트너로 전환
+Switch to Jason	제이슨으로 전환
+Switch to Lucia	루시아로 전환
+Jason Profile	제이슨 성향
+Lucia Profile	루시아 성향
+Target Profile	목표 성향
+Apply Profile	성향 적용
+Reset to Professional	프로페셔널로 초기화
+Lock Profile	성향 잠금
+Current Relationship	현재 관계
+Read Relationship	관계 불러오기
+Target Value	목표 수치
+Apply Relationship	관계 적용
+Lock Relationship Level	관계 단계 잠금
+Press again to lock	다시 눌러 잠그기
+Unknown	알 수 없음
+Ready	준비됨
+Not Ready	준비 안 됨
+Not Spawned	생성 안 됨
+Professional	프로페셔널
+Hardened	노련함
+Violent	폭력적
+Psycho	사이코
+Irredeemable	구제 불능
+Tier	단계
+Jason	제이슨
+Lucia	루시아
+Driving	운전
+Special Weapons	특수 무기
+World Events	월드 이벤트
+Mayhem	대혼란
+On Foot FOV	On Foot FOV
+In Vehicles FOV	In Vehicles FOV
+Reset FOV	Reset FOV
+Saved Vehicles	저장된 차량
+Save Current As...	현재 차량 다른 이름으로 저장...
+Rename a Slot...	슬롯 이름 변경...
+Delete a Slot...	슬롯 삭제...
+Save Current Vehicle	현재 차량 저장
+No Saved Vehicles	저장된 차량 없음
+Add More Slots	슬롯 더 추가
+Add 10	10개 추가
+Slots Used	사용 중인 슬롯
+Slot is empty	슬롯이 비어 있습니다
+All slots are full: replace one, delete one, or Add More Slots	모든 슬롯이 가득 찼습니다: 하나를 바꾸거나 삭제하거나 추가하세요
+Select to spawn; Right: put it on the vehicle you're in (same model).	선택하면 생성됩니다. 오른쪽: 탑승 중인 차량에 적용(같은 모델).
+That saved vehicle is another model: spawn it instead	저장된 차량은 다른 모델입니다: 대신 그 차량을 생성하세요
+Spawn failed: see ModMenu.log	생성 실패: ModMenu.log를 확인하세요
+Restore failed: see ModMenu.log	복원 실패: ModMenu.log를 확인하세요
+Rename failed: see ModMenu.log	이름 변경 실패: ModMenu.log를 확인하세요
+Rename needs a keyboard	이름 변경에는 키보드가 필요합니다
+Advanced Body Shape	고급 체형
+Apply Build	체격 적용
+Arms & Shoulders	팔과 어깨
+Back & Neck	등과 목
+Back Fat	등 지방
+Back Muscle	등 근육
+Belly & Waist	배와 허리
+Belly Fat	복부 지방
+Belly Muscle	복부 근육
+Belly Roundness	복부 둥글기
+Biceps	이두근
+Body Regions	신체 부위
+Breast Height	가슴 높이
+Breast Roundness	가슴 둥글기
+Breast Size	가슴 크기
+Breast Spacing	가슴 간격
+Butt Fat	둔부 지방
+Butt Muscle	둔부 근육
+Butt Size	둔부 크기
+Calf Fat	종아리 지방
+Calf Muscle	종아리 근육
+Chest	가슴
+Chest Fat	가슴 지방
+Chest Height	가슴 높이
+Chest Muscle	가슴 근육
+Cleavage	가슴 골
+Fat	지방
+Fine Tune	세부 조정
+Forearm Fat	전완 지방
+Forearm Muscle	전완 근육
+Grit	투지
+Hip Fat	엉덩이 지방
+Hip Height	엉덩이 높이
+Hip Muscle	엉덩이 근육
+Hip Width	엉덩이 너비
+Hips & Butt	엉덩이와 둔부
+Legs	다리
+Love Handles	옆구리 지방
+Love Handles Muscle	옆구리 근육
+Melee Stamina	근접 체력
+Neck Fat	목 지방
+Neck Muscle	목 근육
+Random Body	무작위 신체
+Reset Arms & Shoulders	팔과 어깨 초기화
+Reset Back & Neck	등과 목 초기화
+Reset Belly & Waist	배와 허리 초기화
+Reset Body	신체 초기화
+Reset Chest	가슴 초기화
+Reset Everything	모두 초기화
+Reset Hips & Butt	엉덩이와 둔부 초기화
+Reset Legs	다리 초기화
+Reset Physique	체격 초기화
+Reset This Region	이 부위 초기화
+Restore Ranks	등급 복원
+Shoulder Fat	어깨 지방
+Shoulder Muscle	어깨 근육
+Size & Stance	크기 및 자세
+Slender	날씬함
+Soft Body & Effects	부드러운 신체 및 효과
+Stamina	체력
+Thigh Fat	허벅지 지방
+Thigh Muscle	허벅지 근육
+Training Ranks	훈련 등급
+Triceps	삼두근
+Upper Arm Fat	상완 지방
+Upper Arm Muscle	상완 근육
+Body / Fat	신체 / 지방
+Toned	탄탄함
+Bodybuilder	보디빌더
+Champion	챔피언
+Broad	넓음
+Head Width	머리 너비
+Head Height	머리 높이
+Head Depth	머리 깊이
+Back of the Head	뒤통수
+Jaw Size	턱 크기
+Jaw Width	턱 너비
+Jaw Forward	턱 앞으로
+Jaw Height	턱 높이
+Chin Size	턱끝 크기
+Chin Width	턱끝 너비
+Chin Forward	턱끝 앞으로
+Chin Height	턱끝 높이
+Cheek Fullness	볼 통통함
+Cheeks Out	볼 옆으로
+Cheek Height	볼 높이
+Eye Size	눈 크기
+Eye Spacing	눈 간격
+Eye Height	눈 높이
+Eye Depth	눈 깊이
+Iris Size	홍채 크기
+Pupil Size	동공 크기
+Ear Size	귀 크기
+Ears Out	귀 벌어짐
+Ear Height	귀 높이
+Earlobe Size	귓볼 크기
+Ear Tips Height	귀끝 높이
+Ear Tips Out	귀끝 벌어짐
+Teeth Size	치아 크기
+Throat	목구멍
+Neck Sides	목 옆면
+Head	머리
+Jaw & Chin	턱과 턱끝
+Cheeks	볼
+Eyes	눈
+Ears	귀
+Teeth & Neck	치아와 목
+Face Shape	얼굴형
+Clothes Fit	옷 핏
+Bounce	흔들림
+Randomize & Reset	무작위 및 초기화
+Body Size	몸 크기
+Stand Straight When Taller	키가 커지면 똑바로 서기
+Random Face	무작위 얼굴
+Reset Face	얼굴 초기화
+Reset Clothes Fit	옷 핏 초기화
+Bounce Off	흔들림 끄기
+Clothes at the Chest	가슴 옷
+Clothes at the Waist	허리 옷
+Clothes at the Hips	엉덩이 옷
+Clothes at the Legs	다리 옷
+Clothes at the Shoulders	어깨 옷
+Bust of the Clothes	옷 가슴 부분
+Shoulder Width	어깨 너비
+Arm Length	팔 길이
+Breast Bounce	가슴 흔들림
+Butt Bounce	엉덩이 흔들림
+Bounce Softness	흔들림 부드러움
+Bounce Settling	흔들림 안정
+Modify & Store	개조 및 저장
+Weapon Presets	무기 프리셋
+Workbench	작업대
+Give & Apply	획득 및 장착
+Save Preset…	프리셋 저장…
+Update Preset	프리셋 업데이트
+Read Equipped Weapon	장착한 무기 불러오기
+Update from Weapon in Hand	손에 든 무기로 업데이트
+Reset Draft	편집 내용 초기화
+Right to modify	오른쪽으로 개조
+Right to manage	오른쪽으로 관리
+Build applied	장착 완료
+Applying build…	무기 장착 중…
+Build failed — see ModMenu.log	장착 실패 — ModMenu.log 참조
+Preset failed — see ModMenu.log	프리셋 오류 — ModMenu.log 참조
+Saved	저장됨
+Cancel	취소
+Foregrip	전방 손잡이
+Pistol Grip	권총 손잡이
+Buttstock	개머리판
+No weapons confirmed	확인된 무기 없음
+Rotate	회전
+Pan	이동
+Zoom	확대
+Type	유형
+Brand	브랜드
+Magazine Size	탄창 크기
+Components	구성품
+Design	디자인
+Palettes	팔레트
+Modifying	개조
+Accuracy	정확도
+Handling	조작성
+Select	선택
+Exit	종료
+The weapon you are currently holding.	현재 들고 있는 무기.
+Sidearms and revolvers for close-range defense.	근거리 방어용 권총과 리볼버.
+Compact automatic weapons for close quarters.	좁은 공간용 소형 자동화기.
+Automatic rifles fed from magazines.	탄창으로 급탄되는 자동 소총.
+Close-range shotguns with heavy stopping power.	높은 저지력을 갖춘 근거리 산탄총.
+Precision rifles for long-range engagements.	장거리 교전용 정밀 소총.
+Heavy weapons and explosive launchers.	중화기와 로켓 발사기.
+Grenades and thrown explosives.	수류탄과 투척 폭발물.
+Close-combat weapons for silent takedowns.	조용히 제거하기 위한 근접 무기.
+Close	닫기
+Open	열기
+Back	뒤로
+ROTATE	회전
+PAN	이동
+ZOOM	확대
+Orbit	회전
+Reset View	보기 초기화
+Reset Camera	카메라 초기화
+New update available	새 업데이트 사용 가능
+Model Changer	Model Changer
+Humans	Humans
+Main & Story	Main & Story
+City & Street	City & Street
+Work & Services	Work & Services
+Law & Emergency	Law & Emergency
+Missions & Events	Missions & Events
+Pets & Farm	Pets & Farm
+Wildlife	Wildlife
+Sea Life	Sea Life
+Turtles, Crocs & Frogs	Turtles, Crocs & Frogs
+Return to My Character	Return to My Character
+Become	Become
+Aprons	앞치마
+Arm Armor	팔 방어구
+Armor Loadouts	방어구 세트
+Bag Straps	가방 스트랩
+Bandanas	반다나
+Bikini Bottoms & Leggings	비키니 하의 및 레깅스
+Bras & Bikini Tops	브라 및 비키니 상의
+Coveralls	작업복
+Coveralls & Unitards	작업복 및 유니타드
+Dresses	드레스
+Dresses & Jumpsuits	드레스 및 점프수트
+Face Wraps	얼굴 가리개
+Footwear	신발류
+Gilets	조끼
+Hats & Caps	모자 및 캡
+Headphones & Earbuds	헤드폰 및 이어버드
+Leg Armor	다리 방어구
+Leggings	레깅스
+Lingerie	란제리
+Mini Dresses	미니 드레스
+One Pieces	원피스
+Other Body Armor	기타 신체 방어구
+Other Coveralls	기타 작업복
+Other Dresses	기타 드레스
+Other Gloves	기타 장갑
+Other Headphones	기타 헤드폰
+Other Masks	기타 마스크
+Other Swimsuits	기타 수영복
+Piercings & Earrings	피어싱 및 귀걸이
+Swimsuits	수영복
+Swimsuits & Bodysuits	수영복 및 바디수트
+T-Shirts & Tops	티셔츠 및 상의
+Vests & Gilets	조끼 및 질레

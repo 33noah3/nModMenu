@@ -1,0 +1,1164 @@
+//! Vehicle tools service: script-native actions and held toggles for the
+//! vehicle the player is in. All game calls run on the ViceHook script fiber
+//! inside [`tick`]; the menu only queues requests and updates desired toggles.
+#![allow(dead_code)]
+
+use crate::log;
+#[path="vehicle_components.rs"] mod components;
+#[path="vehicle_garage.rs"] pub mod garage;
+use std::sync::Mutex;
+use std::sync::atomic::{AtomicBool, AtomicU32, AtomicUsize, Ordering};
+use windows::Win32::Foundation::HMODULE;
+use windows::Win32::System::LibraryLoader::GetProcAddress;
+use windows::core::s;
+
+// Script native hashes (GTA VI build 1.0.2.1, natives-1794606036.json).
+const NAT_PLAYER_PED_ID: u64 = 0x6471_F11F_F69D_8A77;
+const NAT_DOES_ENTITY_EXIST: u64 = 0xD1F0_E988_2BD4_2914;
+const NAT_IS_PED_IN_ANY_VEHICLE: u64 = 0xE2DA_35F4_6685_4298;
+const NAT_GET_VEHICLE_PED_IS_USING: u64 = 0xE5D1_5782_9F6B_52FE;
+const NAT_GET_ENTITY_COORDS: u64 = 0x6C66_0BB2_5792_A0F9;
+const NAT_GET_ENTITY_HEADING: u64 = 0x91D0_AAF8_3DCF_226A;
+const NAT_SET_ENTITY_HEADING: u64 = 0xBA3B_9AE4_30D4_63F9;
+const NAT_SET_ENTITY_COORDS: u64 = 0xF9F5_FD94_F97B_C258;
+const NAT_GET_OFFSET_FROM_ENTITY_IN_WORLD_COORDS: u64 = 0x4F1E_D7B7_E766_0CD7;
+const NAT_GET_PLAYERS_LAST_VEHICLE: u64 = 0xF4F4_E615_D069_188D;
+
+const NAT_SET_VEHICLE_FIXED: u64 = 0x562E_51A9_867E_ED7D;
+const NAT_SET_VEHICLE_TYRE_FIXED: u64 = 0xE96D_F8FD_94B9_3678;
+const NAT_GET_ENTITY_CAN_BE_DAMAGED: u64 = 0x0D0F_FA02_8A20_618C;
+const NAT_SET_ENTITY_CAN_BE_DAMAGED: u64 = 0x46F1_79E0_F2F9_2ADD;
+const NAT_GET_VEHICLE_TYRES_CAN_BURST: u64 = 0x04A1_1805_2839_F2CC;
+const NAT_SET_VEHICLE_TYRES_CAN_BURST: u64 = 0xCAEF_901A_142F_5B16;
+const NAT_SET_VEHICLE_ENGINE_HEALTH: u64 = 0x74B9_AB10_7423_A466;
+const NAT_SET_VEHICLE_BODY_HEALTH: u64 = 0x0D73_985F_AA33_551B;
+const NAT_SET_VEHICLE_PETROL_TANK_HEALTH: u64 = 0x1C41_36B3_954D_6E71;
+const NAT_GET_VEHICLE_ENGINE_HEALTH: u64 = 0xBC4D_DF7E_6F24_0053;
+const NAT_GET_VEHICLE_BODY_HEALTH: u64 = 0x81CC_3E91_BDEE_C47A;
+const NAT_GET_VEHICLE_PETROL_TANK_HEALTH: u64 = 0x92AF_6741_E1A5_64CA;
+const NAT_SET_VEHICLE_ON_GROUND_PROPERLY: u64 = 0xFE1F_80AD_8D9C_CCDA;
+const NAT_SET_VEHICLE_DIRT_LEVEL: u64 = 0x116E_A2F5_8A73_CB9F;
+const NAT_SET_VEHICLE_ENGINE_ON: u64 = 0x3465_D187_49B3_05EB;
+const NAT_SET_VEHICLE_FORWARD_SPEED: u64 = 0x60ED_0918_0606_D50B;
+const NAT_SET_VEHICLE_LIGHTS: u64 = 0x6AD3_5182_9D60_F5F1;
+const NAT_SET_VEHICLE_DOOR_OPEN: u64 = 0x5B98_DBED_AAF3_1C6D;
+const NAT_SET_VEHICLE_DOORS_SHUT: u64 = 0xA4EE_0DA5_5B00_329B;
+const NAT_SET_VEHICLE_INDICATOR_LIGHTS: u64 = 0x1561_A233_A564_614A;
+const NAT_SET_VEHICLE_DOORS_LOCKED: u64 = 0xF8A2_AA26_6908_7595;
+const NAT_GET_VEHICLE_DOOR_LOCK_STATUS: u64 = 0xB0DB_962C_3798_02EB;
+const NAT_SET_VEHICLE_STRONG: u64 = 0x3607_7FC2_54CE_AAEA;
+const NAT_SET_VEHICLE_CAN_BE_VISIBLY_DAMAGED: u64 = 0x17EE_ABE3_B407_ECE5;
+const NAT_SET_VEHICLE_HAS_UNBREAKABLE_LIGHTS: u64 = 0xFD75_FA0D_36FC_7AA1;
+const NAT_SET_DISABLE_VEHICLE_ENGINE_FIRES: u64 = 0xD4F9_46A1_2EB9_11A0;
+const NAT_SET_DISABLE_VEHICLE_PETROL_TANK_FIRES: u64 = 0xE64F_B500_48F6_7954;
+const NAT_SET_VEHICLE_KEEP_ENGINE_ON_WHEN_ABANDONED: u64 = 0x17C5_DC7C_EAB6_4580;
+const NAT_SET_VEHICLE_GRAVITY: u64 = 0x588A_DBCC_60B3_3179;
+
+type NativeInitFn = unsafe extern "C-unwind" fn(u64);
+type NativePush64Fn = unsafe extern "C-unwind" fn(u64);
+type NativeCallFn = unsafe extern "C-unwind" fn() -> *mut u64;
+type NativeExistsFn = unsafe extern "C-unwind" fn(u64) -> u8;
+
+static NAT_INIT: AtomicUsize = AtomicUsize::new(0);
+static NAT_PUSH: AtomicUsize = AtomicUsize::new(0);
+static NAT_CALL: AtomicUsize = AtomicUsize::new(0);
+static NAT_EXISTS: AtomicUsize = AtomicUsize::new(0);
+
+static INIT_DONE: AtomicBool = AtomicBool::new(false);
+static SERVICE_OK: AtomicBool = AtomicBool::new(false);
+static CAP_MASK: AtomicU32 = AtomicU32::new(0);
+
+const CAP_BASE: u32 = 1 << 0;
+const CAP_REPAIR: u32 = 1 << 1;
+const CAP_FLIP: u32 = 1 << 2;
+const CAP_WASH: u32 = 1 << 3;
+const CAP_STOP: u32 = 1 << 4;
+const CAP_ENGINE: u32 = 1 << 5;
+const CAP_LIGHTS: u32 = 1 << 6;
+const CAP_DOORS: u32 = 1 << 7;
+const CAP_INDICATORS: u32 = 1 << 8;
+const CAP_LOCK: u32 = 1 << 9;
+const CAP_NO_DAMAGE: u32 = 1 << 10;
+const CAP_KEEP_ENGINE: u32 = 1 << 11;
+const CAP_GRAVITY: u32 = 1 << 12;
+const CAP_BRING_LAST: u32 = 1 << 13;
+const CAP_HEALTH_READ: u32 = 1 << 14;
+const CAP_LOCK_READ: u32 = 1 << 15;
+const CAP_COORD_READ: u32 = 1 << 16;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Action {
+    Repair,
+    FlipUpright,
+    Wash,
+    StopDead,
+    Engine(bool),
+    Lights(u8),
+    Doors(u8),
+    Indicators(u8),
+    Lock(bool),
+    BringLastVehicle,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[repr(usize)]
+pub enum Toggle {
+    NoVehicleDamage = 0,
+    AutoRepair = 1,
+    KeepClean = 2,
+    KeepEngineRunning = 3,
+    NoVehicleGravity = 4,
+}
+pub const TOGGLE_COUNT: usize = 5;
+const ALL_TOGGLES: [Toggle; TOGGLE_COUNT] = [
+    Toggle::NoVehicleDamage,
+    Toggle::AutoRepair,
+    Toggle::KeepClean,
+    Toggle::KeepEngineRunning,
+    Toggle::NoVehicleGravity,
+];
+
+impl Action {
+    fn name(self) -> &'static str {
+        match self {
+            Action::Repair => "repair",
+            Action::FlipUpright => "flip_upright",
+            Action::Wash => "wash",
+            Action::StopDead => "stop_dead",
+            Action::Engine(_) => "engine",
+            Action::Lights(_) => "lights",
+            Action::Doors(_) => "doors",
+            Action::Indicators(_) => "indicators",
+            Action::Lock(_) => "lock",
+            Action::BringLastVehicle => "bring_last_vehicle",
+        }
+    }
+
+    fn cap_mask(self) -> u32 {
+        match self {
+            Action::Repair => CAP_BASE | CAP_REPAIR,
+            Action::FlipUpright => CAP_BASE | CAP_FLIP,
+            Action::Wash => CAP_BASE | CAP_WASH,
+            Action::StopDead => CAP_BASE | CAP_STOP,
+            Action::Engine(_) => CAP_BASE | CAP_ENGINE,
+            Action::Lights(_) => CAP_BASE | CAP_LIGHTS,
+            Action::Doors(_) => CAP_BASE | CAP_DOORS,
+            Action::Indicators(_) => CAP_BASE | CAP_INDICATORS,
+            Action::Lock(_) => CAP_BASE | CAP_LOCK,
+            Action::BringLastVehicle => CAP_BASE | CAP_BRING_LAST,
+        }
+    }
+}
+
+impl Toggle {
+    fn name(self) -> &'static str {
+        match self {
+            Toggle::NoVehicleDamage => "no_vehicle_damage",
+            Toggle::AutoRepair => "auto_repair",
+            Toggle::KeepClean => "keep_clean",
+            Toggle::KeepEngineRunning => "keep_engine_running",
+            Toggle::NoVehicleGravity => "no_vehicle_gravity",
+        }
+    }
+
+    fn cap_mask(self) -> u32 {
+        match self {
+            Toggle::NoVehicleDamage => CAP_BASE | CAP_NO_DAMAGE,
+            Toggle::AutoRepair => CAP_BASE | CAP_REPAIR,
+            Toggle::KeepClean => CAP_BASE | CAP_WASH,
+            Toggle::KeepEngineRunning => CAP_BASE | CAP_KEEP_ENGINE,
+            Toggle::NoVehicleGravity => CAP_BASE | CAP_GRAVITY,
+        }
+    }
+}
+
+/// True when this build has every native the option needs. Before init the
+/// option is shown as available; after init a missing native marks it unavailable.
+fn caps_ok(mask: u32) -> bool {
+    if !INIT_DONE.load(Ordering::Acquire) {
+        return true;
+    }
+    if !SERVICE_OK.load(Ordering::Acquire) {
+        return false;
+    }
+    CAP_MASK.load(Ordering::Acquire) & mask == mask
+}
+
+fn action_supported(a: Action) -> bool {
+    SERVICE_OK.load(Ordering::Acquire)
+        && CAP_MASK.load(Ordering::Acquire) & a.cap_mask() == a.cap_mask()
+}
+
+fn toggle_supported(t: Toggle) -> bool {
+    SERVICE_OK.load(Ordering::Acquire)
+        && CAP_MASK.load(Ordering::Acquire) & t.cap_mask() == t.cap_mask()
+}
+
+pub fn action_available(a: Action) -> bool {
+    caps_ok(a.cap_mask())
+}
+
+pub fn toggle_available(t: Toggle) -> bool {
+    caps_ok(t.cap_mask())
+}
+
+// Lock-free UI-thread -> fiber request/destination state.
+static QUEUE: Mutex<Vec<Action>> = Mutex::new(Vec::new());
+static DESIRED_TOGGLES: AtomicU32 = AtomicU32::new(0);
+
+/// Queues one vehicle action for the next script-fiber tick.
+pub fn request(a: Action) {
+    if !SERVICE_OK.load(Ordering::Acquire) && INIT_DONE.load(Ordering::Acquire) {
+        log(format!(
+            "vehicle_tools: action={} result=unavailable (vehicle tools disabled)",
+            a.name()
+        ));
+        return;
+    }
+    QUEUE
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .push(a);
+}
+
+/// Marks the desired state of a held toggle. The script fiber applies/logs it.
+pub fn set_toggle(t: Toggle, on: bool) {
+    let bit = 1u32 << (t as usize);
+    if on {
+        DESIRED_TOGGLES.fetch_or(bit, Ordering::AcqRel);
+    } else {
+        DESIRED_TOGGLES.fetch_and(!bit, Ordering::AcqRel);
+    }
+}
+
+/// Drops queued one-shot vehicle actions so reset cannot apply older requests afterward.
+pub fn cancel_pending_actions() {
+    QUEUE.lock().unwrap_or_else(|e| e.into_inner()).clear();
+}
+
+/// Initializes ViceHook native exports and probes every native this service uses.
+/// Safe to call from the UI thread inside `sound::init`.
+pub unsafe fn init(vh: HMODULE) {
+    if INIT_DONE.swap(true, Ordering::AcqRel) {
+        return;
+    }
+
+    let init_fn = GetProcAddress(vh, s!("nativeInit")).map(|f| f as usize).unwrap_or(0);
+    let push_fn = GetProcAddress(vh, s!("nativePush64")).map(|f| f as usize).unwrap_or(0);
+    let call_fn = GetProcAddress(vh, s!("nativeCall")).map(|f| f as usize).unwrap_or(0);
+    let exists_fn = GetProcAddress(vh, s!("nativeExists")).map(|f| f as usize).unwrap_or(0);
+    if init_fn == 0 || push_fn == 0 || call_fn == 0 || exists_fn == 0 {
+        log("vehicle_tools: disabled (ViceHook missing nativeInit/nativePush64/nativeCall/nativeExists)");
+        return;
+    }
+    NAT_INIT.store(init_fn, Ordering::Release);
+    NAT_PUSH.store(push_fn, Ordering::Release);
+    NAT_CALL.store(call_fn, Ordering::Release);
+    NAT_EXISTS.store(exists_fn, Ordering::Release);
+
+    let mut mask = 0u32;
+    let mut add = |cap: u32, natives: &[u64]| {
+        if natives.iter().all(|&h| native_exists(h)) {
+            mask |= cap;
+        }
+    };
+    add(
+        CAP_BASE,
+        &[
+            NAT_PLAYER_PED_ID,
+            NAT_DOES_ENTITY_EXIST,
+            NAT_IS_PED_IN_ANY_VEHICLE,
+            NAT_GET_VEHICLE_PED_IS_USING,
+        ],
+    );
+    add(
+        CAP_REPAIR,
+        &[
+            NAT_SET_VEHICLE_ENGINE_HEALTH,
+            NAT_SET_VEHICLE_BODY_HEALTH,
+            NAT_SET_VEHICLE_PETROL_TANK_HEALTH,
+        ],
+    );
+    add(CAP_FLIP, &[NAT_SET_VEHICLE_ON_GROUND_PROPERLY]);
+    add(CAP_WASH, &[NAT_SET_VEHICLE_DIRT_LEVEL]);
+    add(CAP_STOP, &[NAT_SET_VEHICLE_FORWARD_SPEED]);
+    add(CAP_ENGINE, &[NAT_SET_VEHICLE_ENGINE_ON]);
+    add(CAP_LIGHTS, &[NAT_SET_VEHICLE_LIGHTS]);
+    add(
+        CAP_DOORS,
+        &[NAT_SET_VEHICLE_DOOR_OPEN, NAT_SET_VEHICLE_DOORS_SHUT],
+    );
+    add(CAP_INDICATORS, &[NAT_SET_VEHICLE_INDICATOR_LIGHTS]);
+    add(CAP_LOCK, &[NAT_SET_VEHICLE_DOORS_LOCKED]);
+    add(
+        CAP_NO_DAMAGE,
+        &[
+            NAT_SET_VEHICLE_STRONG,
+            NAT_SET_VEHICLE_CAN_BE_VISIBLY_DAMAGED,
+            NAT_SET_VEHICLE_HAS_UNBREAKABLE_LIGHTS,
+            NAT_SET_DISABLE_VEHICLE_ENGINE_FIRES,
+            NAT_SET_DISABLE_VEHICLE_PETROL_TANK_FIRES,
+        ],
+    );
+    add(
+        CAP_KEEP_ENGINE,
+        &[NAT_SET_VEHICLE_KEEP_ENGINE_ON_WHEN_ABANDONED],
+    );
+    add(CAP_GRAVITY, &[NAT_SET_VEHICLE_GRAVITY]);
+    add(
+        CAP_BRING_LAST,
+        &[
+            NAT_GET_PLAYERS_LAST_VEHICLE,
+            NAT_GET_OFFSET_FROM_ENTITY_IN_WORLD_COORDS,
+            NAT_SET_ENTITY_COORDS,
+            NAT_GET_ENTITY_HEADING,
+            NAT_SET_ENTITY_HEADING,
+            NAT_SET_VEHICLE_ON_GROUND_PROPERLY,
+        ],
+    );
+    add(
+        CAP_HEALTH_READ,
+        &[
+            NAT_GET_VEHICLE_ENGINE_HEALTH,
+            NAT_GET_VEHICLE_BODY_HEALTH,
+            NAT_GET_VEHICLE_PETROL_TANK_HEALTH,
+        ],
+    );
+    add(CAP_LOCK_READ, &[NAT_GET_VEHICLE_DOOR_LOCK_STATUS]);
+    add(CAP_COORD_READ, &[NAT_GET_ENTITY_COORDS]);
+
+    CAP_MASK.store(mask, Ordering::Release);
+    garage::init();
+    SERVICE_OK.store(true, Ordering::Release);
+    log(format!(
+        "vehicle_tools: ready (base={} repair={} flip={} wash={} stop={} engine={} lights={} doors={} indicators={} lock={} no_damage={} keep_engine={} gravity={} bring_last={} health_read={})",
+        mask & CAP_BASE != 0,
+        mask & CAP_REPAIR != 0,
+        mask & CAP_FLIP != 0,
+        mask & CAP_WASH != 0,
+        mask & CAP_STOP != 0,
+        mask & CAP_ENGINE != 0,
+        mask & CAP_LIGHTS != 0,
+        mask & CAP_DOORS != 0,
+        mask & CAP_INDICATORS != 0,
+        mask & CAP_LOCK != 0,
+        mask & CAP_NO_DAMAGE != 0,
+        mask & CAP_KEEP_ENGINE != 0,
+        mask & CAP_GRAVITY != 0,
+        mask & CAP_BRING_LAST != 0,
+        mask & CAP_HEALTH_READ != 0,
+    ));
+}
+
+unsafe fn native_exists(hash: u64) -> bool {
+    let f = NAT_EXISTS.load(Ordering::Acquire);
+    if f == 0 {
+        return false;
+    }
+    let exists: NativeExistsFn = core::mem::transmute(f);
+    exists(hash) != 0
+}
+
+unsafe fn call_native(hash: u64, args: &[u64]) -> Option<[u64; 2]> {
+    let init_addr = NAT_INIT.load(Ordering::Acquire);
+    let push_addr = NAT_PUSH.load(Ordering::Acquire);
+    let call_addr = NAT_CALL.load(Ordering::Acquire);
+    if init_addr == 0 || push_addr == 0 || call_addr == 0 {
+        return None;
+    }
+    let init_fn: NativeInitFn = core::mem::transmute(init_addr);
+    let push_fn: NativePush64Fn = core::mem::transmute(push_addr);
+    let call_fn: NativeCallFn = core::mem::transmute(call_addr);
+    init_fn(hash);
+    for &a in args {
+        push_fn(a);
+    }
+    let ret = call_fn();
+    if ret.is_null() {
+        return None;
+    }
+    Some([*ret, *ret.add(1)])
+}
+
+// --- Saved Vehicles service bridge ---
+pub(crate) unsafe fn raw_call(hash: u64, args: &[u64]) -> Option<[u64; 2]> {
+    call_native(hash, args)
+}
+
+pub(crate) unsafe fn raw_native_exists(hash: u64) -> bool {
+    native_exists(hash)
+}
+
+pub(crate) fn saved_service_ready() -> bool {
+    SERVICE_OK.load(Ordering::Acquire)
+}
+
+pub(crate) unsafe fn saved_current_vehicle() -> Option<[u64; 2]> {
+    current_vehicle()
+}
+
+pub(crate) unsafe fn saved_entity_exists(v: [u64; 2]) -> bool {
+    entity_exists(v)
+}
+
+pub(crate) unsafe fn saved_slot_list(v: [u64; 2]) -> Result<Vec<u32>, String> {
+    components::slot_list(v)
+}
+
+pub(crate) unsafe fn saved_slot_read(v: [u64; 2], slot: u32) -> Option<u32> {
+    components::slot_read(v, slot)
+}
+
+pub(crate) unsafe fn saved_mutate_slot(
+    v: [u64; 2],
+    slot: u32,
+    item: Option<u32>,
+) -> Result<Option<u32>, String> {
+    components::mutate_slot(v, slot, item)
+}
+
+pub(crate) unsafe fn saved_dirt_readback(v: [u64; 2]) -> Result<f32, String> {
+    components::dirt_readback(v)
+}
+
+pub(crate) unsafe fn saved_kit(v: [u64; 2]) -> Option<u32> {
+    components::kit(v)
+}
+
+pub(crate) unsafe fn saved_fitted_parts(v: [u64; 2]) -> Result<Vec<(usize, u32)>, String> {
+    components::fitted_parts(v)
+}
+
+pub(crate) unsafe fn saved_add_parts_by_hash(
+    v: [u64; 2],
+    hashes: &[u32],
+) -> (usize, usize) {
+    components::add_parts_by_hash(v, hashes)
+}
+
+pub(crate) unsafe fn saved_add_part_hash(v: [u64; 2], hash: u32) -> bool {
+    components::add_part_hash(v, hash)
+}
+
+pub(crate) unsafe fn saved_is_mod_installed(v: [u64; 2], hash: u32) -> Option<bool> {
+    components::is_mod_installed(v, hash)
+}
+
+pub(crate) unsafe fn saved_mod_item_slot(hash: u32) -> Option<u32> {
+    components::mod_item_slot(hash)
+}
+
+pub(crate) unsafe fn saved_remove_part_hash(v: [u64; 2], hash: u32) -> bool {
+    components::remove_part_hash(v, hash)
+}
+
+pub(crate) unsafe fn saved_possible_presets(v: [u64; 2]) -> Vec<u32> {
+    components::possible_presets(v)
+}
+
+pub(crate) unsafe fn saved_visual_rebuild(v: [u64; 2]) -> Result<String, String> {
+    components::visual_rebuild(v)
+}
+
+pub(crate) unsafe fn saved_visual_remove(v: [u64; 2], def: usize) -> Result<(), String> {
+    components::visual_remove(v, def)
+}
+
+pub(crate) unsafe fn saved_read_extra_mask(v: [u64; 2]) -> Result<u32, String> {
+    components::read_extra_mask(v)
+}
+
+pub(crate) unsafe fn saved_set_extra_bit(
+    v: [u64; 2],
+    bit: u32,
+    on: bool,
+) -> Result<(), String> {
+    components::set_extra_bit(v, bit, on)
+}
+
+pub(crate) unsafe fn saved_extras_available_mask(v: [u64; 2]) -> Result<u32, String> {
+    components::extras_available_mask(v)
+}
+
+#[inline]
+fn fbits(v: f32) -> u64 {
+    v.to_bits() as u64
+}
+
+#[inline]
+fn pack_xy(x: f32, y: f32) -> u64 {
+    (x.to_bits() as u64) | ((y.to_bits() as u64) << 32)
+}
+
+#[inline]
+fn unpack_vec3(raw: [u64; 2]) -> [f32; 3] {
+    [
+        f32::from_bits(raw[0] as u32),
+        f32::from_bits((raw[0] >> 32) as u32),
+        f32::from_bits(raw[1] as u32),
+    ]
+}
+
+unsafe fn entity_exists(ent: [u64; 2]) -> bool {
+    if ent[0] == 0 && ent[1] == 0 {
+        return false;
+    }
+    call_native(NAT_DOES_ENTITY_EXIST, &[ent[0], ent[1]]).is_some_and(|r| r[0] != 0)
+}
+
+unsafe fn current_vehicle() -> Option<[u64; 2]> {
+    let ped = call_native(NAT_PLAYER_PED_ID, &[])?;
+    if ped[0] == 0 && ped[1] == 0 {
+        return None;
+    }
+    let in_any = call_native(
+        NAT_IS_PED_IN_ANY_VEHICLE,
+        &[ped[0], ped[1], 0, 0, 0],
+    )?;
+    if in_any[0] == 0 {
+        return None;
+    }
+    let veh = call_native(
+        NAT_GET_VEHICLE_PED_IS_USING,
+        &[ped[0], ped[1], 0],
+    )?;
+    if veh[0] == 0 && veh[1] == 0 {
+        return None;
+    }
+    entity_exists(veh).then_some(veh)
+}
+
+fn fmt_f(v: Option<f32>) -> String {
+    v.filter(|x| x.is_finite())
+        .map(|x| format!("{x:.3}"))
+        .unwrap_or_else(|| "n/a".into())
+}
+
+unsafe fn get_health(hash: u64, veh: [u64; 2]) -> Option<f32> {
+    if CAP_MASK.load(Ordering::Acquire) & CAP_HEALTH_READ == 0 {
+        return None;
+    }
+    call_native(hash, &[veh[0], veh[1]]).map(|r| f32::from_bits(r[0] as u32))
+}
+
+unsafe fn call1(hash: u64, veh: [u64; 2], a: u64) -> bool {
+    call_native(hash, &[veh[0], veh[1], a]).is_some()
+}
+
+unsafe fn set_health(veh: [u64; 2], fraction: f32) -> usize {
+    let bits = fbits(fraction);
+    let mut ok = 0;
+    if call1(NAT_SET_VEHICLE_ENGINE_HEALTH, veh, bits) {
+        ok += 1;
+    }
+    if call1(NAT_SET_VEHICLE_BODY_HEALTH, veh, bits) {
+        ok += 1;
+    }
+    if call1(NAT_SET_VEHICLE_PETROL_TANK_HEALTH, veh, bits) {
+        ok += 1;
+    }
+    ok
+}
+
+unsafe fn health_triplet(veh: [u64; 2]) -> (Option<f32>, Option<f32>, Option<f32>) {
+    (
+        get_health(NAT_GET_VEHICLE_ENGINE_HEALTH, veh),
+        get_health(NAT_GET_VEHICLE_BODY_HEALTH, veh),
+        get_health(NAT_GET_VEHICLE_PETROL_TANK_HEALTH, veh),
+    )
+}
+
+// The 1.0.2.1 SET_VEHICLE_FIXED handler calls the same vehicle repair as the
+// health cheat (RVA 1D1B1C0), without healing the player. Its tail (5B65960)
+// dereferences three manager pointers without null checks. Fail closed during
+// transitions and on unknown builds, even if nativeExists reports the hash.
+fn repair_ready() -> bool {
+    #[link(name = "kernel32")]
+    unsafe extern "system" {
+        fn ReadProcessMemory(
+            process: *mut core::ffi::c_void, address: *const core::ffi::c_void,
+            out: *mut core::ffi::c_void, size: usize, read: *mut usize,
+        ) -> i32;
+    }
+    fn word(address: usize) -> Option<usize> {
+        if address < 0x10000 {
+            return None;
+        }
+        let mut value = 0usize;
+        let mut read = 0;
+        let ok = unsafe {
+            ReadProcessMemory(
+                windows::Win32::System::Threading::GetCurrentProcess().0,
+                address as _, (&mut value as *mut usize).cast(), 8, &mut read,
+            )
+        };
+        (ok != 0 && read == 8).then_some(value)
+    }
+    let base = crate::sound::game_base();
+    if base == 0 || word(base + 0x5B6597B) != Some(0x4803E445FE0D8B48) {
+        return false;
+    }
+    let Some(table) = word(base + 0x99A9F80)
+        .and_then(|root| word(root.wrapping_add(0x440))) else { return false };
+    [0x110, 0x118, 0x120].into_iter().all(|off| {
+        word(table.wrapping_add(off))
+            .and_then(|ptr| word(ptr.wrapping_add(0x190))).is_some()
+    })
+}
+
+#[derive(Clone, Copy, Debug)]
+struct Repair {
+    health: usize,
+    fixed: &'static str,
+    tyres: usize,
+}
+
+// This build has no separate named window or deformation fix. The full
+// vehicle repair handles the body, glass and lamps. Tyres use wheel indices.
+unsafe fn repair(veh: [u64; 2]) -> Repair {
+    let fixed = if !native_exists(NAT_SET_VEHICLE_FIXED) {
+        "missing"
+    } else if !repair_ready() {
+        "guarded"
+    } else if call_native(NAT_SET_VEHICLE_FIXED, &veh).is_some() {
+        "called"
+    } else {
+        "failed"
+    };
+    let mut tyres = 0;
+    if native_exists(NAT_SET_VEHICLE_TYRE_FIXED) {
+        for wheel in 0..6 {
+            tyres += usize::from(call1(NAT_SET_VEHICLE_TYRE_FIXED, veh, wheel));
+        }
+    }
+    let health = if caps_ok(CAP_REPAIR) { set_health(veh, 1.) } else { 0 };
+    Repair { health, fixed, tyres }
+}
+
+impl std::fmt::Display for Repair {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "SET_VEHICLE_FIXED={} SET_VEHICLE_TYRE_FIXED={}/6 health={}/3",
+            self.fixed, self.tyres, self.health)
+    }
+}
+
+#[derive(Clone, Copy, Default)]
+struct Protection {
+    damage: Option<bool>,
+    burst: Option<bool>,
+}
+
+unsafe fn flag(veh: [u64; 2], getter: u64, setter: u64) -> Option<bool> {
+    if !native_exists(getter) || !native_exists(setter) {
+        return None;
+    }
+    call_native(getter, &veh).map(|r| r[0] as u8 != 0)
+}
+
+unsafe fn protection(veh: [u64; 2]) -> Protection {
+    Protection {
+        damage: flag(veh, NAT_GET_ENTITY_CAN_BE_DAMAGED, NAT_SET_ENTITY_CAN_BE_DAMAGED),
+        burst: flag(veh, NAT_GET_VEHICLE_TYRES_CAN_BURST, NAT_SET_VEHICLE_TYRES_CAN_BURST),
+    }
+}
+
+unsafe fn protect(veh: [u64; 2], saved: Protection, on: bool, log_change: bool) -> String {
+    let mut called = 0;
+    for (hash, value) in [
+        (NAT_SET_VEHICLE_STRONG, on),
+        (NAT_SET_VEHICLE_CAN_BE_VISIBLY_DAMAGED, !on),
+        (NAT_SET_VEHICLE_HAS_UNBREAKABLE_LIGHTS, on),
+        (NAT_SET_DISABLE_VEHICLE_ENGINE_FIRES, on),
+        (NAT_SET_DISABLE_VEHICLE_PETROL_TANK_FIRES, on),
+    ] {
+        called += usize::from(call1(hash, veh, value as u64));
+    }
+    let entity = saved.damage.map(|old| call1(NAT_SET_ENTITY_CAN_BE_DAMAGED, veh, (!on && old) as u64));
+    let tyres = saved.burst.map(|old| call1(NAT_SET_VEHICLE_TYRES_CAN_BURST, veh, (!on && old) as u64));
+    if !log_change {
+        return String::new();
+    }
+    let actual = protection(veh);
+    format!("path=native:vehicle_flags={called}/5 SET_ENTITY_CAN_BE_DAMAGED={entity:?} SET_VEHICLE_TYRES_CAN_BURST={tyres:?} readback damage={:?} burst={:?}", actual.damage, actual.burst)
+}
+
+unsafe fn apply_toggle(t: Toggle, veh: [u64; 2], first: bool, saved: Protection) -> String {
+    match t {
+        Toggle::NoVehicleDamage => protect(veh, saved, true, first),
+        Toggle::AutoRepair => "path=native:held_repair".into(),
+        Toggle::KeepClean => {
+            let ok = call1(NAT_SET_VEHICLE_DIRT_LEVEL, veh, fbits(0.0));
+            format!("path=native:SET_VEHICLE_DIRT_LEVEL called={}/1 level=0.000", u8::from(ok))
+        }
+        Toggle::KeepEngineRunning => {
+            let ok = call1(NAT_SET_VEHICLE_KEEP_ENGINE_ON_WHEN_ABANDONED, veh, 1);
+            format!(
+                "path=native:SET_VEHICLE_KEEP_ENGINE_ON_WHEN_ABANDONED called={}/1",
+                u8::from(ok)
+            )
+        }
+        Toggle::NoVehicleGravity => {
+            let ok = call1(NAT_SET_VEHICLE_GRAVITY, veh, 0);
+            format!("path=native:SET_VEHICLE_GRAVITY called={}/1 gravity=off", u8::from(ok))
+        }
+    }
+}
+
+unsafe fn restore_toggle(t: Toggle, veh: [u64; 2], saved: Protection) -> String {
+    match t {
+        Toggle::NoVehicleDamage => protect(veh, saved, false, true),
+        Toggle::AutoRepair | Toggle::KeepClean => "nothing to restore".into(),
+        Toggle::KeepEngineRunning => {
+            let ok = call1(NAT_SET_VEHICLE_KEEP_ENGINE_ON_WHEN_ABANDONED, veh, 0);
+            format!("called={}/1", u8::from(ok))
+        }
+        Toggle::NoVehicleGravity => {
+            let ok = call1(NAT_SET_VEHICLE_GRAVITY, veh, 1);
+            format!("called={}/1 gravity=on", u8::from(ok))
+        }
+    }
+}
+
+unsafe fn run_action(a: Action) {
+    if !action_supported(a) {
+        log(format!(
+            "vehicle_tools: action={} result=unavailable (missing native or service disabled)",
+            a.name()
+        ));
+        return;
+    }
+    if matches!(a, Action::BringLastVehicle) {
+        bring_last_vehicle();
+        return;
+    }
+    let Some(veh) = current_vehicle() else {
+        log(format!(
+            "vehicle_tools: action={} result=not in a vehicle",
+            a.name()
+        ));
+        return;
+    };
+    let tag = format!("vehicle=0x{:x}:0x{:x}", veh[0], veh[1]);
+    match a {
+        Action::Repair => {
+            let (e0, b0, t0) = health_triplet(veh);
+            let result = repair(veh);
+            let (e1, b1, t1) = health_triplet(veh);
+            log(format!(
+                "vehicle_tools: action=repair {tag} path=native:SET_VEHICLE_ENGINE_HEALTH+SET_VEHICLE_BODY_HEALTH+SET_VEHICLE_PETROL_TANK_HEALTH {result} readback engine={}->{} body={}->{} tank={}->{}",
+                fmt_f(e0),
+                fmt_f(e1),
+                fmt_f(b0),
+                fmt_f(b1),
+                fmt_f(t0),
+                fmt_f(t1)
+            ));
+        }
+        Action::FlipUpright => {
+            let r = call_native(
+                NAT_SET_VEHICLE_ON_GROUND_PROPERLY,
+                &[veh[0], veh[1], 0, 0, 0],
+            );
+            let ok = r.is_some_and(|v| v[0] != 0);
+            log(format!(
+                "vehicle_tools: action=flip_upright {tag} path=native:SET_VEHICLE_ON_GROUND_PROPERLY result={ok}"
+            ));
+        }
+        Action::Wash => {
+            let ok = call1(NAT_SET_VEHICLE_DIRT_LEVEL, veh, fbits(0.0));
+            log(format!(
+                "vehicle_tools: action=wash {tag} path=native:SET_VEHICLE_DIRT_LEVEL called={} level=0.000 (no getter native)",
+                u8::from(ok)
+            ));
+        }
+        Action::StopDead => {
+            let ok = call_native(
+                NAT_SET_VEHICLE_FORWARD_SPEED,
+                &[veh[0], veh[1], fbits(0.0), 0],
+            )
+            .is_some();
+            log(format!(
+                "vehicle_tools: action=stop_dead {tag} path=native:SET_VEHICLE_FORWARD_SPEED called={} speed=0.000",
+                u8::from(ok)
+            ));
+        }
+        Action::Engine(on) => {
+            let ok = call_native(
+                NAT_SET_VEHICLE_ENGINE_ON,
+                &[veh[0], veh[1], u64::from(on), 1, u64::from(!on)],
+            )
+            .is_some();
+            log(format!(
+                "vehicle_tools: action=engine {tag} state={} path=native:SET_VEHICLE_ENGINE_ON called={}",
+                if on { "on" } else { "off" },
+                u8::from(ok)
+            ));
+        }
+        Action::Lights(mode) => {
+            let mode = mode.min(3);
+            let ok = call1(NAT_SET_VEHICLE_LIGHTS, veh, u64::from(mode));
+            log(format!(
+                "vehicle_tools: action=lights {tag} mode={mode} path=native:SET_VEHICLE_LIGHTS called={}",
+                u8::from(ok)
+            ));
+        }
+        Action::Doors(choice) => match choice.min(5) {
+            1 => {
+                let ok = call1(NAT_SET_VEHICLE_DOORS_SHUT, veh, 1);
+                log(format!(
+                    "vehicle_tools: action=doors {tag} choice=close_all path=native:SET_VEHICLE_DOORS_SHUT called={}",
+                    u8::from(ok)
+                ));
+            }
+            c => {
+                let door = [usize::MAX, usize::MAX, 0, 1, 4, 5][c as usize];
+                let mut ok = 0;
+                for d in 0..6u64 {
+                    if door == usize::MAX || d as usize == door {
+                        if call_native(
+                            NAT_SET_VEHICLE_DOOR_OPEN,
+                            &[veh[0], veh[1], d, 0, 1],
+                        )
+                        .is_some()
+                        {
+                            ok += 1;
+                        }
+                    }
+                }
+                let total = if door == usize::MAX { 6 } else { 1 };
+                log(format!(
+                    "vehicle_tools: action=doors {tag} choice={c} path=native:SET_VEHICLE_DOOR_OPEN called={ok}/{total}"
+                ));
+            }
+        },
+        Action::Indicators(choice) => {
+            let c = choice.min(3);
+            let left = c == 1 || c == 3;
+            let right = c == 2 || c == 3;
+            let a = call_native(
+                NAT_SET_VEHICLE_INDICATOR_LIGHTS,
+                &[veh[0], veh[1], 1, u64::from(left)],
+            )
+            .is_some();
+            let b = call_native(
+                NAT_SET_VEHICLE_INDICATOR_LIGHTS,
+                &[veh[0], veh[1], 0, u64::from(right)],
+            )
+            .is_some();
+            log(format!(
+                "vehicle_tools: action=indicators {tag} mode={c} path=native:SET_VEHICLE_INDICATOR_LIGHTS called={}/2 left={left} right={right}",
+                u8::from(a) + u8::from(b)
+            ));
+        }
+        Action::Lock(locked) => {
+            let mode = if locked { 2u64 } else { 1u64 };
+            let ok = call1(NAT_SET_VEHICLE_DOORS_LOCKED, veh, mode);
+            let readback = if CAP_MASK.load(Ordering::Acquire) & CAP_LOCK_READ != 0 {
+                call_native(NAT_GET_VEHICLE_DOOR_LOCK_STATUS, &[veh[0], veh[1]])
+                    .map(|r| r[0] as u32)
+                    .map(|v| v.to_string())
+                    .unwrap_or_else(|| "n/a".into())
+            } else {
+                "n/a".into()
+            };
+            log(format!(
+                "vehicle_tools: action=lock {tag} state={} mode={mode} path=native:SET_VEHICLE_DOORS_LOCKED called={} readback={readback}",
+                if locked { "locked" } else { "unlocked" },
+                u8::from(ok)
+            ));
+        }
+        Action::BringLastVehicle => unreachable!(),
+    }
+}
+
+unsafe fn bring_last_vehicle() {
+    let ped = match call_native(NAT_PLAYER_PED_ID, &[]) {
+        Some(p) if p[0] != 0 || p[1] != 0 => p,
+        _ => {
+            log("vehicle_tools: action=bring_last_vehicle result=no player ped");
+            return;
+        }
+    };
+    let last = match call_native(NAT_GET_PLAYERS_LAST_VEHICLE, &[]) {
+        Some(v) if v[0] != 0 || v[1] != 0 => v,
+        _ => {
+            log("vehicle_tools: action=bring_last_vehicle result=no last vehicle");
+            return;
+        }
+    };
+    if !entity_exists(last) {
+        log("vehicle_tools: action=bring_last_vehicle result=no last vehicle (missing)");
+        return;
+    }
+    if current_vehicle() == Some(last) {
+        log("vehicle_tools: action=bring_last_vehicle result=already in it");
+        return;
+    }
+    let heading = call_native(NAT_GET_ENTITY_HEADING, &[ped[0], ped[1]])
+        .map(|r| f32::from_bits(r[0] as u32))
+        .filter(|h| h.is_finite());
+    let Some(heading) = heading else {
+        log("vehicle_tools: action=bring_last_vehicle result=no heading");
+        return;
+    };
+    let offset = call_native(
+        NAT_GET_OFFSET_FROM_ENTITY_IN_WORLD_COORDS,
+        &[ped[0], ped[1], pack_xy(0.0, 5.0), fbits(0.0)],
+    );
+    let Some(offset) = offset else {
+        log("vehicle_tools: action=bring_last_vehicle result=no offset");
+        return;
+    };
+    let [x, y, z] = unpack_vec3(offset);
+    if ![x, y, z].iter().all(|v| v.is_finite()) || x == 0.0 && y == 0.0 && z == 0.0 {
+        log(format!(
+            "vehicle_tools: action=bring_last_vehicle result=invalid offset ({x},{y},{z})"
+        ));
+        return;
+    }
+    let placed = call_native(
+        NAT_SET_ENTITY_COORDS,
+        &[
+            last[0],
+            last[1],
+            pack_xy(x, y),
+            fbits(z),
+            0,
+            0,
+            0,
+            0,
+            0,
+        ],
+    )
+    .is_some();
+    let turned = call_native(
+        NAT_SET_ENTITY_HEADING,
+        &[last[0], last[1], fbits(heading)],
+    )
+    .is_some();
+    let grounded = call_native(
+        NAT_SET_VEHICLE_ON_GROUND_PROPERLY,
+        &[last[0], last[1], 0, 0, 0],
+    )
+    .is_some();
+    let readback = if CAP_MASK.load(Ordering::Acquire) & CAP_COORD_READ != 0 {
+        call_native(NAT_GET_ENTITY_COORDS, &[last[0], last[1], 0])
+            .map(unpack_vec3)
+            .filter(|p| p.iter().all(|v| v.is_finite()))
+            .map(|p| format!("({:.1},{:.1},{:.1})", p[0], p[1], p[2]))
+            .unwrap_or_else(|| "n/a".into())
+    } else {
+        "n/a".into()
+    };
+    log(format!(
+        "vehicle_tools: action=bring_last_vehicle vehicle=0x{:x}:0x{:x} path=native:GET_PLAYERS_LAST_VEHICLE+GET_OFFSET_FROM_ENTITY_IN_WORLD_COORDS+SET_ENTITY_COORDS+SET_ENTITY_HEADING+SET_VEHICLE_ON_GROUND_PROPERLY placed={placed} turned={turned} grounded={grounded} target=({x:.1},{y:.1},{z:.1}) heading={heading:.1} readback={readback}",
+        last[0], last[1]
+    ));
+}
+
+#[derive(Clone, Copy)]
+struct ToggleSlot {
+    was_desired: bool,
+    applied_vehicle: Option<[u64; 2]>,
+    logged_not_in_vehicle: bool,
+    logged_unavailable: bool,
+}
+
+impl ToggleSlot {
+    const fn new() -> Self {
+        Self {
+            was_desired: false,
+            applied_vehicle: None,
+            logged_not_in_vehicle: false,
+            logged_unavailable: false,
+        }
+    }
+}
+
+// Full health does not imply intact glass or lights. Refresh periodically
+// even without a health delta, with a shorter interval for impact damage.
+fn repair_due(elapsed_ms: u128, body: Option<f32>) -> bool {
+    elapsed_ms >= 750 || (elapsed_ms >= 100 && body.is_some_and(|v| v < 0.999))
+}
+
+struct FiberState {
+    saved: Protection,
+    last_repair: Option<std::time::Instant>,
+    toggles: [ToggleSlot; TOGGLE_COUNT],
+}
+
+static mut FIBER_STATE: FiberState = FiberState {
+    saved: Protection { damage: None, burst: None },
+    last_repair: None,
+    toggles: [ToggleSlot::new(); TOGGLE_COUNT],
+};
+
+/// Runs once per ViceHook script fiber tick (called from the Vehicles tab tick).
+pub unsafe fn tick() {
+    if !SERVICE_OK.load(Ordering::Acquire) {
+        return;
+    }
+
+    garage::tick();
+    let requests = {
+        let mut q = QUEUE.lock().unwrap_or_else(|e| e.into_inner());
+        if q.is_empty() {
+            Vec::new()
+        } else {
+            core::mem::take(&mut *q)
+        }
+    };
+    for a in requests {
+        run_action(a);
+    }
+
+    let desired_mask = DESIRED_TOGGLES.load(Ordering::Acquire);
+    let state = &mut *core::ptr::addr_of_mut!(FIBER_STATE);
+    let any_applied = state.toggles.iter().any(|s| s.applied_vehicle.is_some());
+    let current = if desired_mask != 0 || any_applied {
+        current_vehicle()
+    } else {
+        None
+    };
+
+    // Share one repair when both toggles are active, before reapplying flags.
+    let mut repair_log = String::new();
+    if let Some(veh) = current {
+        let mut held = false;
+        let mut first = false;
+        for t in [Toggle::NoVehicleDamage, Toggle::AutoRepair] {
+            let i = t as usize;
+            if desired_mask & (1 << i) != 0 && toggle_supported(t) {
+                held = true;
+                first |= state.toggles[i].applied_vehicle != Some(veh);
+            }
+        }
+        if held && (first || state.last_repair.is_none_or(|last| {
+            repair_due(last.elapsed().as_millis(), get_health(NAT_GET_VEHICLE_BODY_HEALTH, veh))
+        })) {
+            let result = repair(veh);
+            state.last_repair = Some(std::time::Instant::now());
+            if first {
+                let (e, b, p) = health_triplet(veh);
+                repair_log = format!(" {result} engine={} body={} tank={}", fmt_f(e), fmt_f(b), fmt_f(p));
+            }
+        }
+    }
+
+    for (i, &t) in ALL_TOGGLES.iter().enumerate() {
+        let slot = &mut state.toggles[i];
+        let desired = (desired_mask >> i) & 1 != 0;
+        if desired {
+            if !slot.was_desired {
+                slot.logged_not_in_vehicle = false;
+                slot.logged_unavailable = false;
+            }
+            if !toggle_supported(t) {
+                if !slot.logged_unavailable {
+                    log(format!(
+                        "vehicle_tools: toggle={} desired=on result=unavailable (missing native)",
+                        t.name()
+                    ));
+                    slot.logged_unavailable = true;
+                }
+            } else if let Some(veh) = current {
+                if slot.applied_vehicle != Some(veh) {
+                    if let Some(prev) = slot.applied_vehicle {
+                        if entity_exists(prev) {
+                            let res = restore_toggle(t, prev, state.saved);
+                            log(format!(
+                                "vehicle_tools: toggle={} retarget old_vehicle=0x{:x}:0x{:x} path=restore result={res}",
+                                t.name(),
+                                prev[0],
+                                prev[1]
+                            ));
+                        }
+                    }
+                    if t == Toggle::NoVehicleDamage {
+                        state.saved = protection(veh);
+                    }
+                    let mut res = apply_toggle(t, veh, true, state.saved);
+                    if matches!(t, Toggle::NoVehicleDamage | Toggle::AutoRepair) {
+                        res.push_str(&repair_log);
+                    }
+                    log(format!(
+                        "vehicle_tools: toggle={} SET on vehicle=0x{:x}:0x{:x} {res}",
+                        t.name(),
+                        veh[0],
+                        veh[1]
+                    ));
+                    slot.applied_vehicle = Some(veh);
+                } else if t != Toggle::AutoRepair {
+                    let _ = apply_toggle(t, veh, false, state.saved);
+                }
+            } else if t == Toggle::NoVehicleDamage && slot.applied_vehicle.is_some() {
+                if let Some(prev) = slot.applied_vehicle.take().filter(|v| entity_exists(*v)) {
+                    let res = restore_toggle(t, prev, state.saved);
+                    log(format!("vehicle_tools: toggle={} exit vehicle={prev:x?} restore {res}", t.name()));
+                }
+            } else if !slot.was_desired && !slot.logged_not_in_vehicle {
+                log(format!(
+                    "vehicle_tools: toggle={} desired=on result=not in a vehicle",
+                    t.name()
+                ));
+                slot.logged_not_in_vehicle = true;
+            }
+        } else if slot.was_desired {
+            if let Some(prev) = slot.applied_vehicle {
+                if entity_exists(prev) {
+                    let res = restore_toggle(t, prev, state.saved);
+                    log(format!(
+                        "vehicle_tools: toggle={} SET off vehicle=0x{:x}:0x{:x} path=restore result={res}",
+                        t.name(),
+                        prev[0],
+                        prev[1]
+                    ));
+                } else {
+                    log(format!(
+                        "vehicle_tools: toggle={} SET off result=ok (vehicle gone)",
+                        t.name()
+                    ));
+                }
+            } else {
+                log(format!(
+                    "vehicle_tools: toggle={} SET off result=ok (nothing applied)",
+                    t.name()
+                ));
+            }
+            slot.applied_vehicle = None;
+            slot.logged_not_in_vehicle = false;
+            slot.logged_unavailable = false;
+        }
+        slot.was_desired = desired;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn repair_cadence_handles_cosmetic_damage_and_impacts() {
+        assert!(!repair_due(99, Some(0.7)));
+        assert!(repair_due(100, Some(0.7)));
+        assert!(!repair_due(749, Some(1.0)));
+        assert!(repair_due(750, Some(1.0)));
+        assert!(repair_due(750, None));
+    }
+
+    #[test]
+    fn packing_matches_native_layout() {
+        let xy = pack_xy(1.5, -2.25);
+        assert_eq!(f32::from_bits(xy as u32), 1.5);
+        assert_eq!(f32::from_bits((xy >> 32) as u32), -2.25);
+        let v = unpack_vec3([xy, fbits(3.0)]);
+        assert_eq!(v, [1.5, -2.25, 3.0]);
+    }
+
+    #[test]
+    fn toggle_count_and_names() {
+        assert_eq!(ALL_TOGGLES.len(), TOGGLE_COUNT);
+        assert_eq!(Toggle::NoVehicleGravity as usize, 4);
+        assert_eq!(Toggle::AutoRepair.name(), "auto_repair");
+    }
+}

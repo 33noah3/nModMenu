@@ -1,0 +1,1419 @@
+# source: GTA VI Landmarks Data by gtadb.org and contributors, https://map.gtadb.org
+# licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+# changes: reformatted (tab-separated; surrounding quotes removed from names; duplicate ids suffixed -2; area column dropped)
+# community-placed positions are approximate; all z values are 0 and mean: probe the ground on teleport
+# columns: id	x	y	z	region	district	category	flags	name
+L1848	-3450.3	5626.2	0	Counties & Wilderness	Kelly County	Nature & Landmarks		Ambrosia Hill
+L1850	-4182.4	3961.5	0	Counties & Wilderness	Kelly County	Transport		Bridge Ridge
+L1922	-5650.9	2617.3	0	Counties & Wilderness	Kelly County	Nature & Landmarks		Carousell Hill
+L532	-5691.9	3966.9	0	Counties & Wilderness	Kelly County	Nature & Landmarks		Easy Hill
+L1926	-5549.4	2985.6	0	Counties & Wilderness	Kelly County	Nature & Landmarks		Kelly Hill
+L1851	-4315.8	3220.5	0	Counties & Wilderness	Kelly County	Nature & Landmarks		Lollipop Ridge
+L529	-4476.2	5312.8	0	Counties & Wilderness	Kelly County	Nature & Landmarks		Mount Mountain
+L528	-5263.4	5579.0	0	Counties & Wilderness	Kelly County	Nature & Landmarks		Mount Waffles
+L1927	-5709.8	3553.4	0	Counties & Wilderness	Kelly County	Nature & Landmarks		Starlet Hill
+L1852	-3644.0	4661.2	0	Counties & Wilderness	Kelly County	Nature & Landmarks		Thrillbilly Hill
+L833	-4425.9	5357.0	0	Counties & Wilderness	Kelly County	Entertainment & Leisure	unconfirmed	Abandoned Observatory
+L1542	-4257.0	5549.9	0	Counties & Wilderness	Kelly County	Transport		Airfield
+L4798	-4398.4	5579.6	0	Counties & Wilderness	Kelly County	Businesses & Other		Avery Allen & Co. Aviation Services
+L2755	-7610.0	1943.3	0	Counties & Wilderness	Kelly County	Businesses & Other		Berth
+L3445	-8061.9	2734.6	0	Counties & Wilderness	Kelly County	Nature & Landmarks		Borrachero Sound
+L2852	-8389.9	2292.5	0	Counties & Wilderness	Kelly County	Nature & Landmarks	unconfirmed	Crude Islands
+L4476	-2639.0	4276.6	0	Counties & Wilderness	Kelly County	Nature & Landmarks		Edge Canal
+L1553	-4435.1	1967.1	0	Counties & Wilderness	Kelly County	Nature & Landmarks		Emerald River
+L3816	-5800.2	5290.6	0	Counties & Wilderness	Kelly County	Entertainment & Leisure		Farmer Scrumpy's Petting Zoo
+L4049	-6761.8	835.4	0	Counties & Wilderness	Kelly County	Businesses & Other		Fort Acid
+L4782	-3869.2	5316.9	0	Counties & Wilderness	Kelly County	Food & Drink		Hillside Winery
+L510	-5403.5	1158.0	0	Counties & Wilderness	Kelly County	Homes & Apartments		Hog House
+L1928	-4152.6	3566.6	0	Counties & Wilderness	Kelly County	Nature & Landmarks		Kelly River
+L527	-5045.4	1822.2	0	Counties & Wilderness	Kelly County	Emergency & Government		Leonida State Prison
+L1341	-4990.3	5126.7	0	Counties & Wilderness	Kelly County	Nature & Landmarks		Manifest Canyon
+L4461	-5478.7	4875.9	0	Counties & Wilderness	Kelly County	Nature & Landmarks		Manifest Creek
+L4397	-3984.8	4023.8	0	Counties & Wilderness	Kelly County	Industrial & Utilities		McKittrick Farm
+L5112	-7555.3	1948.4	0	Counties & Wilderness	Kelly County	Emergency & Government		National Coast Guard
+L4783	-3378.0	5357.3	0	Counties & Wilderness	Kelly County	Food & Drink		Paradise Wines Vineyards
+L3815	-5831.1	5269.0	0	Counties & Wilderness	Kelly County	Industrial & Utilities		Red Apple Orchard
+L1817	-9256.0	3212.9	0	Counties & Wilderness	Kelly County	Nature & Landmarks	unconfirmed	Sandbars
+L1350	-4055.8	4964.8	0	Counties & Wilderness	Kelly County	Nature & Landmarks	unconfirmed	Saputka River
+L307	-5313.2	3513.0	0	Counties & Wilderness	Kelly County	Hotels & Motels	unconfirmed	Starlet Motel Sign
+L306	-5250.7	3522.2	0	Counties & Wilderness	Kelly County	Food & Drink		Taco Bomb
+L3754	-5869.4	5539.0	0	Counties & Wilderness	Kelly County	Nature & Landmarks		The Monument of Leonidan Supremacy
+L4800	-4753.1	5471.9	0	Counties & Wilderness	Kelly County	Businesses & Other		Three Needles Recreational Area
+L512	-4006.6	4756.3	0	Counties & Wilderness	Kelly County	Entertainment & Leisure		Thrillbilly Mud Club
+L4052	-6499.3	778.5	0	Counties & Wilderness	Kelly County	Industrial & Utilities		Transformer Station
+L3813	-3760.0	2952.4	0	Counties & Wilderness	Kelly County	Shops		Tucker's Farmshop
+L3434	-7562.9	3276.6	0	Counties & Wilderness	Kelly County	Nature & Landmarks		Wild Hog Point
+L3240	-347.3	2584.2	0	Counties & Wilderness	Leonard County	Industrial & Utilities		August Hill Farm
+L4475	-1972.2	2611.8	0	Counties & Wilderness	Leonard County	Nature & Landmarks		Belville Canal
+L2031	-1265.8	3898.1	0	Counties & Wilderness	Leonard County	Industrial & Utilities		Broadcast Tower
+L2032	-424.7	3054.9	0	Counties & Wilderness	Leonard County	Businesses & Other		Crys
+L1000	-1975.2	4731.9	0	Counties & Wilderness	Leonard County	Nature & Landmarks		Lake Leonida
+L3751	257.2	4140.5	0	Counties & Wilderness	Leonard County	Nature & Landmarks		Leith River
+L1565	-1572.9	3338.7	0	Counties & Wilderness	Leonard County	Transport	unconfirmed	Private Airfield
+L3749	155.9	5289.8	0	Counties & Wilderness	Leonard County	Nature & Landmarks		Sharktooth Island
+L3914	-2410.6	5962.2	0	Counties & Wilderness	Leonard County	Businesses & Other		The Free State of Henry Perculay
+L1310	-557.3	3883.8	0	Counties & Wilderness	Leonard County	Nature & Landmarks	unconfirmed	Tybee Canal
+L1407	-2730.4	5624.3	0	Counties & Wilderness	Leonida (unspecified)	Transport		Escher Bridge
+L1376	-9113.8	1791.5	0	Counties & Wilderness	Leonida (unspecified)	Nature & Landmarks		Abandoned Hovercraft
+L5268	-2635.5	-4168.6	0	Counties & Wilderness	Leonida (unspecified)	Emergency & Government		Abandoned Radar Station
+L906	-4336.7	7392.1	0	Counties & Wilderness	Leonida (unspecified)	Nature & Landmarks	unconfirmed	Adler Creek
+L983	-6269.3	3634.3	0	Counties & Wilderness	Leonida (unspecified)	Hotels & Motels	unconfirmed	Akery Inn
+L1557	3147.4	1206.8	0	Counties & Wilderness	Leonida (unspecified)	Nature & Landmarks		Atlantic Ocean
+L4094	-3845.4	1432.1	0	Counties & Wilderness	Leonida (unspecified)	Nature & Landmarks		Buckskin Swamp
+L3444	-8048.5	890.5	0	Counties & Wilderness	Leonida (unspecified)	Nature & Landmarks		Capri Sound
+L2977	-4330.9	-482.6	0	Counties & Wilderness	Leonida (unspecified)	Nature & Landmarks		Caprice City Canal
+L3911	-1937.0	5604.7	0	Counties & Wilderness	Leonida (unspecified)	Industrial & Utilities		Containers
+L5161	-138.1	2265.1	0	Counties & Wilderness	Leonida (unspecified)	Entertainment & Leisure		Giles Hunt Creative Arts Center
+L4870	-991.0	-1022.6	0	Counties & Wilderness	Leonida (unspecified)	Food & Drink		Gino's Nitrogen Ice Cream
+L4965	1765.9	863.1	0	Counties & Wilderness	Leonida (unspecified)	Businesses & Other		Greedy Gary's
+L1556	-9832.1	1219.1	0	Counties & Wilderness	Leonida (unspecified)	Nature & Landmarks		Gulf of Leonida
+L4364	-6714.9	-111.6	0	Counties & Wilderness	Leonida (unspecified)	Shops		Jackson's Barber Shop
+L1558	-2609.0	-8000	0	Counties & Wilderness	Leonida (unspecified)	Nature & Landmarks		Leonida Straits
+L4474	-2769.9	2347.4	0	Counties & Wilderness	Leonida (unspecified)	Nature & Landmarks		Leonisa Canal
+L890	-4832.6	7048.9	0	Counties & Wilderness	Leonida (unspecified)	Entertainment & Leisure	unconfirmed	Motorcycle Memorial
+L2976	-4933.8	201.3	0	Counties & Wilderness	Leonida (unspecified)	Nature & Landmarks		Muspachee River
+L3912	-1842.7	5649.9	0	Counties & Wilderness	Leonida (unspecified)	Businesses & Other		One Eyed Willie
+L3750	-1199.8	-4093.9	0	Counties & Wilderness	Leonida (unspecified)	Nature & Landmarks		Peregrine Bay
+L4937	1737.6	537.3	0	Counties & Wilderness	Leonida (unspecified)	Businesses & Other		Perfect Bling
+L1074	-1812.0	-2462.6	0	Counties & Wilderness	Leonida (unspecified)	Shops	enterable	Phil's Ammu-Nation
+L2975	-1137.1	1650.9	0	Counties & Wilderness	Leonida (unspecified)	Nature & Landmarks		S-17 Canal
+L5182	-315.9	2225.8	0	Counties & Wilderness	Leonida (unspecified)	Businesses & Other		Santo Capra
+L4971	1769.3	912.2	0	Counties & Wilderness	Leonida (unspecified)	Shops		Secret Stash Cigar & Smoke Shop
+L631	-5680.6	6857.6	0	Counties & Wilderness	Leonida (unspecified)	Entertainment & Leisure	unconfirmed	Spaceship House
+L5380	-2022.9	7286.0	0	Counties & Wilderness	Leonida (unspecified)	Hotels & Motels		Tallaloko Lakeside Resort
+L1063	529.7	-2650.1	0	Counties & Wilderness	Leonida (unspecified)	Entertainment & Leisure	unconfirmed	Underwater Ruins
+L1340	-5298.0	6315.9	0	Counties & Wilderness	Lummox County	Nature & Landmarks		Maple Syrup Hill
+L1550	-2560.8	6297.3	0	Counties & Wilderness	Lummox County	Nature & Landmarks		Mount Leonida
+L3305	-3020.6	7061.1	0	Counties & Wilderness	Lummox County	Nature & Landmarks		Mount Redhill
+L1560	-3606.7	7822.9	0	Counties & Wilderness	Lummox County	Transport	unconfirmed	Airfield
+L3905	-2817.4	6156.4	0	Counties & Wilderness	Lummox County	Homes & Apartments		Boulder Cabin
+L1999	-3892.8	8590.5	0	Counties & Wilderness	Lummox County	Industrial & Utilities	unconfirmed	Carter Mining Co.
+L5597	-3651.8	7212.8	0	Counties & Wilderness	Lummox County	Transport		Colton Garage
+L1831	-1398.3	6969.4	0	Counties & Wilderness	Lummox County	Industrial & Utilities	unconfirmed	Dam?
+L1563	-2877.7	6824.3	0	Counties & Wilderness	Lummox County	Industrial & Utilities		Dawson Dam
+L844	-4515.2	6258.3	0	Counties & Wilderness	Lummox County	Nature & Landmarks	unconfirmed	Domed Hills
+L5425	-3706.0	6916.8	0	Counties & Wilderness	Lummox County	Homes & Apartments		Elm Cabin
+L5434	-3774.8	7089.3	0	Counties & Wilderness	Lummox County	Homes & Apartments		Fig Cabin
+L3902	-2772.8	6163.4	0	Counties & Wilderness	Lummox County	Homes & Apartments		Flathead Cabin
+L4822	-3611.0	8026.8	0	Counties & Wilderness	Lummox County	Shops		Grady's Store
+L1027	-4256.9	7351.6	0	Counties & Wilderness	Lummox County	Hotels & Motels		Grayson Motel
+L2104	-5493.5	6774.1	0	Counties & Wilderness	Lummox County	Transport		Grayson Train Station
+L3903	-2776.1	6130.1	0	Counties & Wilderness	Lummox County	Homes & Apartments		High Point Cabin
+L2489	-2902.0	6720.9	0	Counties & Wilderness	Lummox County	Nature & Landmarks		Kalaga Reservoir
+L1920	-2436.4	7531.2	0	Counties & Wilderness	Lummox County	Nature & Landmarks		Kalaga River
+L3819	-3054.1	7101.2	0	Counties & Wilderness	Lummox County	Homes & Apartments		Kalaga Watch Tower
+L4780	-2788.5	7370.5	0	Counties & Wilderness	Lummox County	Businesses & Other		Killtelligence Provisions
+L2490	-1718.3	7122.4	0	Counties & Wilderness	Lummox County	Nature & Landmarks	unconfirmed	Lake Tallaloko
+L3825	-2438.8	6484.3	0	Counties & Wilderness	Lummox County	Industrial & Utilities		Land of Plenty Farms
+L2942	-3988.3	8616.2	0	Counties & Wilderness	Lummox County	Homes & Apartments		Lighthouse
+L2656	-2282.6	6255.9	0	Counties & Wilderness	Lummox County	Nature & Landmarks		Lonely Creek
+L5435	-3720.3	7118.5	0	Counties & Wilderness	Lummox County	Homes & Apartments		Mangrove Cabin
+L4460	-4577.5	5826.2	0	Counties & Wilderness	Lummox County	Nature & Landmarks		Manifest Reservoir
+L3437	-199.4	6840.5	0	Counties & Wilderness	Lummox County	Businesses & Other		Millport Basin
+L3752	-2619.2	8236.4	0	Counties & Wilderness	Lummox County	Nature & Landmarks		Moreau River
+L530	-3430.5	6370.6	0	Counties & Wilderness	Lummox County	Nature & Landmarks		Mount Kalaga
+L3817	-3233.6	6844.6	0	Counties & Wilderness	Lummox County	Entertainment & Leisure		Mount Kalaga National Park Visitor Center
+L5432	-3774.8	7062.3	0	Counties & Wilderness	Lummox County	Homes & Apartments		Oak Cabin
+L3436	-4520.8	8752.9	0	Counties & Wilderness	Lummox County	Nature & Landmarks		Okchiloha Bay
+L2598	-1174.5	7619.5	0	Counties & Wilderness	Lummox County	Nature & Landmarks	unconfirmed	Overkeel Boatyard & Marina
+L3435	-2161.4	8929.4	0	Counties & Wilderness	Lummox County	Nature & Landmarks		Partridge Bay
+L2647	-3746.7	6955.7	0	Counties & Wilderness	Lummox County	Nature & Landmarks		Pike River
+L5430	-3687.8	7045.0	0	Counties & Wilderness	Lummox County	Homes & Apartments		Pine Cabin
+L3907	-2800.1	6233.1	0	Counties & Wilderness	Lummox County	Businesses & Other		Public Restrooms
+L4459	-4023.1	5939.5	0	Counties & Wilderness	Lummox County	Businesses & Other		Purkiss Pool
+L1676	-3162.4	6973.1	0	Counties & Wilderness	Lummox County	Gas Stations	enterable	Redshaw's Gas & General Store
+L4794	-3144.0	6979.9	0	Counties & Wilderness	Lummox County	Gas Stations		Redshaw's Gas Station
+L2499	-99.8	5941.3	0	Counties & Wilderness	Lummox County	Nature & Landmarks	unconfirmed	Richard Barebone State Park
+L3818	-3162.1	6954.3	0	Counties & Wilderness	Lummox County	Shops		Rusty Willis Jr. Hunting Supplies
+L2653	-3157.0	8508.4	0	Counties & Wilderness	Lummox County	Nature & Landmarks		Saint Attaway Islands
+L3438	-5782.7	7101.8	0	Counties & Wilderness	Lummox County	Nature & Landmarks		San Malo Bay
+L3906	-2806.2	6181.1	0	Counties & Wilderness	Lummox County	Homes & Apartments		Side Hill Cabin
+L996	-4052.9	6911.5	0	Counties & Wilderness	Lummox County	Entertainment & Leisure	unconfirmed	Stone Hills Sawmill
+L3820	-4251.4	6544.3	0	Counties & Wilderness	Lummox County	Homes & Apartments		Stone Hills Watch Tower
+L5429	-3660.8	7026.0	0	Counties & Wilderness	Lummox County	Homes & Apartments		Sumac Cabin
+L3821	-2555.1	6287.4	0	Counties & Wilderness	Lummox County	Homes & Apartments		Switchback Watch Tower
+L2660	-1180.1	6827.3	0	Counties & Wilderness	Lummox County	Nature & Landmarks		Tallaloko River
+L4084	-1875.7	7993.7	0	Counties & Wilderness	Lummox County	Businesses & Other		The Steel Drop
+L3904	-2826.4	6102.8	0	Counties & Wilderness	Lummox County	Homes & Apartments		Trailhead Cabin
+L2941	-2838.3	5997.7	0	Counties & Wilderness	Lummox County	Nature & Landmarks	unconfirmed	Waterfall
+L5426	-3712.8	6971.0	0	Counties & Wilderness	Lummox County	Shops		Woodlands Store
+L4452	-5282.9	8117.8	0	Counties & Wilderness	Lummox County	Nature & Landmarks		Wreck of the Meerwunder
+L1007	-7282.0	-3915.0	0	Counties & Wilderness	Mariana County	Nature & Landmarks		Mariana Island
+L255	-645.9	-3249.7	0	Counties & Wilderness	Mariana County	Transport	unconfirmed	Stiltsville Bridge
+L1461	-3605.9	-7928.2	0	Counties & Wilderness	Mariana County	Nature & Landmarks		Vake Island
+L1568	-4106.5	-2917.1	0	Counties & Wilderness	Mariana County	Transport		Airfield
+L4469	-3283.3	-3865.7	0	Counties & Wilderness	Mariana County	Nature & Landmarks		Atlee River
+L3441	-5332.8	-1699.8	0	Counties & Wilderness	Mariana County	Businesses & Other		Big Pine
+L4472	-4573.7	-2161.8	0	Counties & Wilderness	Mariana County	Nature & Landmarks		Big Pine Creek
+L3443	-7239.6	-1321.6	0	Counties & Wilderness	Mariana County	Nature & Landmarks		Bobcat Bight
+L4473	-5877.4	-2667.5	0	Counties & Wilderness	Mariana County	Nature & Landmarks		Bobcat Creek
+L4466	-2714.0	-4534.7	0	Counties & Wilderness	Mariana County	Nature & Landmarks		Cannon Sound
+L4484	-4116.3	-2472.4	0	Counties & Wilderness	Mariana County	Businesses & Other		Cone Castle
+L827	-6981.8	-6593.9	0	Counties & Wilderness	Mariana County	Emergency & Government		Control Tower
+L1825	-1254.0	-4532.5	0	Counties & Wilderness	Mariana County	Nature & Landmarks		Corsair Key
+L3748	-3480.2	-4788.0	0	Counties & Wilderness	Mariana County	Nature & Landmarks		Cottonmouth Lake
+L1457	-4454.7	-3747.7	0	Counties & Wilderness	Mariana County	Entertainment & Leisure		Fracking Site
+L3450	-2779.3	-5237.1	0	Counties & Wilderness	Mariana County	Nature & Landmarks		Gambit Bay
+L4470	-4771.8	-3263.8	0	Counties & Wilderness	Mariana County	Nature & Landmarks		Gavin's Creek
+L733	-3733.3	-968.6	0	Counties & Wilderness	Mariana County	Industrial & Utilities		Goliath
+L4486	-4040.8	-2461.4	0	Counties & Wilderness	Mariana County	Nature & Landmarks		Grassrivers Information & Chamber of Commerce
+L625	-2670.7	-4756.1	0	Counties & Wilderness	Mariana County	Nature & Landmarks	enterable	Grassrivers Visitor Center
+L3447	-3679.1	-3600.7	0	Counties & Wilderness	Mariana County	Nature & Landmarks		Gullet Marsh
+L5137	-4831.6	-1396.4	0	Counties & Wilderness	Mariana County	Businesses & Other		Leonida Industrial Services
+L1559	-6054.3	-4910.2	0	Counties & Wilderness	Mariana County	Homes & Apartments		Lighthouse
+L4596	-3584.2	-2789.9	0	Counties & Wilderness	Mariana County	Entertainment & Leisure		Marshland Animal Park
+L3442	-6193.7	-442.2	0	Counties & Wilderness	Mariana County	Nature & Landmarks		Nehrling River
+L4471	-4803.3	-2795.7	0	Counties & Wilderness	Mariana County	Nature & Landmarks		North Heron River
+L4483	-3989.9	-2999.2	0	Counties & Wilderness	Mariana County	Transport		Paradise Garage
+L4482	-3983.4	-3061.8	0	Counties & Wilderness	Mariana County	Hotels & Motels		Paradise Motel
+L3448	-3716.4	-3085.2	0	Counties & Wilderness	Mariana County	Nature & Landmarks		Pelican River
+L3439	-5773.6	-6359.9	0	Counties & Wilderness	Mariana County	Nature & Landmarks		Permit Keys
+L828	-6630.1	-6611.9	0	Counties & Wilderness	Mariana County	Emergency & Government		Radar Tower
+L2033	-8082.5	-5418.8	0	Counties & Wilderness	Mariana County	Nature & Landmarks		Riquezas Keys
+L4477	-4695.2	-3505.3	0	Counties & Wilderness	Mariana County	Nature & Landmarks		Shell Bayou
+L3451	-2413.8	-4859.3	0	Counties & Wilderness	Mariana County	Nature & Landmarks		Shoeless Keys
+L1562	-2776.2	-4421.3	0	Counties & Wilderness	Mariana County	Transport	unconfirmed	Southpoint Airfield
+L265	-3476.7	-4496.5	0	Counties & Wilderness	Mariana County	Industrial & Utilities	unconfirmed	Sunrise RV Park
+L4485	-4078.5	-2516.5	0	Counties & Wilderness	Mariana County	Businesses & Other		The Cherry Popper
+L5225	-3709.8	-3155.3	0	Counties & Wilderness	Mariana County	Entertainment & Leisure		Thorpe Adventures
+L3440	-5841.2	-2023.1	0	Counties & Wilderness	Mariana County	Nature & Landmarks		Tola Bay
+L4468	-2971.6	-3748.0	0	Counties & Wilderness	Mariana County	Nature & Landmarks		Turkey Creek
+L447	-1999	-6666	0	Counties & Wilderness	Mariana County	Entertainment & Leisure		Underwater Research Station
+L830	-6711.0	-6292.2	0	Counties & Wilderness	Mariana County	Emergency & Government		Weather Radar
+L3446	-4381.2	-4770.4	0	Counties & Wilderness	Mariana County	Nature & Landmarks		Wetman Bay
+L3239	-279.0	2809.3	0	Counties & Wilderness	Vice-Dale County	Businesses & Other		Billie Bob's
+L113	791.8	928.9	0	Counties & Wilderness	Vice-Dale County	Nature & Landmarks		Blanco Memorial
+L4465	-2320.7	-3956.0	0	Counties & Wilderness	Vice-Dale County	Businesses & Other		Bright Maw Pass
+L1500	556.0	-139.6	0	Counties & Wilderness	Vice-Dale County	Nature & Landmarks		Catalan Bay
+L1357	-2053.3	-2650.3	0	Counties & Wilderness	Vice-Dale County	Nature & Landmarks		Fuzzard Drain Canal
+L533	577.8	2486.7	0	Counties & Wilderness	Vice-Dale County	Entertainment & Leisure		Leaf Links Golf Club
+L1472	1094.9	-23.8	0	Counties & Wilderness	Vice-Dale County	Emergency & Government	enterable	National Coast Guard
+L4464	-1250.5	-3516.1	0	Counties & Wilderness	Vice-Dale County	Businesses & Other		Peregrine Pass
+L1377	110.9	1561.7	0	Counties & Wilderness	Vice-Dale County	Entertainment & Leisure	unconfirmed	Piano
+L3000	336.1	-90.0	0	Counties & Wilderness	Vice-Dale County	Transport		Port VC Tunnel
+L1339	677.2	186.1	0	Counties & Wilderness	Vice-Dale County	Transport		Star Island Bridge
+L734	2558.8	2094.8	0	Counties & Wilderness	Vice-Dale County	Entertainment & Leisure		Submerged Tank
+L1476	445.2	197.6	0	Counties & Wilderness	Vice-Dale County	Entertainment & Leisure		The Savannah
+L1063-2	529.7	-2650.1	0	Counties & Wilderness	Vice-Dale County	Entertainment & Leisure	unconfirmed	Underwater Ruins
+L2030	-173.1	3108.8	0	Counties & Wilderness	Vice-Dale County	Entertainment & Leisure	enterable	Vice City Casino
+L1604	-162.1	2988.0	0	Counties & Wilderness	Vice-Dale County	Entertainment & Leisure	unconfirmed	Vice City Casino Racetrack
+L1427	-4904.5	-7184.4	0	Keys & Islands	Abismo Key	Transport		Boat Ramp
+L2890	-6408.3	-2478.5	0	Keys & Islands	Bobcat Key	Nature & Landmarks		Cove
+L127	-309.2	-1865.8	0	Keys & Islands	Catalan Key	Entertainment & Leisure	enterable	Courtland Park Tennis Complex
+L2026	0.3	-1754.0	0	Keys & Islands	Catalan Key	Entertainment & Leisure	enterable	Vice City Oceanarium
+L3149	-7318.6	4847.1	0	Keys & Islands	Draper Island	Transport		Train Station
+L1887	409.1	-1962.3	0	Keys & Islands	Gloriana Key	Food & Drink		Mojito Mae's
+L1874	629.6	-2078.8	0	Keys & Islands	Gloriana Key	Businesses & Other		Public Restrooms
+L354	-6956.5	-6402.9	0	Keys & Islands	Goose Key	Emergency & Government		Mile Zero Air Station
+L3422	663.9	6330.8	0	Keys & Islands	Little Hardin Island	Homes & Apartments	unconfirmed	St. Lucia Lighthouse
+L273	-4276.9	-6805.3	0	Keys & Islands	Maroon Key	Emergency & Government	unconfirmed	Air Force Radar Station
+L274	-4427.0	-6810.3	0	Keys & Islands	Maroon Key	Businesses & Other		Thicc Herbie
+L5223	-5909.9	-6169.3	0	Keys & Islands	Permit Keys	Nature & Landmarks		Beach Party Site
+L4602	-5965.1	-6243.7	0	Keys & Islands	Permit Keys	Nature & Landmarks		Fingerpost
+L422	-106.5	1067.1	0	Keys & Islands	Rialto Islands	Transport		Rivo Bridge
+L602	116.0	1140.3	0	Keys & Islands	Rialto Islands	Transport		Vice Pass
+L445	131.8	5297.0	0	Keys & Islands	Sharktooth Island	Emergency & Government	unconfirmed	Presidential Bunker
+L2731	906.3	661.1	0	Keys & Islands	Starfish Island	Homes & Apartments		Vercetti Estate
+L3784	-2958.1	4498.4	0	Towns	Ambrosia	Emergency & Government		Adams-Olsen Medical Center
+L1391	-4237.6	4070.9	0	Towns	Ambrosia	Transport	unconfirmed	Airfield
+L932	-2735.3	4693.6	0	Towns	Ambrosia	Entertainment & Leisure		Allied Crystal Stadium
+L3788	-2272.6	3862.6	0	Towns	Ambrosia	Emergency & Government		Ambrosia Fire District Mason Porter Station
+L832	-2838.8	4266.2	0	Towns	Ambrosia	Emergency & Government		Ambrosia Police Department
+L590	-2978.1	4644.7	0	Towns	Ambrosia	Entertainment & Leisure	unconfirmed	Ambrosia Raceway Park
+L926	-3156.1	4367.6	0	Towns	Ambrosia	Entertainment & Leisure		Ambrosia Rodeo
+L591	-2269.0	3749.7	0	Towns	Ambrosia	Transport	unconfirmed	Ambrosia Station
+L1338	-3321.5	4152.8	0	Towns	Ambrosia	Entertainment & Leisure	unconfirmed	Baseball Field?
+L1199	-2782.1	4526.5	0	Towns	Ambrosia	Hotels & Motels		Big Day Motel
+L1328	-2554.7	5068.8	0	Towns	Ambrosia	Transport	unconfirmed	Boat Ramp
+L5234	-2670.0	3984.7	0	Towns	Ambrosia	Businesses & Other		Eden Hospice
+L921	-2778.2	3972.9	0	Towns	Ambrosia	Industrial & Utilities		Office Building
+L400	-2693.8	3880.5	0	Towns	Ambrosia	Industrial & Utilities		Silo
+L1065	-1988.1	3437.8	0	Towns	Ambrosia	Industrial & Utilities	unconfirmed	Sugar Fields
+L399	-3016.5	3346.7	0	Towns	Ambrosia	Industrial & Utilities		Sugar Mill
+L2938	-2024.6	3904.4	0	Towns	Ambrosia	Businesses & Other		The Thirsty Wolf
+L403	-2740.7	4271.9	0	Towns	Ambrosia	Industrial & Utilities		W. Blanco's Cuban Foods
+L472	-2351.5	2633.6	0	Towns	Ambrosia	Industrial & Utilities		Waste Transfer Services
+L406	-2698.4	4179.4	0	Towns	Ambrosia	Gas Stations	enterable	Xero Gas Station
+L2403	-1236.3	2894.8	0	Towns	Belville	Services	enterable	A Better You
+L3877	-1376.6	2753.5	0	Towns	Belville	Nature & Landmarks		Anise Kohl Nutritionist
+L165	-772.3	2840.7	0	Towns	Belville	Gas Stations	unconfirmed	Arrow Gas Station
+L5576	-1107.1	2741.9	0	Towns	Belville	Businesses & Other		Belville Baseball Field
+L3867	-1139.3	2872.3	0	Towns	Belville	Nature & Landmarks		Belville Community Recreation Center
+L3870	-1451.8	2860.5	0	Towns	Belville	Emergency & Government		Belville Police
+L3879	-1531.2	2777.1	0	Towns	Belville	Shops		Between the Lines Bookstore
+L4622	-1247.9	2895.3	0	Towns	Belville	Businesses & Other		Breathing Room
+L4620	-1225.9	2895.3	0	Towns	Belville	Businesses & Other		Brilliant Cuts
+L4621	-1214.1	2894.5	0	Towns	Belville	Businesses & Other		Business or Pleasure
+L3875	-1378.8	2696.5	0	Towns	Belville	Emergency & Government		Cecilia Richardson Public Library
+L3829	-1421.9	3365.6	0	Towns	Belville	Homes & Apartments		Cecilia Richardson's Mansion
+L3807	-1272.5	2775.6	0	Towns	Belville	Businesses & Other		Cellerica Conference Hall
+L3583	-1273.8	2681.6	0	Towns	Belville	Businesses & Other		Cellerica Empowerment Center
+L3865	-1280.9	2588.5	0	Towns	Belville	Hotels & Motels		Chariot Grand Forum Hotel
+L3880	-1520.4	2778.9	0	Towns	Belville	Nature & Landmarks		Cool Beans-Sweet Thrills
+L3858	-1153.1	2804.2	0	Towns	Belville	Businesses & Other		CORA Technology
+L3872	-1418.0	2873.2	0	Towns	Belville	Emergency & Government		Donald West Medical Center
+L3860	-1392.9	2791.9	0	Towns	Belville	Services		Druthers State Bank
+L2404	-1307.5	2893.5	0	Towns	Belville	Shops	enterable	Empowered
+L4625	-1273.7	2881.5	0	Towns	Belville	Businesses & Other		Executive Threads
+L4623	-1258.6	2894.0	0	Towns	Belville	Businesses & Other		First Flush
+L3859	-1571.4	2835.7	0	Towns	Belville	Hotels & Motels		Genesis Motel
+L4629	-1330.7	2894.2	0	Towns	Belville	Businesses & Other		Gilded Lilies
+L3876	-1391.3	2726.9	0	Towns	Belville	Food & Drink		Goode & Wilde Wine Warehouse
+L4628	-1318.9	2894.3	0	Towns	Belville	Businesses & Other		Health
+L3104	-1568.0	2538.1	0	Towns	Belville	Emergency & Government	unconfirmed	Leonard County Sheriff's Office
+L4624	-1263.0	2880.7	0	Towns	Belville	Businesses & Other		Long Stretch
+L3878	-1541.9	2774.3	0	Towns	Belville	Services		Melinda Goode Divorce Lawyer
+L3868	-1104.5	2888.5	0	Towns	Belville	Hotels & Motels		Palm Deluxe Motel
+L3869	-1066.5	2892.1	0	Towns	Belville	Businesses & Other		Paper Boys Paper Company
+L3826	-1014.4	2946.4	0	Towns	Belville	Homes & Apartments		Paper Boys Paper Company Warehouse
+L3873	-1385.3	2879.8	0	Towns	Belville	Businesses & Other		Peewees
+L3861	-916.6	2840.2	0	Towns	Belville	Services		Richard Reynolds DDS
+L4626	-1287.6	2893.7	0	Towns	Belville	Businesses & Other		Sit Tight
+L3864	-1468.6	2788.3	0	Towns	Belville	Businesses & Other		The Grain of Truth
+L3866	-1390.2	2616.2	0	Towns	Belville	Hotels & Motels		The Outen Inn
+L4627	-1297.3	2893.9	0	Towns	Belville	Businesses & Other		Trash & Burn
+L3874	-1533.0	2842.7	0	Towns	Belville	Emergency & Government		U.S. National Mail Service
+L3801	-3315.2	7999.7	0	Towns	Buck Creek	Gas Stations		Derelict Gas Station
+L3785	-3830.2	722.3	0	Towns	Buckskin	Entertainment & Leisure		King Gator Adventure Golf
+L1829	-4061.6	683.2	0	Towns	Buckskin	Hotels & Motels		Kowaachobee Hotel & Casino
+L5113	-3634.4	746.3	0	Towns	Buckskin	Gas Stations		Xero Gas Station
+L3673	-6994.8	124.0	0	Towns	Capri	Businesses & Other		Amalgam Thermoplastic
+L4374	-6909.6	7.5	0	Towns	Capri	Businesses & Other		Anna Eckles
+L4384	-6862.2	183.2	0	Towns	Capri	Shops		Antiques-Captain Bean-??? Realty
+L3677	-6868.7	28.3	0	Towns	Capri	Businesses & Other		Aurelie Harden Chocolatier
+L1606	-6912.5	224.2	0	Towns	Capri	Entertainment & Leisure		Beacon Circle Park
+L1892	-6933.3	-297.6	0	Towns	Capri	Businesses & Other	unconfirmed	Breakwater
+L3671	-6927.7	105.5	0	Towns	Capri	Entertainment & Leisure		Broken Spines-Hobart Gallery-Eve Tanner
+L3678	-6865.3	13.9	0	Towns	Capri	Food & Drink		Capri Brasserie
+L1064	-6409.2	-210.7	0	Towns	Capri	Entertainment & Leisure		Capri City Jackals Stadium
+L1616	-6633.5	-136.5	0	Towns	Capri	Nature & Landmarks	enterable	Capri Classic
+L3663	-6953.4	275.5	0	Towns	Capri	Entertainment & Leisure		Capri Concert Hall
+L3600	-7226.1	151.1	0	Towns	Capri	Entertainment & Leisure		Capri Country Club
+L1881	-6476.0	112.4	0	Towns	Capri	Emergency & Government		Capri Fire Rescue Station 20
+L1901	-6694.6	348.9	0	Towns	Capri	Services		Capri Insurance Agency
+L3686	-6991.5	289.9	0	Towns	Capri	Hotels & Motels		Capri Lodge
+L3685	-7041.9	192.6	0	Towns	Capri	Emergency & Government		Capri Police Station
+L1895	-6876.5	-123.4	0	Towns	Capri	Emergency & Government		Capri Regional Medical Center
+L3804	-6864.3	2.6	0	Towns	Capri	Food & Drink		Capri's Corked Wines
+L1884	-7010.2	-86.1	0	Towns	Capri	Nature & Landmarks	enterable	Chariot Capri
+L2843	-6847.1	220.5	0	Towns	Capri	Food & Drink		Charlie's Kitchen
+L3691	-7142.3	304.0	0	Towns	Capri	Businesses & Other		Church
+L1893	-6738.8	404.0	0	Towns	Capri	Services		Cosmetic Surgeon of Capri
+L3659	-6878.5	272.3	0	Towns	Capri	Entertainment & Leisure		Daydream Designs
+L3662	-6971.6	230.4	0	Towns	Capri	Services		Dean Taylor & Associates Attorneys
+L3806	-6880.3	122.4	0	Towns	Capri	Food & Drink		Dr Etna Stewart Optician-Capricorn Cafe-Tarot Gallery-Picturesque
+L1863	-7131.0	571.5	0	Towns	Capri	Transport		Drawbridge
+L4376	-6887.4	145.8	0	Towns	Capri	Nature & Landmarks		Elegance
+L4363	-6702.1	-115.5	0	Towns	Capri	Food & Drink		Florist-Chang Thai & Sushi
+L1879	-6573.2	-460.1	0	Towns	Capri	Transport		Flying Whale Seaplane Adventures
+L1885	-6320.0	275.8	0	Towns	Capri	Shops		Fontana Motorsports
+L3734	-6839.1	-64.2	0	Towns	Capri	Businesses & Other		Gazebo
+L2842	-6935.2	281.5	0	Towns	Capri	Services	enterable	Gibson Brothers Bank
+L3679	-6862.9	-11.6	0	Towns	Capri	Nature & Landmarks		Groovy Nautical Sports
+L4366	-6905.1	284.3	0	Towns	Capri	Entertainment & Leisure		Hardin Building
+L1729	-6655.4	280.8	0	Towns	Capri	Hotels & Motels		King's Crown Hotel
+L1883	-7142.9	55.7	0	Towns	Capri	Homes & Apartments		La Costa
+L1900	-6417.0	278.1	0	Towns	Capri	Businesses & Other		La Grenouille
+L3637	-6405.4	484.3	0	Towns	Capri	Food & Drink		Leonida Brewing Company
+L3615	-6882.7	461.4	0	Towns	Capri	Businesses & Other		Leonida Credit Union
+L3616	-6840.8	450.9	0	Towns	Capri	Transport		Leonida Credit Union Car Park
+L1902	-6777.0	484.9	0	Towns	Capri	Industrial & Utilities		Madewell Lumber
+L3805	-6870.8	49.8	0	Towns	Capri	Shops		Mary's Books
+L4383	-6851.9	234.0	0	Towns	Capri	Shops		Miller & Sons Tailor-Victoria Lee Jeweler
+L2845	-6976.9	215.0	0	Towns	Capri	Shops		Montoya Jewelers
+L4453	-7016.3	288.6	0	Towns	Capri	Food & Drink		Nellie's Diner-Mulberry Antiques-Chassé
+L2381	-6888.9	280.7	0	Towns	Capri	Shops	enterable	NOLA
+L1617	-6659.2	-125.4	0	Towns	Capri	Nature & Landmarks		Old Liberty Pizzeria
+L3725	-6890.7	602.4	0	Towns	Capri	Businesses & Other		Rusty Town
+L4377	-6918.6	141.7	0	Towns	Capri	Food & Drink		Sacred Cow Ice Cream
+L3628	-7191.9	608.8	0	Towns	Capri	Homes & Apartments		Splattered House
+L818	-6616.6	245.2	0	Towns	Capri	Homes & Apartments		Still Waters
+L3636	-6619.3	502.1	0	Towns	Capri	Businesses & Other		Temner Technologies
+L1618	-6675.7	-125.2	0	Towns	Capri	Food & Drink		Top Score Sports Bar & Grill
+L1551	-6508.3	341.0	0	Towns	Capri	Nature & Landmarks		Tortoise Lake
+L1878	-6524.3	507.7	0	Towns	Capri	Transport		Train Station
+L2844	-6887.0	171.6	0	Towns	Capri	Food & Drink		Vivi's Vegan Deli & Bakery-Bobbie's Hobbies
+L1734	-6442.0	-55.9	0	Towns	Capri	Industrial & Utilities		Water Tank
+L1615	-6466.5	-341.2	0	Towns	Capri	Nature & Landmarks		Welcome Sign
+L3660	-6855.7	248.3	0	Towns	Capri	Entertainment & Leisure		Whitehart
+L3676	-6869.7	39.6	0	Towns	Capri	Food & Drink		Wild Goat Tavern
+L1882	-6454.3	214.9	0	Towns	Capri	Businesses & Other		Wilma White Center
+L2874	-6759.7	-94.4	0	Towns	Capri	Shops	enterable	Woodhatch Gunsmith
+L1612	-6234.5	-763.0	0	Towns	Capri	Gas Stations	enterable	Xero Gas Station
+L2899	-4529.2	2691.2	0	Towns	Emerald Springs	Nature & Landmarks		Cave
+L3812	-3997.5	2123.7	0	Towns	Emerald Springs	Shops		Emerald Springs Country Store
+L5220	-3728.2	2393.4	0	Towns	Emerald Springs	Industrial & Utilities		Emerald Springs Ranch
+L1111	-4080.9	2034.2	0	Towns	Emerald Springs	Nature & Landmarks		Kudzu House
+L3808	-5508.7	6866.8	0	Towns	Grayson	Nature & Landmarks		Abandoned Church
+L3811	-5755.9	6618.1	0	Towns	Grayson	Gas Stations		Huck's Pump & Go
+L4457	-5773.3	6704.8	0	Towns	Grayson	Shops		Jojo's Bait Shop
+L4456	-5758.1	6728.0	0	Towns	Grayson	Businesses & Other		Seance
+L3809	-5706.2	6789.2	0	Towns	Grayson	Food & Drink		Stone Hill Cafe Shop (abandoned)
+L3901	-5649.4	6788.1	0	Towns	Grayson	Emergency & Government		U.S. National Mail Service
+L3783	-5603.9	6865.1	0	Towns	Grayson	Hotels & Motels		Williams Guest House
+L2507	-2221.1	-3214.9	0	Towns	Hamlet	Nature & Landmarks		"Welcome to Hamlet" Sign
+L2016	-3274.6	-2936.5	0	Towns	Hamlet	Gas Stations		Abandoned Gas Station
+L5104	-2594.0	-3152.5	0	Towns	Hamlet	Shops		Al's Food Store
+L257	-2613.0	-3460	0	Towns	Hamlet	Entertainment & Leisure		Beacon
+L2609	-2224.9	-3298.5	0	Towns	Hamlet	Businesses & Other	closed,unconfirmed	Binco
+L2100	-2223.7	-3243.9	0	Towns	Hamlet	Food & Drink		Bite
+L1570	-3097.1	-3362.1	0	Towns	Hamlet	Entertainment & Leisure		Boone Speedway
+L363	-2551.0	-3380	0	Towns	Hamlet	Shops	enterable	Burger Shot
+L5101	-2595.6	-3173.7	0	Towns	Hamlet	Businesses & Other		Caminos Associates
+L2613	-2235.2	-3305.4	0	Towns	Hamlet	Shops	unconfirmed	Cash...
+L1571	-2856.0	-3208.2	0	Towns	Hamlet	Businesses & Other		Church
+L5098	-2584.3	-3186.5	0	Towns	Hamlet	Services		Deandra's Beauty Salon & Spa
+L2612	-2224.2	-3274.4	0	Towns	Hamlet	Services	closed,enterable,unconfirmed	Fleeca
+L3219	-2668.6	-2816.8	0	Towns	Hamlet	Businesses & Other		Gate Building
+L2098	-3224.7	-3080.9	0	Towns	Hamlet	Emergency & Government		Hamlet City Fire Rescue Department
+L3252	-2645.9	-3531.3	0	Towns	Hamlet	Emergency & Government		Hamlet Police Department
+L2607	-2247.7	-3241.4	0	Towns	Hamlet	Shops	enterable	Hamlet Shopping Plaza
+L262	-2981.6	-3083.7	0	Towns	Hamlet	Industrial & Utilities		Hamlet Water Tower
+L5099	-2590.6	-3186.0	0	Towns	Hamlet	Services		Hangout Dry Cleaners
+L5103	-2594.7	-3159.7	0	Towns	Hamlet	Businesses & Other		Joyería Empeños
+L370	-2573	-3556.5	0	Towns	Hamlet	Services	enterable	Kurt's Barber Shop
+L260	-2568.2	-3616.9	0	Towns	Hamlet	Gas Stations		LTD Gas Station
+L1129	-2680.9	-2938.9	0	Towns	Hamlet	Emergency & Government	closed	Main Gate
+L688	-2976.0	-2860.5	0	Towns	Hamlet	Emergency & Government	closed	Main Prison Building
+L5100	-2595.7	-3180.0	0	Towns	Hamlet	Food & Drink		Mariana's Cafeterial
+L357	-2558.5	-3460	0	Towns	Hamlet	Food & Drink		Mexican Restaurant
+L2611	-2224.0	-3254.3	0	Towns	Hamlet	Businesses & Other	unconfirmed	Mio
+L2615	-2224.1	-3264.4	0	Towns	Hamlet	Shops	unconfirmed	Paperclips
+L258	-2546.0	-3326	0	Towns	Hamlet	Shops	enterable	Rattlers
+L360	-2554.0	-3414.5	0	Towns	Hamlet	Services	enterable	Sara's Unisex Salon
+L263	-3154.2	-2772.9	0	Towns	Hamlet	Industrial & Utilities		Sewage Treatment Plant
+L4719	-2591.7	-3879.9	0	Towns	Hamlet	Food & Drink		Skeeter's
+L259	-2569.5	-3532.5	0	Towns	Hamlet	Food & Drink	enterable	Te Invito
+L364	-2549.7	-3365.4	0	Towns	Hamlet	Shops	enterable	Vinylism
+L1240	-2224.0	-3286.3	0	Towns	Hamlet	Businesses & Other		Whiz
+L2015	-3280.1	-2993.5	0	Towns	Hamlet	Gas Stations		Xero Gas Station
+L5102	-2595.1	-3166.9	0	Towns	Hamlet	Shops		Zekes Gadgets
+L504	-2321.1	-5528.8	0	Towns	Key Lento	Homes & Apartments		House B
+L506	-2302.7	-5468.0	0	Towns	Key Lento	Homes & Apartments	unconfirmed	House D
+L1019	-2200.7	-5443.1	0	Towns	Key Lento	Homes & Apartments		White House
+L341	-1992.7	-5344.9	0	Towns	Key Lento	Shops	enterable	24/7 Supermarket
+L1536	-2151.5	-5219.0	0	Towns	Key Lento	Gas Stations	enterable	Arrow Gas Station
+L1017	-2214.8	-5467.3	0	Towns	Key Lento	Homes & Apartments		Bert's House
+L1186	-2378.7	-5861.9	0	Towns	Key Lento	Shops		Billie's Key Lento Gift Shop
+L326	-2538.6	-5858.3	0	Towns	Key Lento	Transport	enterable	Brian's Boat Works & Marina
+L4395	-3256.8	-6557.1	0	Towns	Key Lento	Businesses & Other		Brian's Lockup
+L3269	-2484.2	-5856.4	0	Towns	Key Lento	Transport		Brian's Marina Boat Racks
+L1421	-2555.9	-5922.0	0	Towns	Key Lento	Transport		Brian's Marina Workshop
+L848	-2974.8	-6654.6	0	Towns	Key Lento	Homes & Apartments		Cal's House
+L1381	-2975.6	-6461.5	0	Towns	Key Lento	Shops		Chip's Body Shop
+L761	-2123.9	-5359.9	0	Towns	Key Lento	Emergency & Government		Donovan Roeder Jr. Community Center
+L3757	-3400.0	-6839.4	0	Towns	Key Lento	Nature & Landmarks		Fatal Incursion Plaque
+L3267	-2694.1	-6147.9	0	Towns	Key Lento	Services	enterable	Fleeca Bank
+L3177	-2414.8	-5896.6	0	Towns	Key Lento	Shops		Flip Flop House
+L875	-2004.1	-5189.8	0	Towns	Key Lento	Services		Hamilton Private Health Clinic
+L503	-1906.0	-5389.6	0	Towns	Key Lento	Homes & Apartments		Heder's Residence
+L1337	-2295.6	-5552.6	0	Towns	Key Lento	Nature & Landmarks		Intersection
+L4394	-2005.8	-5709.9	0	Towns	Key Lento	Nature & Landmarks		Island Dreams Boat Charters
+L266	-2351.5	-5530.0	0	Towns	Key Lento	Homes & Apartments	enterable	Jason's House
+L876	-1968.4	-5220.7	0	Towns	Key Lento	Emergency & Government		Key Lento Fire Dept
+L328	-2582.2	-5782.2	0	Towns	Key Lento	Entertainment & Leisure		Key Lento Marina Club
+L1018	-2207.4	-5453.9	0	Towns	Key Lento	Homes & Apartments		Mandy's House
+L1315	-2015.6	-5348.7	0	Towns	Key Lento	Businesses & Other	enterable	Marbles
+L4396	-2476.5	-5653.0	0	Towns	Key Lento	Food & Drink		Nudist Bar
+L1161	-2639.6	-6252.0	0	Towns	Key Lento	Shops		Pawn
+L505	-2318.4	-5488.8	0	Towns	Key Lento	Homes & Apartments		Peggy's House
+L3044	-2298.7	-5527	0	Towns	Key Lento	Homes & Apartments		Shirley's House
+L5237	-3106.4	-6519.8	0	Towns	Key Lento	Shops		Strip Mall
+L1174	-2853.7	-6448.2	0	Towns	Key Lento	Homes & Apartments		Sunshine Sports Bait & Tackle
+L2905	-2154.3	-5267.1	0	Towns	Key Lento	Homes & Apartments		The Captain's Cabins
+L325	-2271.6	-5256.9	0	Towns	Key Lento	Food & Drink	enterable	The Rusty Anchor
+L332	-2935.6	-6420.5	0	Towns	Key Lento	Shops		Wonder Whale
+L1039	-2940.9	-6437.8	0	Towns	Key Lento	Nature & Landmarks	unconfirmed	Wonder Whale?
+L3791	-1064.9	6440.4	0	Towns	Millport	Businesses & Other		Church
+L3792	-1122.0	6446.1	0	Towns	Millport	Shops		Groceries Lotto Beer
+L3398	-1103.4	6481.4	0	Towns	Millport	Food & Drink	enterable	Jacob's Tavern Bar
+L1984	-787.5	6949.4	0	Towns	Millport	Industrial & Utilities	unconfirmed	Port
+L3800	-1465.1	6521.5	0	Towns	Millport	Industrial & Utilities		Ranchers
+L3399	-1093.7	6483.6	0	Towns	Millport	Shops	enterable	Reynold's Pharmacy
+L4792	-763.8	6511.7	0	Towns	Millport	Industrial & Utilities		Rushwood Logging
+L3396	-1132.8	6471.9	0	Towns	Millport	Services	enterable	The Old Mill Barber Shop
+L1916	-756.4	6196.2	0	Towns	Millport	Transport	unconfirmed	Train Station
+L3397	-1124.5	6474.9	0	Towns	Millport	Shops	enterable	Trotman's Super Market
+L2000	-3844.6	7754.3	0	Towns	Moreau	Nature & Landmarks		Mount Lummox
+L3579	-3792.2	7781.7	0	Towns	Moreau	Homes & Apartments		Moreau Watch Tower
+L2453	-1837.4	-2876.1	0	Towns	Peregrine Bay	Industrial & Utilities		Apollo Aggregates
+L880	-1513.7	-3731.6	0	Towns	Peregrine Bay	Industrial & Utilities		Tortoise Head Power Plant (1)
+L881	-1514.0	-3772.3	0	Towns	Peregrine Bay	Industrial & Utilities		Tortoise Head Power Plant (2)
+L882	-1513.9	-3814.6	0	Towns	Peregrine Bay	Industrial & Utilities		Tortoise Head Power Plant (3)
+L256	-1589.2	-3512.3	0	Towns	Peregrine Bay	Industrial & Utilities		Tortoise Head Power Plant (N)
+L879	-1589.2	-3577.0	0	Towns	Peregrine Bay	Industrial & Utilities		Tortoise Head Power Plant (S)
+L1069	-5986.9	2207.4	0	Towns	Port Gellhorn	Nature & Landmarks		Corkscrew Hill
+L2620	-6938.2	4476.4	0	Towns	Port Gellhorn	Nature & Landmarks		Bocamar Bay
+L317	-6729.4	4563.3	0	Towns	Port Gellhorn	Transport		Bocamar Bridge
+L961	-6326.4	4159.0	0	Towns	Port Gellhorn	Businesses & Other		C. Vargo Commercial Glass Services
+L316	-6213.7	4372.8	0	Towns	Port Gellhorn	Services		Car Wash
+L2478	-6347.6	3784.8	0	Towns	Port Gellhorn	Businesses & Other		Complete Tools
+L3023	-6769.4	2104.7	0	Towns	Port Gellhorn	Businesses & Other		Covered Grandstands
+L629	-6373.0	3576.8	0	Towns	Port Gellhorn	Entertainment & Leisure	enterable,unconfirmed	Delights
+L322	-7751.0	4659.1	0	Towns	Port Gellhorn	Transport		Dry Dock
+L3957	-6442.8	3712.4	0	Towns	Port Gellhorn	Homes & Apartments		Dunk's Trailer
+L309	-6113.6	4345.8	0	Towns	Port Gellhorn	Hotels & Motels		Easy Inn Motel
+L536	-7152.0	4980.4	0	Towns	Port Gellhorn	Industrial & Utilities	unconfirmed	Factory?
+L990	-6856.1	3823.3	0	Towns	Port Gellhorn	Nature & Landmarks		Fotheringham Inlet
+L964	-6390.0	3632.8	0	Towns	Port Gellhorn	Services		Freedom Tattoo
+L3658	-6562.5	3976.6	0	Towns	Port Gellhorn	Entertainment & Leisure		Gellhorn Drive-In Theatre
+L281	-6733.3	2325.4	0	Towns	Port Gellhorn	Entertainment & Leisure		Gellhorn International Raceway
+L2413	-6747.5	4031.3	0	Towns	Port Gellhorn	Shops	enterable	Gellhorn Outfitters
+L1383	-6263.4	3892.5	0	Towns	Port Gellhorn	Homes & Apartments	enterable	Gellhorn Roadhouse
+L1429	-6288.0	3921.9	0	Towns	Port Gellhorn	Nature & Landmarks		Gellhorn Roadhouse Sign
+L960	-6292.5	4225.0	0	Towns	Port Gellhorn	Services		Gellhorn Taxi
+L1309	-6683.2	2465.3	0	Towns	Port Gellhorn	Entertainment & Leisure		Golf Carts
+L3020	-6972.5	1960.7	0	Towns	Port Gellhorn	Businesses & Other		Grandstands
+L820	-6381.0	2587.8	0	Towns	Port Gellhorn	Homes & Apartments		Guardhouse
+L310	-6187.6	4527.3	0	Towns	Port Gellhorn	Food & Drink	enterable	Hank's Waffles
+L947	-6562.1	3613.2	0	Towns	Port Gellhorn	Food & Drink		Juice Fruit Sign
+L806	-6866.5	3958.5	0	Towns	Port Gellhorn	Hotels & Motels		La Cascara Motel
+L806-2	-6866.5	3958.5	0	Towns	Port Gellhorn	Hotels & Motels		La Cascara Motel
+L943	-6558.1	4331.4	0	Towns	Port Gellhorn	Food & Drink	unconfirmed	Mason's Shrimp Shack
+L1484	-6695.7	3772.6	0	Towns	Port Gellhorn	Food & Drink	unconfirmed	Patty's Oysters
+L298	-6345.0	3366.5	0	Towns	Port Gellhorn	Shops	enterable	Pawn & Gun
+L303	-6293.3	4061.4	0	Towns	Port Gellhorn	Businesses & Other		Port Gellhorn Center of Praise & Purpose
+L302	-6351.3	3405.7	0	Towns	Port Gellhorn	Industrial & Utilities		Port Gellhorn Smokestack
+L538	-6604.8	3593.3	0	Towns	Port Gellhorn	Transport		Port Gellhorn Train Station
+L413	-6279.7	4255.8	0	Towns	Port Gellhorn	Services		Qwick-Fix Autocare
+L295	-6477	3139	0	Towns	Port Gellhorn	Food & Drink		Red Raccoon Diner
+L535	-7516.8	5226.6	0	Towns	Port Gellhorn	Industrial & Utilities	unconfirmed	Refinery?
+L596	-6713.6	3706.9	0	Towns	Port Gellhorn	Services		Repair & Salvage
+L4454	-6319.4	4170.4	0	Towns	Port Gellhorn	Businesses & Other		Rodgers & Evans
+L315	-6202.6	4451.6	0	Towns	Port Gellhorn	Shops		Schlott Construction
+L3648	-6523.9	4210.2	0	Towns	Port Gellhorn	Businesses & Other		Seal Solutions Co.
+L805	-6851.2	3651.5	0	Towns	Port Gellhorn	Entertainment & Leisure	unconfirmed	Soccer Field
+L287	-6331.3	3059.4	0	Towns	Port Gellhorn	Businesses & Other		The Copperhead
+L968	-6312.9	4520.8	0	Towns	Port Gellhorn	Businesses & Other		Traders Union
+L1062	-6799.5	3947.2	0	Towns	Port Gellhorn	Homes & Apartments		Trailer Park
+L635	-6485.0	3509.1	0	Towns	Port Gellhorn	Industrial & Utilities		Transformer Station
+L804	-6693.5	3812.2	0	Towns	Port Gellhorn	Industrial & Utilities		Water Tank
+L959	-6293.0	2851.5	0	Towns	Port Gellhorn	Nature & Landmarks		Welcome to Port Gellhorn Sign
+L1554	-7335.1	3252.5	0	Towns	Port Gellhorn	Transport		Wild Hog Airfield
+L3789	-7514.5	3241.3	0	Towns	Port Gellhorn	Emergency & Government		Wild Hog Point Radar Base
+L903	-6410.6	-6345.5	0	Towns	Southwind	Shops	enterable	Ammu Nation
+L4812	-6353.1	-6474.8	0	Towns	Southwind	Food & Drink		Bushy-Tails-Linda's Coffee Shop
+L4810	-6360.5	-6458.5	0	Towns	Southwind	Shops		Fanny's Liquor Barn
+L4815	-6297.0	-6582.6	0	Towns	Southwind	Shops		Marque Hopper Hobby Store
+L4803	-6380.7	-6268.4	0	Towns	Southwind	Industrial & Utilities		Shoreman Shipbuilding & Boatyard
+L4804	-6390.0	-6237.1	0	Towns	Southwind	Businesses & Other		Shoreman Ships
+L2885	-6363.7	-6313.6	0	Towns	Southwind	Businesses & Other		Shoreman's Ship Co.
+L4805	-6425.9	-6308.5	0	Towns	Southwind	Shops		Strip Mall
+L4807	-6455.0	-6396.8	0	Towns	Southwind	Shops		The Chow Mart
+L4813	-6322.6	-6543.9	0	Towns	Southwind	Food & Drink		Tiki Bar
+L4811	-6378.2	-6399.7	0	Towns	Southwind	Gas Stations		Xero Gas Station
+L161	-303.9	4201.5	0	Towns	Waning Sands	Gas Stations	enterable	Arrow Gas Station
+L3094	130.9	4160.5	0	Towns	Waning Sands	Food & Drink		Billie Bob's
+L4479	-502.4	4867.8	0	Towns	Waning Sands	Hotels & Motels		Chariot Hotel and Resort
+L5241	448.8	4194.6	0	Towns	Waning Sands	Businesses & Other		Dwindle Wood
+L163	-333.5	4052.1	0	Towns	Waning Sands	Shops	enterable	Evergreen Mall
+L549	-556.1	4068.9	0	Towns	Waning Sands	Nature & Landmarks		Evergreen Mall Sign
+L4478	-462.4	4790.1	0	Towns	Waning Sands	Shops		Galaxy Mall
+L1235	47.6	3511.9	0	Towns	Waning Sands	Nature & Landmarks		Lake Bonner
+L157	-26.3	4260.8	0	Towns	Waning Sands	Emergency & Government	unconfirmed	Leonard County Sheriff's Office
+L1566	-817.3	4359.7	0	Towns	Waning Sands	Transport		Sundown Private Airfield
+L158	-129.1	4242.1	0	Towns	Waning Sands	Entertainment & Leisure		Thundergolf (under construction)
+L1915	-26.5	3923.6	0	Towns	Waning Sands	Transport	unconfirmed	Train Station
+L3118	144.2	4109.0	0	Towns	Waning Sands	Emergency & Government	enterable	Waning Sands Police Department
+L3093	171.2	4020.9	0	Towns	Waning Sands	Gas Stations	enterable	Xero Gas Station
+L798	-4913.3	-3389.0	0	Towns	Watson Bay	Shops		Angel Wings Emporium-Deshay's Classic Cutz
+L4599	-4960.1	-3396.3	0	Towns	Watson Bay	Shops		Antiques
+L5228	-4898.4	-3398.0	0	Towns	Watson Bay	Businesses & Other		Antiqui-Tease
+L5230	-4950.9	-3342.5	0	Towns	Watson Bay	Shops		Arts & Antiques
+L3595	-5186.4	-3223.4	0	Towns	Watson Bay	Food & Drink		Back Paddlers Raw Bar
+L4577	-5213.0	-3124.9	0	Towns	Watson Bay	Food & Drink		Bassrivers Seafood Market
+L797	-4920.7	-3381.8	0	Towns	Watson Bay	Shops		Bayside Fashion
+L727	-4999.4	-3295.1	0	Towns	Watson Bay	Food & Drink		Beachie's Bar
+L393	-5255.1	-3389.6	0	Towns	Watson Bay	Food & Drink	enterable	Bitehouse
+L724	-5236.7	-3447.4	0	Towns	Watson Bay	Transport	enterable	Captain's Pier
+L770	-4989.0	-3375.9	0	Towns	Watson Bay	Emergency & Government		City Hall & Police Dept
+L776	-4953.5	-3459.8	0	Towns	Watson Bay	Services		Donnie's Auto Repair
+L4586	-5253.9	-2951.3	0	Towns	Watson Bay	Hotels & Motels		Eberstark Inn & Eatery
+L775	-4950.6	-3417.4	0	Towns	Watson Bay	Emergency & Government		Go Postal
+L617	-5070.2	-3343.7	0	Towns	Watson Bay	Shops		Hardware Store
+L1561	-5905.5	-2468.1	0	Towns	Watson Bay	Transport		Henry J Edwards Airport
+L5229	-4941.4	-3347.2	0	Towns	Watson Bay	Services		Lori Scott Hair & Beauty
+L3596	-5154.2	-3197.5	0	Towns	Watson Bay	Shops		Mini Mart
+L774	-4989.9	-3435.8	0	Towns	Watson Bay	Food & Drink		Ol' Smokey's Seafood Market
+L902	-4758.3	-3444.2	0	Towns	Watson Bay	Entertainment & Leisure	unconfirmed	Outdoor Movie Screen?
+L1495	-4088.0	-2424.2	0	Towns	Watson Bay	Transport	enterable	Paradise Garage
+L3597	-5168.6	-3168.6	0	Towns	Watson Bay	Food & Drink		Paul Fisher & Sons Seafood
+L397	-5025.5	-3255.3	0	Towns	Watson Bay	Hotels & Motels		Pearl Hotel & Restaurant
+L3587	-5133.6	-3145.2	0	Towns	Watson Bay	Hotels & Motels		Plaza Island Motel
+L4598	-4930.0	-3429.9	0	Towns	Watson Bay	Shops		Poppers Convenience Store
+L2406	-4835.9	-3388.8	0	Towns	Watson Bay	Gas Stations	enterable	Randy's Big Gas Mart
+L5226	-4568.6	-3299.9	0	Towns	Watson Bay	Transport		Royal Bay Marina
+L780	-4872.5	-3423.2	0	Towns	Watson Bay	Emergency & Government	unconfirmed	Sandy's Scoops-???-Birchers Medical Center
+L5227	-4807.6	-3453.8	0	Towns	Watson Bay	Shops		Seabreeze Building Supplies & Hardware
+L4490	-5057.9	-3281.3	0	Towns	Watson Bay	Businesses & Other		Shorefront
+L4585	-5270.6	-2959.2	0	Towns	Watson Bay	Businesses & Other		Sloppy Molly's
+L4518	-4518.3	-3303.1	0	Towns	Watson Bay	Businesses & Other		Stiff Tips Pizzeria
+L779	-5049.7	-3363.9	0	Towns	Watson Bay	Businesses & Other		The Beat
+L4510	-4717.3	-3380.2	0	Towns	Watson Bay	Food & Drink		The Flying Fish Cafe
+L726	-4973.3	-3322.6	0	Towns	Watson Bay	Services	enterable,unconfirmed	The Good Place
+L622	-4891.0	-3406.6	0	Towns	Watson Bay	Services		The Parker's Law Firm of Watson Bay
+L4497	-4753.5	-3401.6	0	Towns	Watson Bay	Food & Drink		Tiptop Seafood
+L769	-4996.3	-3361.3	0	Towns	Watson Bay	Shops		Watson Bay Antiques
+L621	-5006.5	-3284.9	0	Towns	Watson Bay	Shops		Watson Bay Emporium
+L772	-5033.3	-3320.9	0	Towns	Watson Bay	Hotels & Motels		Watson Bay Motel
+L771	-5009.3	-3344.7	0	Towns	Watson Bay	Nature & Landmarks		Watson Bay Visitor Center
+L398	-5019.5	-3398.9	0	Towns	Watson Bay	Emergency & Government		Watson Bay Volunteer Fire Rescue
+L544	-4914.7	-3241.4	0	Towns	Watson Bay	Industrial & Utilities		Watson Bay Water Tower
+L3764	-7238.2	3412.5	0	Towns	Wild Hog Point	Transport		Wild Hog Airfield ATC Tower
+L3264	-5668.1	6871.4	0	Towns	Yorktown	Nature & Landmarks	unconfirmed	Peninsula
+L151	22.8	1198.5	0	Vice Beach	Catalan Island	Hotels & Motels		Redwood Suites
+L431	729.7	2318.0	0	Vice Beach	Leaf Links	Entertainment & Leisure	unconfirmed	Leaf Links Golf Club?
+L4970	1768.9	905.8	0	Vice Beach	Ocean Beach	Services		AC PC Computer Repair
+L1133	1965.9	-292.3	0	Vice Beach	Ocean Beach	Hotels & Motels		Acai Dreams
+L2599	1763.5	-155.9	0	Vice Beach	Ocean Beach	Shops	enterable	Adelphila? Jewelry
+L4910	1645.7	194.9	0	Vice Beach	Ocean Beach	Food & Drink		Al Dente's Cucina italiana
+L2537	1713.8	-148.6	0	Vice Beach	Ocean Beach	Services	enterable	Alpha
+L1227	1813.8	1305.5	0	Vice Beach	Ocean Beach	Shops	enterable	Alpha Sports
+L2872	1720.7	1181.1	0	Vice Beach	Ocean Beach	Shops	enterable	Alpha Sports
+L4926	1681.2	485.7	0	Vice Beach	Ocean Beach	Services		Amber's Beauty Salon
+L123	1845.3	-245.4	0	Vice Beach	Ocean Beach	Hotels & Motels		Annabelle Hotel
+L122	1752.0	-199.9	0	Vice Beach	Ocean Beach	Homes & Apartments		Annabelle Tower
+L49	1910.5	395.6	0	Vice Beach	Ocean Beach	Hotels & Motels		Atlantis Hotel
+L5683	1564.3	511.9	0	Vice Beach	Ocean Beach	Businesses & Other		Aural Expert
+L4900	1657.8	1344.8	0	Vice Beach	Ocean Beach	Shops		Ayoka Jewelers
+L5704	1641.3	942.8	0	Vice Beach	Ocean Beach	Food & Drink		Barilotti Cucina Italiana
+L22	2053.0	1042.9	0	Vice Beach	Ocean Beach	Hotels & Motels		Bayfront Heights
+L5117	1751.9	1264.8	0	Vice Beach	Ocean Beach	Shops		Beach Fashion
+L4893	1572.0	1304.8	0	Vice Beach	Ocean Beach	Shops		Beach Please
+L4962	1764.3	842.2	0	Vice Beach	Ocean Beach	Entertainment & Leisure		Beach Style
+L3352	2023.9	337.8	0	Vice Beach	Ocean Beach	Entertainment & Leisure		Beach Volleyball
+L2165	1632.6	469.9	0	Vice Beach	Ocean Beach	Food & Drink	enterable	Bean Machine
+L1226	1788.6	1306.4	0	Vice Beach	Ocean Beach	Shops	enterable	Beta Audio and Electronics
+L5094	1686.4	1216.3	0	Vice Beach	Ocean Beach	Businesses & Other		Big Smoke Cigar Co.
+L40	1935.0	564.9	0	Vice Beach	Ocean Beach	Hotels & Motels	enterable	Boardwalk
+L48	1926.9	421.0	0	Vice Beach	Ocean Beach	Shops		Bobby Hurricane's
+L4851	1836.2	1179.3	0	Vice Beach	Ocean Beach	Businesses & Other		Borrachas
+L4847	1936.6	958.6	0	Vice Beach	Ocean Beach	Businesses & Other		Bull & Buck
+L5072	1774.6	1007.2	0	Vice Beach	Ocean Beach	Businesses & Other		Bunditos
+L5133	1827.0	1395.9	0	Vice Beach	Ocean Beach	Food & Drink		Cafe Doppio
+L1141	1703.9	1128.9	0	Vice Beach	Ocean Beach	Food & Drink		Cafe Orquídea Cuban Restaurant
+L4943	1780.9	658.1	0	Vice Beach	Ocean Beach	Businesses & Other		Cart Blanche 24 Hour Convenience
+L5073	1774.7	1016.1	0	Vice Beach	Ocean Beach	Businesses & Other		Casa de Empeño
+L5718	1600.5	1368.3	0	Vice Beach	Ocean Beach	Food & Drink		Cassava Cuban Cuisine
+L4951	1759.9	754.2	0	Vice Beach	Ocean Beach	Businesses & Other		Cazzotto
+L5702	1642.8	909.2	0	Vice Beach	Ocean Beach	Businesses & Other		Che Cavolo
+L4901	1647.4	1343.4	0	Vice Beach	Ocean Beach	Food & Drink		Chido!
+L4957	1724.4	845.6	0	Vice Beach	Ocean Beach	Food & Drink		Chihuahua Hotdogs
+L4908	1702.6	-30.7	0	Vice Beach	Ocean Beach	Businesses & Other		Chou Chou
+L29	1976.5	806.2	0	Vice Beach	Ocean Beach	Hotels & Motels		Cirque de Cuisine
+L5116	1753.3	1257.0	0	Vice Beach	Ocean Beach	Businesses & Other		City Digital
+L70	1684.6	603.5	0	Vice Beach	Ocean Beach	Emergency & Government		City Hall
+L2233	1761.3	1216.8	0	Vice Beach	Ocean Beach	Shops	enterable	City Picnic Market
+L5090	1720.1	1201.3	0	Vice Beach	Ocean Beach	Food & Drink		Cluckin' Bell
+L62	1734.8	412.5	0	Vice Beach	Ocean Beach	Food & Drink		Colette French Bakery
+L121	1613.7	-180.6	0	Vice Beach	Ocean Beach	Homes & Apartments		Condatis
+L4923	1689.8	457.1	0	Vice Beach	Ocean Beach	Shops		Copy Shop
+L51	1914.8	352.8	0	Vice Beach	Ocean Beach	Hotels & Motels		Cordelia
+L4987	1729.0	1013.0	0	Vice Beach	Ocean Beach	Food & Drink		Corked Wine Bank
+L4914	1683.4	387.0	0	Vice Beach	Ocean Beach	Services		Coronet Beauty Salon
+L5691	1600.8	636.5	0	Vice Beach	Ocean Beach	Food & Drink		Cortado Cuban Cuisine
+L47	1915.0	435.3	0	Vice Beach	Ocean Beach	Hotels & Motels		Cortez Hotel
+L2226	1634.8	1352.0	0	Vice Beach	Ocean Beach	Food & Drink		Crikey Steakhouse
+L4817	1775.8	990.7	0	Vice Beach	Ocean Beach	Entertainment & Leisure		Culture Skateboarding
+L4921	1688.8	441.3	0	Vice Beach	Ocean Beach	Businesses & Other		Currency Exchange
+L5080	1774.9	1060.2	0	Vice Beach	Ocean Beach	Food & Drink		Daily Grind Coffee House
+L4964	1765.4	857.8	0	Vice Beach	Ocean Beach	Food & Drink		Deliziosa
+L5119	1718.4	1259.4	0	Vice Beach	Ocean Beach	Services		Dentist
+L52	1896.4	277.9	0	Vice Beach	Ocean Beach	Hotels & Motels	unconfirmed	Diamond Sands Hotel
+L4849	1895.3	1159.6	0	Vice Beach	Ocean Beach	Food & Drink		Diangelo Italian Bakery
+L5086	1725.3	1153.9	0	Vice Beach	Ocean Beach	Businesses & Other		Digital Den
+L705	1963.9	-193.5	0	Vice Beach	Ocean Beach	Homes & Apartments		Dimension on Ocean Beach
+L64	1734.2	384.8	0	Vice Beach	Ocean Beach	Businesses & Other		DIV Hicksonian
+L5709	1600.2	1244.3	0	Vice Beach	Ocean Beach	Businesses & Other		Dix
+L25	2001.1	908.2	0	Vice Beach	Ocean Beach	Hotels & Motels		Dominion Hotel
+L5089	1724.1	1170.8	0	Vice Beach	Ocean Beach	Businesses & Other		Doodads
+L5706	1640.6	967.7	0	Vice Beach	Ocean Beach	Shops		Dream Shoes
+L5118	1718.3	1249.5	0	Vice Beach	Ocean Beach	Shops		Dream Shoes
+L4989	1729.0	1035.5	0	Vice Beach	Ocean Beach	Businesses & Other		Dribble
+L5132	1814.5	1394.6	0	Vice Beach	Ocean Beach	Entertainment & Leisure		Dystopia Gallery
+L4853	1836.7	1199.5	0	Vice Beach	Ocean Beach	Shops		Easy Electronics
+L5123	1798.4	1352.9	0	Vice Beach	Ocean Beach	Food & Drink		Ed's Pizza
+L21	1983.5	1091.5	0	Vice Beach	Ocean Beach	Hotels & Motels		Eden Grove
+L104	1480.5	1337.2	0	Vice Beach	Ocean Beach	Food & Drink	closed,enterable	Effluvia
+L5128	1758.3	1386.5	0	Vice Beach	Ocean Beach	Food & Drink		El Cubano Café
+L4961	1723.7	880.1	0	Vice Beach	Ocean Beach	Businesses & Other		El Poblano Mexican Street Food
+L2173	1678.8	732.9	0	Vice Beach	Ocean Beach	Entertainment & Leisure		Electrical
+L2195	1754.8	1248.5	0	Vice Beach	Ocean Beach	Businesses & Other	enterable	Electrotoke
+L2195-2	1754.8	1248.5	0	Vice Beach	Ocean Beach	Businesses & Other	enterable	Electrotoke
+L4916	1685.4	402.2	0	Vice Beach	Ocean Beach	Food & Drink		Elements Bar & Lounge
+L38	2010.0	605.3	0	Vice Beach	Ocean Beach	Entertainment & Leisure		Elliott Design Museum
+L4929	1734.8	429.3	0	Vice Beach	Ocean Beach	Businesses & Other		Endzone
+L4912	1690.2	196.9	0	Vice Beach	Ocean Beach	Services		Escalera Rent-a-Car
+L4963	1764.9	852.6	0	Vice Beach	Ocean Beach	Shops		EVR Pharmacy
+L5127	1756.2	1371.5	0	Vice Beach	Ocean Beach	Food & Drink		Faba Falafel
+L5082	1718.6	1133.2	0	Vice Beach	Ocean Beach	Businesses & Other		Fahringer Building
+L754	1878.8	958.6	0	Vice Beach	Ocean Beach	Hotels & Motels	unconfirmed	Fairbanks Pharmacy
+L4988	1728.9	1023.2	0	Vice Beach	Ocean Beach	Businesses & Other		Fancy That
+L5115	1756.1	1241.7	0	Vice Beach	Ocean Beach	Shops		Fashion Flare
+L4836	1723.6	-148.7	0	Vice Beach	Ocean Beach	Food & Drink		Fate's Brew Coffee House
+L4894	1585.4	1305.9	0	Vice Beach	Ocean Beach	Food & Drink		Ferruccio Tucci
+L4960	1725.9	868.1	0	Vice Beach	Ocean Beach	Food & Drink		Flamingo's Ice Cream
+L2150	1704.2	58.0	0	Vice Beach	Ocean Beach	Shops	enterable	Fleeca
+L3068	1612.1	113.5	0	Vice Beach	Ocean Beach	Shops		Food Mart
+L4911	1687.3	184.3	0	Vice Beach	Ocean Beach	Food & Drink		Forno Italiano Italian Bakery
+L5714	1636.2	1307.5	0	Vice Beach	Ocean Beach	Food & Drink		Friars Cafe
+L2151	1593.3	548.0	0	Vice Beach	Ocean Beach	Shops		Frills & Fancy Costume Shop
+L4959	1725.4	863.8	0	Vice Beach	Ocean Beach	Food & Drink		Fro Yo & Mo'
+L2743	1932.5	454.8	0	Vice Beach	Ocean Beach	Businesses & Other		Fruitshots
+L4848	1840.9	1137.3	0	Vice Beach	Ocean Beach	Food & Drink		Fuji Kitchen
+L5074	1774.6	1021.7	0	Vice Beach	Ocean Beach	Businesses & Other		Fuki Japanese Buffet
+L33	1957.9	715.8	0	Vice Beach	Ocean Beach	Hotels & Motels		Glamis
+L103	1612.0	1453.5	0	Vice Beach	Ocean Beach	Homes & Apartments		Glasshouse
+L4939	1740.2	608.7	0	Vice Beach	Ocean Beach	Businesses & Other		Glazed & Confused Artisanal Baked Goods
+L5693	1580.0	606.4	0	Vice Beach	Ocean Beach	Services		Global Travel Agency
+L2584	1431.5	1208.3	0	Vice Beach	Ocean Beach	Emergency & Government		Go Postal Office
+L4990	1728.9	1041.9	0	Vice Beach	Ocean Beach	Entertainment & Leisure		Green Bowl
+L4837	1744.8	-147.9	0	Vice Beach	Ocean Beach	Food & Drink		Grubbies
+L4972	1769.9	919.3	0	Vice Beach	Ocean Beach	Food & Drink		Happy Juice Juice Bar
+L4985	1728.2	998.1	0	Vice Beach	Ocean Beach	Businesses & Other		Happy Patties
+L34	1951.6	697.0	0	Vice Beach	Ocean Beach	Hotels & Motels		Harlequin
+L54	1970.8	110.5	0	Vice Beach	Ocean Beach	Homes & Apartments		Hathaway Apartments
+L5707	1643.6	982.3	0	Vice Beach	Ocean Beach	Businesses & Other		Heavenly Holes
+L5701	1639.3	869.3	0	Vice Beach	Ocean Beach	Food & Drink		Heavenly Holes Coffee & Donuts
+L5713	1638.8	1289.2	0	Vice Beach	Ocean Beach	Food & Drink		Hens Pecs Cahun Chicken Restaurant
+L61	1982.3	-328.7	0	Vice Beach	Ocean Beach	Hotels & Motels		High Life Hotel
+L5690	1597.6	604.9	0	Vice Beach	Ocean Beach	Shops		Holden Food Store
+L4991	1729.0	1047.4	0	Vice Beach	Ocean Beach	Businesses & Other		Home Slice
+L4891	1418.8	1267.0	0	Vice Beach	Ocean Beach	Food & Drink		Homeslice
+L4907	1650.9	-45.8	0	Vice Beach	Ocean Beach	Food & Drink		Honfleur Restaurant Français
+L32	1960.2	742.4	0	Vice Beach	Ocean Beach	Hotels & Motels		Hotel Dixon
+L4732	1754.7	560.1	0	Vice Beach	Ocean Beach	Hotels & Motels		Hotel Lewinsky
+L3276	1887.2	242.3	0	Vice Beach	Ocean Beach	Nature & Landmarks		Iguana
+L53	1876.1	218.2	0	Vice Beach	Ocean Beach	Hotels & Motels		Imperial
+L4918	1687.1	420.3	0	Vice Beach	Ocean Beach	Services		Ink Again Tattoo Studio
+L4841	1929.6	-269.7	0	Vice Beach	Ocean Beach	Businesses & Other		Janus
+L4850	1836.7	1169.7	0	Vice Beach	Ocean Beach	Services		JiffiRent
+L4941	1748.5	661.4	0	Vice Beach	Ocean Beach	Businesses & Other		Jollies
+L5705	1641.1	957.8	0	Vice Beach	Ocean Beach	Businesses & Other		Josefina
+L4816	1775.2	997.7	0	Vice Beach	Ocean Beach	Businesses & Other		Josefina
+L2188	1556.3	1279.8	0	Vice Beach	Ocean Beach	Entertainment & Leisure	enterable	Juxta Gallery
+L5092	1708.4	1219.0	0	Vice Beach	Ocean Beach	Shops		Kaimana Surf & Skate Shop
+L4846	1954.4	972.4	0	Vice Beach	Ocean Beach	Businesses & Other		Kimberley
+L611	1899.5	655.7	0	Vice Beach	Ocean Beach	Hotels & Motels		Kington Hotel
+L4819	1775.7	975.1	0	Vice Beach	Ocean Beach	Businesses & Other		Knockout
+L4986	1728.9	1006.4	0	Vice Beach	Ocean Beach	Businesses & Other		Korma Koma
+L5689	1592.6	543.7	0	Vice Beach	Ocean Beach	Food & Drink		La Dama Pintada Mexican Restaurant
+L4818	1775.5	983.1	0	Vice Beach	Ocean Beach	Food & Drink		Lantau Chinese Restaurant
+L1229	1840.8	1303.6	0	Vice Beach	Ocean Beach	Shops	enterable	Larry's Lagoon
+L4814	1626.8	1367.8	0	Vice Beach	Ocean Beach	Food & Drink		Laurie's Cocktail Lounge
+L84	1706.7	1360.8	0	Vice Beach	Ocean Beach	Services		Leonida National Bank
+L2189	1558.3	1265.6	0	Vice Beach	Ocean Beach	Businesses & Other	enterable	Lickety Split
+L4919	1687.8	427.6	0	Vice Beach	Ocean Beach	Shops		Life's a Beach Gift Store
+L470	1751.0	1308.8	0	Vice Beach	Ocean Beach	Services	enterable	Lombank
+L4802	1744.8	477.8	0	Vice Beach	Ocean Beach	Food & Drink		Lou's Diner
+L3064	1628.0	130.2	0	Vice Beach	Ocean Beach	Gas Stations		LTD Gas Station
+L2230	1566.1	1245.3	0	Vice Beach	Ocean Beach	Businesses & Other		Luna
+L4979	1728.5	909.5	0	Vice Beach	Ocean Beach	Businesses & Other		Malecón
+L2159	1808.5	-105.3	0	Vice Beach	Ocean Beach	Businesses & Other		Malibu
+L4898	1677.5	1346.5	0	Vice Beach	Ocean Beach	Food & Drink		Mamma Cita's Cafe
+L5075	1774.5	1027.6	0	Vice Beach	Ocean Beach	Services		Mantra Tattoo
+L5069	1707.2	1093.8	0	Vice Beach	Ocean Beach	Shops		Marian's Fashion
+L676	1790	1074.5	0	Vice Beach	Ocean Beach	Shops		Mart Nouveau
+L4897	1675.5	1316.8	0	Vice Beach	Ocean Beach	Food & Drink		Marzoli Italian Cafe
+L4978	1728.2	918.8	0	Vice Beach	Ocean Beach	Businesses & Other		Massimo's Fine Italian
+L4839	1763.6	-147.4	0	Vice Beach	Ocean Beach	Shops		Master Jeweler
+L5716	1602.6	1356.3	0	Vice Beach	Ocean Beach	Food & Drink		McNeil's Cafe & Deli
+L4895	1596.8	1309.8	0	Vice Beach	Ocean Beach	Food & Drink		Mezzasega Espresso
+L4935	1737.3	528.6	0	Vice Beach	Ocean Beach	Shops		Miasma Vape & Smoke Shop
+L1224	1822.5	1353.3	0	Vice Beach	Ocean Beach	Food & Drink		Milk King
+L4928	1666.9	489.5	0	Vice Beach	Ocean Beach	Shops		Misty's Boutique
+L4954	1767.8	799.1	0	Vice Beach	Ocean Beach	Businesses & Other		Mrs B's
+L1015	2021.7	388.1	0	Vice Beach	Ocean Beach	Entertainment & Leisure		Muscle Sands
+L5695	1561.8	608.1	0	Vice Beach	Ocean Beach	Food & Drink		Nail Bar
+L5699	1639.1	859.3	0	Vice Beach	Ocean Beach	Food & Drink		Nery's Taqueria Mexican Food
+L4977	1729.5	928.2	0	Vice Beach	Ocean Beach	Food & Drink		Ningyo Authentic American Sushi
+L4838	1754.6	-147.7	0	Vice Beach	Ocean Beach	Shops		Nola
+L5697	1561.2	625.5	0	Vice Beach	Ocean Beach	Services		OB Cleaners
+L2540	1867.2	-113.7	0	Vice Beach	Ocean Beach	Homes & Apartments		Ocala Court Apartments
+L24	2038.2	973.5	0	Vice Beach	Ocean Beach	Hotels & Motels		Ocean Bay Apartments
+L5681	1584.3	522.0	0	Vice Beach	Ocean Beach	Entertainment & Leisure		Ocean Beach Apartments
+L4983	1730.5	956.2	0	Vice Beach	Ocean Beach	Shops		Ocean Beach Convenience Store
+L4915	1684.3	392.8	0	Vice Beach	Ocean Beach	Shops		Ocean Beach Liquor
+L1221	1649.8	1280.1	0	Vice Beach	Ocean Beach	Entertainment & Leisure	enterable	Ocean Beach Offices
+L2183	1749.8	1292.0	0	Vice Beach	Ocean Beach	Shops	enterable	Ocean Beach Pharmacy
+L5079	1774.5	1052.9	0	Vice Beach	Ocean Beach	Shops		Ocean Beach Souvenirs & Gifts
+L36	1945.8	649.1	0	Vice Beach	Ocean Beach	Hotels & Motels	enterable	Ocean View Hotel
+L2229	1755.7	1355.2	0	Vice Beach	Ocean Beach	Nature & Landmarks	enterable	Oceanside Style
+L4944	1750.7	678.7	0	Vice Beach	Ocean Beach	Businesses & Other		OG Sports
+L5129	1781.2	1392.0	0	Vice Beach	Ocean Beach	Shops		One Stop Liquor
+L5083	1726.6	1127.8	0	Vice Beach	Ocean Beach	Businesses & Other		Out of Towners
+L5126	1802.0	1307.5	0	Vice Beach	Ocean Beach	Food & Drink		Overboard Board Game Cafe
+L4924	1690.2	465.2	0	Vice Beach	Ocean Beach	Food & Drink		Pablo's Tacos
+L5122	1775.5	1308.5	0	Vice Beach	Ocean Beach	Businesses & Other		Pagonis
+L4953	1761.6	772.3	0	Vice Beach	Ocean Beach	Food & Drink		Palm Leaf Cafe
+L2036	1626.7	62.9	0	Vice Beach	Ocean Beach	Industrial & Utilities	under-construction	Palometa Seafood Restaurant
+L4909	1651.6	46.8	0	Vice Beach	Ocean Beach	Food & Drink		Palometa Seafood Restaurant
+L4952	1760.7	762.4	0	Vice Beach	Ocean Beach	Businesses & Other		Pan Nuestro
+L5712	1603.8	1344.3	0	Vice Beach	Ocean Beach	Food & Drink		Papa Pretzels
+L4940	1740.3	613.6	0	Vice Beach	Ocean Beach	Businesses & Other		Paper Trail
+L5088	1724.5	1165.4	0	Vice Beach	Ocean Beach	Services		Paragon Tattoo
+L35	1947.9	680.4	0	Vice Beach	Ocean Beach	Hotels & Motels		Paramour Hotel
+L5076	1774.6	1035.0	0	Vice Beach	Ocean Beach	Shops		Pawn Shop
+L2640	1642.7	883.4	0	Vice Beach	Ocean Beach	Food & Drink		Paño Rojo Tapas
+L2193	1765.4	1354.6	0	Vice Beach	Ocean Beach	Businesses & Other	enterable	Pharaoh
+L2161	1450.1	488.8	0	Vice Beach	Ocean Beach	Shops	enterable	Pharmacy
+L5703	1642.3	924.0	0	Vice Beach	Ocean Beach	Businesses & Other		Phuket Palace
+L4980	1730.2	941.8	0	Vice Beach	Ocean Beach	Food & Drink		Pizza
+L4933	1737.1	518.6	0	Vice Beach	Ocean Beach	Food & Drink		Pizza Stop
+L4945	1751.5	688.8	0	Vice Beach	Ocean Beach	Food & Drink		Pizza This
+L4945-2	1751.5	688.8	0	Vice Beach	Ocean Beach	Food & Drink		Pizza This
+L5124	1805.6	1353.4	0	Vice Beach	Ocean Beach	Businesses & Other		Play
+L4967	1766.3	873.7	0	Vice Beach	Ocean Beach	Businesses & Other		Pleasure Parlor
+L5715	1603.2	1350.6	0	Vice Beach	Ocean Beach	Businesses & Other		Plex Studios
+L4938	1743.9	544.2	0	Vice Beach	Ocean Beach	Food & Drink		Promenade Bistro
+L4982	1730.4	951.6	0	Vice Beach	Ocean Beach	Businesses & Other		Psychic Readings
+L5692	1588.2	605.9	0	Vice Beach	Ocean Beach	Shops		Quick Pawn
+L4925	1690.3	473.1	0	Vice Beach	Ocean Beach	Shops		Quick Stop Convenience Store
+L4956	1723.5	841.0	0	Vice Beach	Ocean Beach	Food & Drink		Ramen Sushi Bar & Hot Meals
+L42	1923.8	525.8	0	Vice Beach	Ocean Beach	Hotels & Motels		Rice City
+L5711	1604.5	1338.4	0	Vice Beach	Ocean Beach	Businesses & Other		Rimmers
+L5130	1792.4	1392.7	0	Vice Beach	Ocean Beach	Businesses & Other		Rinkydink
+L4942	1767.9	659.6	0	Vice Beach	Ocean Beach	Businesses & Other		Rococo Rich
+L4795	1998.7	-64.5	0	Vice Beach	Ocean Beach	Food & Drink		Romeo Cole
+L4843	1942.9	-8.5	0	Vice Beach	Ocean Beach	Businesses & Other		Rosa Luna
+L5694	1570.9	606.8	0	Vice Beach	Ocean Beach	Services		Royal Hair
+L2973	1556.6	1297.4	0	Vice Beach	Ocean Beach	Businesses & Other	enterable	Royals
+L5717	1601.7	1362.2	0	Vice Beach	Ocean Beach	Food & Drink		Rusty Brown's Ring Donuts
+L5710	1598.7	1254.1	0	Vice Beach	Ocean Beach	Businesses & Other		Sage Mango
+L4934	1737.2	523.7	0	Vice Beach	Ocean Beach	Services		Saint Ink Tattoo Studio
+L5070	1701.6	1092.9	0	Vice Beach	Ocean Beach	Services		Salon Celosa Hair & Nail
+L1139	1771.0	1370.2	0	Vice Beach	Ocean Beach	Shops	enterable	Sandeep Plaza
+L2587	1710.8	-31.5	0	Vice Beach	Ocean Beach	Businesses & Other		Savoy Faire
+L50	1910.4	372.7	0	Vice Beach	Ocean Beach	Entertainment & Leisure		Seahorse
+L45	1916.9	452.5	0	Vice Beach	Ocean Beach	Hotels & Motels		Seashell Hotel
+L4974	1770.7	931.1	0	Vice Beach	Ocean Beach	Food & Drink		Seaway Café
+L4845	1946.9	597.9	0	Vice Beach	Ocean Beach	Food & Drink		Seven Seas Seafood
+L4852	1836.2	1188.9	0	Vice Beach	Ocean Beach	Businesses & Other		ShadeShack
+L5121	1717.8	1282.4	0	Vice Beach	Ocean Beach	Businesses & Other		Shameless Plugs
+L39	1932.3	594.0	0	Vice Beach	Ocean Beach	Hotels & Motels		Sherman
+L5682	1573.1	515.7	0	Vice Beach	Ocean Beach	Shops		Shoe Box Outlet
+L4946	1752.3	695.4	0	Vice Beach	Ocean Beach	Shops		Shoe Box Outlet
+L5081	1769.5	1147.6	0	Vice Beach	Ocean Beach	Businesses & Other		ShoreFront
+L464	1623.8	258.4	0	Vice Beach	Ocean Beach	Businesses & Other	enterable	Sixth & Harper
+L4968	1766.2	878.8	0	Vice Beach	Ocean Beach	Services		Skin Sin Tattoo
+L4949	1757.0	731.8	0	Vice Beach	Ocean Beach	Businesses & Other		Slice City
+L4899	1666.9	1346.2	0	Vice Beach	Ocean Beach	Shops		Slinger
+L4920	1688.2	434.2	0	Vice Beach	Ocean Beach	Businesses & Other		Smoker's Paradise
+L4854	1837.2	1209.1	0	Vice Beach	Ocean Beach	Businesses & Other		Sneaker Vault
+L4855	1833.9	1223.5	0	Vice Beach	Ocean Beach	Businesses & Other		Steal the Style
+L4930	1736.4	443.7	0	Vice Beach	Ocean Beach	Businesses & Other		Steal the Style
+L46	1926.1	413.5	0	Vice Beach	Ocean Beach	Hotels & Motels		Sunlite Motel
+L5131	1803.7	1393.4	0	Vice Beach	Ocean Beach	Businesses & Other		Sunsetters
+L5685	1554.8	507.4	0	Vice Beach	Ocean Beach	Food & Drink		Sunshine Coffee
+L4992	1728.7	1052.6	0	Vice Beach	Ocean Beach	Food & Drink		Taco Jonudo Mexican Cafe
+L2894	2162.1	-30.3	0	Vice Beach	Ocean Beach	Businesses & Other		Tamarro
+L27	1985.0	856.2	0	Vice Beach	Ocean Beach	Hotels & Motels		The Alvaro
+L644	1997.7	1016.8	0	Vice Beach	Ocean Beach	Food & Drink		The Amalfi
+L2035	1707.0	12.9	0	Vice Beach	Ocean Beach	Businesses & Other		The Anderson
+L20	1957.4	1136.6	0	Vice Beach	Ocean Beach	Hotels & Motels		The Atoll
+L3416	2093.2	1153.5	0	Vice Beach	Ocean Beach	Food & Drink		The Atoll Bar & Grill
+L43	1924.2	492.5	0	Vice Beach	Ocean Beach	Food & Drink	enterable	The Banana Hole
+L3278	1866.5	180.4	0	Vice Beach	Ocean Beach	Hotels & Motels		The Buckingham
+L3075	1930.2	813.9	0	Vice Beach	Ocean Beach	Businesses & Other		The Calique
+L5125	1812.5	1352.3	0	Vice Beach	Ocean Beach	Transport		The Dock
+L4993	1728.7	1058.8	0	Vice Beach	Ocean Beach	Businesses & Other		The Emerald
+L56	1945.4	67.0	0	Vice Beach	Ocean Beach	Nature & Landmarks	unconfirmed	The Fitz-Gerald
+L58	1956.8	35.4	0	Vice Beach	Ocean Beach	Hotels & Motels	unconfirmed	The Fitz-Gerald
+L4913	1693.8	211.8	0	Vice Beach	Ocean Beach	Hotels & Motels		The Garnet Hotel
+L5078	1774.7	1046.4	0	Vice Beach	Ocean Beach	Businesses & Other		The Happy Hippy
+L41	1929.5	539.4	0	Vice Beach	Ocean Beach	Hotels & Motels		The Neptune
+L5067	1726.0	1095.9	0	Vice Beach	Ocean Beach	Shops		The Prawn Shop
+L4973	1770.5	925.2	0	Vice Beach	Ocean Beach	Shops		The Sandbox Souvenir Shop
+L26	1991.3	878.8	0	Vice Beach	Ocean Beach	Hotels & Motels		The Shores
+L28	1982.3	838.5	0	Vice Beach	Ocean Beach	Hotels & Motels		The Snowbird
+L59	1970.2	8.1	0	Vice Beach	Ocean Beach	Hotels & Motels		The Sumerian Hotel
+L5085	1726.4	1140.3	0	Vice Beach	Ocean Beach	Businesses & Other		Thigh Pit
+L2624	1428.5	1233.3	0	Vice Beach	Ocean Beach	Businesses & Other		Third Eye
+L2869	1748.9	577.6	0	Vice Beach	Ocean Beach	Shops	enterable	This / That
+L3063	1566.4	134.2	0	Vice Beach	Ocean Beach	Nature & Landmarks		Timber Key
+L4932	1738.2	464.5	0	Vice Beach	Ocean Beach	Entertainment & Leisure		Tingle Ocean Beach
+L2231	1602.2	1234.3	0	Vice Beach	Ocean Beach	Shops		Tootsie Katz Gift Shop
+L4890	1417.4	1274.7	0	Vice Beach	Ocean Beach	Food & Drink		Torreri Bread
+L4984	1729.7	961.7	0	Vice Beach	Ocean Beach	Businesses & Other		Tortelli's Italian
+L4917	1686.3	411.8	0	Vice Beach	Ocean Beach	Shops		Touch Wood Skate Store
+L675	1602.7	1288.4	0	Vice Beach	Ocean Beach	Entertainment & Leisure	enterable	Trinity Theater
+L4931	1737.3	454.6	0	Vice Beach	Ocean Beach	Businesses & Other		Tropical Detours
+L5696	1561.2	616.2	0	Vice Beach	Ocean Beach	Businesses & Other		Tropical Tan
+L2149	1665.7	542.3	0	Vice Beach	Ocean Beach	Emergency & Government	enterable	U.S. National Mail Service
+L4958	1724.8	853.7	0	Vice Beach	Ocean Beach	Businesses & Other		Vapeamin
+L5698	1561.2	634.4	0	Vice Beach	Ocean Beach	Businesses & Other		VC Bartending School
+L4966	1766.0	869.0	0	Vice Beach	Ocean Beach	Shops		VC Gifts
+L4994	1727.9	1067.5	0	Vice Beach	Ocean Beach	Businesses & Other		Vespers
+L120	1356.7	-111.9	0	Vice Beach	Ocean Beach	Transport		Vice Beach Marina
+L1293	1494.9	400.2	0	Vice Beach	Ocean Beach	Emergency & Government	enterable	Vice Beach Police Department
+L4981	1730.5	947.0	0	Vice Beach	Ocean Beach	Services		Vice City Travel & Tours
+L5120	1717.8	1271.8	0	Vice Beach	Ocean Beach	Food & Drink		Vice Fried Chicken
+L5077	1774.5	1040.6	0	Vice Beach	Ocean Beach	Shops		Vice Gifts
+L5688	1591.3	538.6	0	Vice Beach	Ocean Beach	Businesses & Other		Vice Ices
+L5686	1588.3	527.9	0	Vice Beach	Ocean Beach	Services		Vice Ink Tattoos
+L4840	1776.1	-147.5	0	Vice Beach	Ocean Beach	Food & Drink		Vineology Wine Merchants
+L4936	1737.4	532.2	0	Vice Beach	Ocean Beach	Businesses & Other		Visionary Slacks
+L5700	1639.3	864.2	0	Vice Beach	Ocean Beach	Food & Drink		Viva Spanish Cuisine
+L2181	1567.2	1231.9	0	Vice Beach	Ocean Beach	Businesses & Other		Void
+L752	1838.9	1390.8	0	Vice Beach	Ocean Beach	Businesses & Other	unconfirmed	Waves
+L4734	1748.4	619.9	0	Vice Beach	Ocean Beach	Businesses & Other		Wendy Hart Liberty City
+L3017	1666.3	369.1	0	Vice Beach	Ocean Beach	Businesses & Other		William's Sportswear
+L3061	1687.2	481.5	0	Vice Beach	Ocean Beach	Shops		Wipeout Surf Store
+L4975	1772.3	941.7	0	Vice Beach	Ocean Beach	Businesses & Other		WOFL
+L4733	1750.1	594.9	0	Vice Beach	Ocean Beach	Businesses & Other		X
+L83	1794.8	1099.2	0	Vice Beach	Ocean Beach	Shops		Yoyo
+L4950	1758.8	746.4	0	Vice Beach	Ocean Beach	Food & Drink		Yuma Taco
+L5684	1544.8	502.7	0	Vice Beach	Ocean Beach	Food & Drink		Zakaya Authentic Japanese Cuisine
+L4955	1722.7	836.1	0	Vice Beach	Ocean Beach	Food & Drink		Zoom Burger
+L4844	1878.2	163.0	0	Vice Beach	Ocean Beach	Businesses & Other		Zun Zún
+L4834	1689.0	-148.7	0	Vice Beach	Ocean Beach	Businesses & Other		Üder Milkén
+L102	1439.1	1662.3	0	Vice Beach	Oldby Island	Homes & Apartments		Grand View
+L89	1659.7	1832.6	0	Vice Beach	Oldby Island	Hotels & Motels		Hotel Sapphire
+L1869	1420.2	1766.1	0	Vice Beach	Other	Services	enterable	Ajax Gym
+L1867	1446.2	1765.9	0	Vice Beach	Other	Services		Catalyst Realty
+L1790	1511.3	1759.3	0	Vice Beach	Other	Shops	enterable	Diamond Dawgs
+L5242	1929.9	1147.2	0	Vice Beach	Other	Businesses & Other		Doigt d'Or
+L518	1477.1	2099.8	0	Vice Beach	Other	Businesses & Other		Expanse Building
+L1789	1494.7	1761.7	0	Vice Beach	Other	Shops		Eye & Dry
+L87	1698.8	1672.9	0	Vice Beach	Other	Shops		Firefly Plaza
+L1786	1506.0	1812.0	0	Vice Beach	Other	Shops	enterable	Fleeca
+L1797	1473.0	1807.5	0	Vice Beach	Other	Businesses & Other	enterable	Glazin' Glory
+L1555	1463.0	1764.4	0	Vice Beach	Other	Shops	enterable	Hobbs Milford
+L324	1795.9	1613.4	0	Vice Beach	Other	Hotels & Motels		Hotel Valetta
+L5096	1647.6	1713.6	0	Vice Beach	Other	Services		Injury Attorney
+L5135	1562.3	-309.0	0	Vice Beach	Other	Nature & Landmarks		Large Lure
+L2155	1629.8	36.8	0	Vice Beach	Other	Services	enterable	Lombank
+L1868	1432.2	1766.4	0	Vice Beach	Other	Businesses & Other		Lulu
+L1870	1495.2	1743.6	0	Vice Beach	Other	Shops		Papasco's
+L1321	1816.6	1562.5	0	Vice Beach	Other	Businesses & Other		Paradiso
+L2034	1527.5	1757.6	0	Vice Beach	Other	Businesses & Other	unconfirmed	Parlor WO13?
+L5095	1653.3	1704.9	0	Vice Beach	Other	Food & Drink		Piesces Fish Restaurant
+L96	1036.6	2105.6	0	Vice Beach	Other	Emergency & Government		St. Vitus Medical Center
+L101	1408.3	1764.9	0	Vice Beach	Other	Entertainment & Leisure		Washington Beach Welcome Mural
+L2196	1821.0	1746.3	0	Vice Beach	Washington Beach	Homes & Apartments		101 Atlantic Ave
+L1923	1842.3	1763.8	0	Vice Beach	Washington Beach	Homes & Apartments		201 Atlantic Ave
+L2	1491.6	2633.3	0	Vice Beach	Washington Beach	Homes & Apartments		Aichi
+L13	1964.6	1815.0	0	Vice Beach	Washington Beach	Hotels & Motels		Albany Hotel
+L14	1881.5	1752.9	0	Vice Beach	Washington Beach	Homes & Apartments		Amphitrite Apartments
+L4859	1884.6	1351.5	0	Vice Beach	Washington Beach	Food & Drink		Bean Machine
+L3	1541.9	2562.9	0	Vice Beach	Washington Beach	Hotels & Motels		Brandy Carmine
+L1924	1835.4	1826.3	0	Vice Beach	Washington Beach	Nature & Landmarks		Canale Apts
+L428	1828.4	1477.0	0	Vice Beach	Washington Beach	Entertainment & Leisure		Crayshaw Park
+L4	1621.9	2511.4	0	Vice Beach	Washington Beach	Homes & Apartments	enterable	Crimson Palms Condominiums
+L17	1985.1	1361.3	0	Vice Beach	Washington Beach	Hotels & Motels		Crystal Beach Club
+L4858	1888.2	1299.9	0	Vice Beach	Washington Beach	Businesses & Other		Dollar Pills
+L4860	1883.2	1372.2	0	Vice Beach	Washington Beach	Businesses & Other		Endzone
+L514	1572.3	2226.5	0	Vice Beach	Washington Beach	Nature & Landmarks		Fifty Fifty
+L2200	1964.6	1865.1	0	Vice Beach	Washington Beach	Hotels & Motels		High Tide Hotel
+L4857	1888.2	1281.9	0	Vice Beach	Washington Beach	Businesses & Other		In Bread
+L7	1763.6	2161.1	0	Vice Beach	Washington Beach	Homes & Apartments		Jiā
+L10	1879.0	1935.6	0	Vice Beach	Washington Beach	Homes & Apartments	enterable	La Vilette
+L11	1979.5	1926.5	0	Vice Beach	Washington Beach	Services		Lampedusa
+L5	1673.9	2402.8	0	Vice Beach	Washington Beach	Homes & Apartments		Maison Estaque
+L4862	1292.0	2739.4	0	Vice Beach	Washington Beach	Nature & Landmarks		Neptune Rises
+L1534	1529.3	2361.2	0	Vice Beach	Washington Beach	Homes & Apartments		Palus Apartments
+L1862	2033.9	1436.2	0	Vice Beach	Washington Beach	Businesses & Other		Public Restrooms
+L18	1953.5	1283.3	0	Vice Beach	Washington Beach	Hotels & Motels		Sachem
+L88	1866.6	1679.4	0	Vice Beach	Washington Beach	Homes & Apartments		Seville Tower
+L4856	1887.8	1265.7	0	Vice Beach	Washington Beach	Businesses & Other		Shoreside Chic
+L8	1801.2	2120.8	0	Vice Beach	Washington Beach	Homes & Apartments	enterable	The Azure
+L753	1956.4	1223.5	0	Vice Beach	Washington Beach	Homes & Apartments		The Edwardian
+L12	1871.2	1804.4	0	Vice Beach	Washington Beach	Hotels & Motels		The Egret Hotel
+L6	1722.0	2186.0	0	Vice Beach	Washington Beach	Hotels & Motels		The Wash Haus
+L9	1850.6	2053.8	0	Vice Beach	Washington Beach	Homes & Apartments	enterable	The Zaffre
+L1838	1383.1	2579.0	0	Vice Beach	Washington Beach	Emergency & Government		Vice Beach Police
+L85	1792	1474	0	Vice Beach	Washington Beach	Entertainment & Leisure		Vice Museum of Art
+L1865	1830.5	1446.2	0	Vice Beach	Washington Beach	Nature & Landmarks		Vice Museum of Art Sculpture
+L1	1409.4	2803.2	0	Vice Beach	Washington Beach	Hotels & Motels		Vice Regal Hotel
+L16	1958.1	1590.8	0	Vice Beach	Washington Beach	Hotels & Motels	enterable	Y Vice City
+L5238	1535.9	2085.7	0	Vice Beach	Washington Island	Shops		Caliber Watches & Jewelry
+L5240	1540.9	2088.7	0	Vice Beach	Washington Island	Services		Dr. John Shunk M.D. Cosmetic Surgeon
+L5239	1530.7	2082.7	0	Vice Beach	Washington Island	Entertainment & Leisure		Void Gallery
+L477	-2147.0	-475.7	0	Vice City	Airport	Transport		Allied Air Hangar
+L1275	-2682.1	-83.9	0	Vice City	Airport	Businesses & Other	enterable	Autograph
+L1113	-2426.1	-111.4	0	Vice City	Airport	Transport		Autograph Flight Support Building
+L708	-2604.3	-74.8	0	Vice City	Airport	Transport		Autograph Hangar 1
+L216	-2508.1	-92.2	0	Vice City	Airport	Transport		Autograph Hangar 2
+L2436	-1884.3	-1524.1	0	Vice City	Airport	Industrial & Utilities	unconfirmed	Electric Substation
+L2431	-2896.3	-1325.9	0	Vice City	Airport	Transport		Hangars
+L1289	-2860.3	-273.3	0	Vice City	Airport	Transport		Runway
+L2433	-1895.8	-1555.3	0	Vice City	Airport	Businesses & Other		Service Gate
+L2460	-2881.7	-18.7	0	Vice City	Airport	Businesses & Other		VCAR
+L345	-2382.9	-775.3	0	Vice City	Airport	Transport		VCIA Control Tower
+L456	-3767.2	-462.0	0	Vice City	Airport	Nature & Landmarks		Vice City Sign
+L5010	-2525.6	610.2	0	Vice City	Balsero	Services		Buddy's Auto Scrap
+L3245	-1923.0	730.3	0	Vice City	Balsero	Transport		Docks
+L2396	-2243.9	287.8	0	Vice City	Balsero	Services	enterable	Lowballers Customs
+L2754	-2447.2	385.5	0	Vice City	Balsero	Entertainment & Leisure		Merlin's Palace Casino
+L1603	-2206.4	668.1	0	Vice City	Balsero	Transport		Railyard
+L184	-448.6	868.9	0	Vice City	Bayside	Homes & Apartments		Aida Towers
+L179	-467.1	1145.3	0	Vice City	Bayside	Homes & Apartments	enterable	Archipelago Apartments (N)
+L744	-435.9	1118.3	0	Vice City	Bayside	Homes & Apartments	enterable	Archipelago Apartments (S)
+L2495	-585.6	748.2	0	Vice City	Bayside	Transport	unconfirmed	Bus Loop?
+L1060	-517.1	812.3	0	Vice City	Bayside	Businesses & Other		Cospace
+L178	-396.9	1266.8	0	Vice City	Bayside	Homes & Apartments		Crescent Apartments
+L4789	-398.6	1304.0	0	Vice City	Bayside	Food & Drink		Filo Kitchen
+L186	-513.9	724.4	0	Vice City	Bayside	Entertainment & Leisure		Galina Ballet Opera House
+L182	-307.5	950.7	0	Vice City	Bayside	Homes & Apartments	enterable	Gemini Tower
+L436	-381.8	717.3	0	Vice City	Bayside	Entertainment & Leisure		Genesis Harlan Concert Hall
+L4790	-416.7	1334.3	0	Vice City	Bayside	Businesses & Other		Ortega Architects
+L437	-464.9	687.4	0	Vice City	Bayside	Nature & Landmarks		Palaestra Tower
+L486	-242.5	687.0	0	Vice City	Bayside	Entertainment & Leisure		Panos Plaza
+L181	-390.0	1066.8	0	Vice City	Bayside	Entertainment & Leisure		The Shore Club
+L185	-290.1	833.8	0	Vice City	Bayside	Hotels & Motels		The Sumerian
+L4788	-399.9	1254.8	0	Vice City	Bayside	Shops		Uncle Jack's Liquor
+L1670	-428.4	1636.1	0	Vice City	Crosstown	Shops	enterable	247 Supermarket
+L1671	-391.4	1622.1	0	Vice City	Crosstown	Businesses & Other		Al Dentes
+L1672	-446.7	1604.0	0	Vice City	Crosstown	Hotels & Motels		Allure Resort Services
+L1669	-411.1	1639.7	0	Vice City	Crosstown	Food & Drink	enterable	Bean Machine
+L1540	-624.2	718.1	0	Vice City	Crosstown	Homes & Apartments		Big House
+L1934	-358.5	1571.4	0	Vice City	Crosstown	Shops		Bruiser? Skate Shop
+L451	-634.4	1294.9	0	Vice City	Crosstown	Businesses & Other		Cappo Appliances
+L2377	-827.6	932.6	0	Vice City	Crosstown	Businesses & Other		Carnicero
+L490	-639.4	1490.0	0	Vice City	Crosstown	Businesses & Other		Going Spare
+L485	-511.7	1622.5	0	Vice City	Crosstown	Industrial & Utilities	unconfirmed	Goliath?
+L551	-705.1	778.2	0	Vice City	Crosstown	Emergency & Government		J.C. Anglin United States Courthouse
+L1933	-363.6	1560.6	0	Vice City	Crosstown	Shops		Josefina
+L493	-671.1	1372.1	0	Vice City	Crosstown	Industrial & Utilities		Kirkwood Distribution
+L495	-670.3	1347.1	0	Vice City	Crosstown	Industrial & Utilities		Kirkwood Distribution
+L1320	-658.9	1209.7	0	Vice City	Crosstown	Shops	enterable	Liquor Store
+L1690	-648.3	664.6	0	Vice City	Crosstown	Hotels & Motels		Marbelle Hotel
+L1689	-699.8	717.5	0	Vice City	Crosstown	Entertainment & Leisure		Melody Theater
+L613	-699.2	991.5	0	Vice City	Crosstown	Transport	enterable	Metro Station
+L1680	-612.5	1033.6	0	Vice City	Crosstown	Food & Drink		Neveah's Bakery & Cafe
+L2972	-494.7	1541.5	0	Vice City	Crosstown	Services	enterable	Nirvana Spa
+L1673	-458.2	1583.0	0	Vice City	Crosstown	Businesses & Other	enterable,unconfirmed	Orion K?
+L1675	-498.2	1520.1	0	Vice City	Crosstown	Hotels & Motels		Ozius Hotel
+L1932	-370.3	1549.4	0	Vice City	Crosstown	Shops	enterable	Perkins Deli
+L1937	-440.1	1521.2	0	Vice City	Crosstown	Nature & Landmarks		Pfister Design
+L2375	-870.0	972.5	0	Vice City	Crosstown	Shops	enterable	Rideout Customs
+L491	-661.6	1431.1	0	Vice City	Crosstown	Businesses & Other		Shunters
+L702	-561.9	1467.3	0	Vice City	Crosstown	Shops	enterable	Status Auto Imports
+L2376	-829.6	963.3	0	Vice City	Crosstown	Food & Drink		The Flamingrill
+L539	-660	1162.5	0	Vice City	Crosstown	Shops	enterable	Vice City Pawn
+L1646	-424.0	1593.3	0	Vice City	Crosstown	Shops	enterable	Vice City Shopping Plaza
+L449	-659.8	1273.5	0	Vice City	Crosstown	Businesses & Other		What's Cooking
+L553	-699.0	1143	0	Vice City	Crosstown	Gas Stations	unconfirmed	Xero Gas Station
+L5196	-223.3	2211.6	0	Vice City	Decor District	Businesses & Other		Aiongold
+L5170	-246.0	2318.5	0	Vice City	Decor District	Businesses & Other		Andrius
+L5189	-184.2	2268.8	0	Vice City	Decor District	Businesses & Other		Anna Ackles
+L5205	-341.1	2110.8	0	Vice City	Decor District	Businesses & Other		Bargueño
+L4690	-194.1	2121.4	0	Vice City	Decor District	Businesses & Other		Blaguers
+L5183	-284.5	2229.6	0	Vice City	Decor District	Businesses & Other		Blanc & Giroud
+L5200	-261.0	2171.4	0	Vice City	Decor District	Businesses & Other		Brandwagon
+L5154	-236.0	2066.2	0	Vice City	Decor District	Businesses & Other		Broker
+L3226	-325.3	2225.4	0	Vice City	Decor District	Businesses & Other		Bull
+L1110	-275.8	2303.4	0	Vice City	Decor District	Businesses & Other		Ca Ca
+L3302	-210.2	2234.8	0	Vice City	Decor District	Shops	enterable	Callus Footwear
+L5201	-284.5	2183.7	0	Vice City	Decor District	Food & Drink		Cazzotto Espresso Bar
+L5169	-216.8	2321.7	0	Vice City	Decor District	Businesses & Other		Cimicino
+L5202	-170.2	2118.5	0	Vice City	Decor District	Businesses & Other		Coil
+L5174	-323.2	2309.7	0	Vice City	Decor District	Businesses & Other		Coiro
+L3237	-320.0	2169.0	0	Vice City	Decor District	Shops		Creative Market
+L5203	-173.8	2160.0	0	Vice City	Decor District	Businesses & Other		Crespi Italia
+L5197	-212.6	2201.1	0	Vice City	Decor District	Businesses & Other		Crowex
+L5178	-322.0	2253.4	0	Vice City	Decor District	Businesses & Other		de Koch
+L5156	-178.2	2068.4	0	Vice City	Decor District	Businesses & Other		Del Perro
+L5191	-188.2	2236.1	0	Vice City	Decor District	Businesses & Other		Didiersachs
+L5158	-132.2	2130.0	0	Vice City	Decor District	Businesses & Other		Dimlit Designer Lighting
+L5155	-228.8	2039.4	0	Vice City	Decor District	Nature & Landmarks		Doodlesack Graphic Design
+L3744	-385.6	2175.0	0	Vice City	Decor District	Businesses & Other		Effete
+L3227	-346.3	2223.7	0	Vice City	Decor District	Shops	closed	Enema
+L2519	-424.9	2174.7	0	Vice City	Decor District	Entertainment & Leisure		Etna Gallery
+L5166	-189.0	2319.3	0	Vice City	Decor District	Businesses & Other		Eve Tanner
+L5224	-355.0	2061.9	0	Vice City	Decor District	Entertainment & Leisure		Fake Tunnel Mural
+L1504	-244.9	2211.5	0	Vice City	Decor District	Shops	enterable	Ferruccio Tucci
+L4695	-328.9	2116.4	0	Vice City	Decor District	Businesses & Other		Floozi
+L5193	-225.7	2234.1	0	Vice City	Decor District	Businesses & Other		Flying Bravo
+L2265	-336.2	2224.1	0	Vice City	Decor District	Shops		Fufu
+L5195	-234.0	2210.4	0	Vice City	Decor District	Businesses & Other		Gaulle
+L3115	-115.1	2025.8	0	Vice City	Decor District	Nature & Landmarks		Gimme All Your Oil
+L5181	-300.7	2228.2	0	Vice City	Decor District	Businesses & Other		Guido Zenitalia
+L5167	-199.7	2322.4	0	Vice City	Decor District	Businesses & Other		Gussét
+L5163	-153.7	2309.9	0	Vice City	Decor District	Businesses & Other		Hello Vice City
+L3365	-264.1	2032.5	0	Vice City	Decor District	Businesses & Other		Hivemind Behavioral Center
+L4687	-384.5	2127.3	0	Vice City	Decor District	Businesses & Other		Immaginazione Customized Italian Interiors
+L5162	-148.5	2274.6	0	Vice City	Decor District	Businesses & Other		Imogen's Whisper
+L3100	-235.4	2033.8	0	Vice City	Decor District	Homes & Apartments		In House
+L2518	-388.0	2201.7	0	Vice City	Decor District	Homes & Apartments		Infinity Tower
+L4691	-125.6	2181.6	0	Vice City	Decor District	Businesses & Other		Irradiate
+L5188	-210.2	2265.4	0	Vice City	Decor District	Businesses & Other		Judith Mantovani
+L5159	-135.8	2201.8	0	Vice City	Decor District	Shops		Kanu Kanu Furniture
+L5180	-296.8	2256.7	0	Vice City	Decor District	Businesses & Other		Kronos
+L5184	-270.3	2230.4	0	Vice City	Decor District	Businesses & Other		Le Chien
+L5164	-156.8	2325.6	0	Vice City	Decor District	Businesses & Other		Mangia Italian Dining
+L5208	-337.6	2082.6	0	Vice City	Decor District	Businesses & Other		Mezzasega
+L5210	-377.1	2104.2	0	Vice City	Decor District	Businesses & Other		Moretti Homes
+L1507	-202.9	2158.1	0	Vice City	Decor District	Nature & Landmarks		Mural
+L5175	-352.8	2304.3	0	Vice City	Decor District	Businesses & Other		Naxos
+L3747	-240.2	2172.3	0	Vice City	Decor District	Shops		Nola
+L5160	-136.9	2213.7	0	Vice City	Decor District	Businesses & Other		Novella
+L168	32.1	2224.0	0	Vice City	Decor District	Industrial & Utilities	unconfirmed,under-construction	Opulence
+L4693	-118.9	2075.6	0	Vice City	Decor District	Businesses & Other		Palazzo
+L5177	-331.9	2252.3	0	Vice City	Decor District	Businesses & Other		Pendulus
+L5179	-309.8	2255.8	0	Vice City	Decor District	Businesses & Other		Perseus
+L3359	-115.2	2103.6	0	Vice City	Decor District	Shops		Porcelain Boutique Bathrooms
+L5185	-286.0	2259.5	0	Vice City	Decor District	Businesses & Other		Quincy Biro
+L5172	-295.1	2307.7	0	Vice City	Decor District	Businesses & Other		Rimmers
+L5153	-246.4	2066.0	0	Vice City	Decor District	Businesses & Other		Ripley
+L5187	-226.2	2271.5	0	Vice City	Decor District	Businesses & Other		Rossi
+L2517	-342.1	2251.6	0	Vice City	Decor District	Shops	enterable	Roval
+L5152	-256.7	2066.3	0	Vice City	Decor District	Businesses & Other		Sand Castle
+L5212	-348.9	2212.7	0	Vice City	Decor District	Businesses & Other		Sebastian Dix
+L5190	-179.8	2236.5	0	Vice City	Decor District	Businesses & Other		Sessanta Nove
+L3745	-331.8	2308.9	0	Vice City	Decor District	Food & Drink		Sipster
+L5151	-263.6	2074.3	0	Vice City	Decor District	Businesses & Other		Slab
+L5206	-339.3	2093.7	0	Vice City	Decor District	Businesses & Other		Slinger
+L3360	-40.0	2019.9	0	Vice City	Decor District	Entertainment & Leisure		State Gallery
+L5165	-155.7	2347.3	0	Vice City	Decor District	Shops		Süperfluous Store
+L3303	-236.1	2320.1	0	Vice City	Decor District	Shops	enterable	This / That
+L5192	-198.1	2235.5	0	Vice City	Decor District	Businesses & Other		Tim Vapid
+L5168	-207.6	2322.8	0	Vice City	Decor District	Businesses & Other		TSLC
+L5194	-246.2	2228.7	0	Vice City	Decor District	Industrial & Utilities	under-construction	Têtes à Claques
+L4689	-236.5	2117.8	0	Vice City	Decor District	Emergency & Government		U.S. National Mail Service
+L5186	-249.9	2265.9	0	Vice City	Decor District	Industrial & Utilities	under-construction	Ushero
+L5176	-352.4	2254.9	0	Vice City	Decor District	Businesses & Other		Val-de-Grace
+L4696	-276.1	2260.3	0	Vice City	Decor District	Businesses & Other		Vangelico
+L4688	-427.8	2121.4	0	Vice City	Decor District	Services		Vice Decor District Optometrist
+L3746	-284.8	2307.0	0	Vice City	Decor District	Food & Drink		Vice Fine Art
+L5138	-193.9	2030.3	0	Vice City	Decor District	Entertainment & Leisure	enterable	Vice Noveltease
+L5204	-293.8	2102.5	0	Vice City	Decor District	Businesses & Other		Vontasha Cherie
+L5173	-312.0	2307.4	0	Vice City	Decor District	Businesses & Other		Wags to Riches
+L5207	-338.4	2088.0	0	Vice City	Decor District	Businesses & Other		Wendy Hart Liberty City
+L4686	-380.9	2092.0	0	Vice City	Decor District	Businesses & Other		Williams + Whittaker
+L5199	-249.1	2172.5	0	Vice City	Decor District	Businesses & Other		Winfrey Castiglione
+L5171	-256.7	2318.4	0	Vice City	Decor District	Food & Drink		WYWH Craft and Bakery
+L5157	-157.2	2080.6	0	Vice City	Decor District	Businesses & Other		Yeti
+L5198	-220.5	2191.5	0	Vice City	Decor District	Businesses & Other		Île de Stylo
+L205	-561.4	123.0	0	Vice City	Downtown	Homes & Apartments		Arcadia Towers (N)
+L706	-620.7	78.6	0	Vice City	Downtown	Homes & Apartments		Arcadia Towers (S)
+L226	-660.2	-601.9	0	Vice City	Downtown	Homes & Apartments	enterable	bam1 Condominiums
+L5217	-568.9	-174.8	0	Vice City	Downtown	Shops		Bartons Department Store
+L710	-475.8	316.0	0	Vice City	Downtown	Hotels & Motels		Break Inn
+L1997	-851.0	-115.5	0	Vice City	Downtown	Businesses & Other		CBA Independent
+L687	-488.6	-84.4	0	Vice City	Downtown	Hotels & Motels		Chariot Empire Suites
+L211	-895.5	57.1	0	Vice City	Downtown	Emergency & Government		Charles J. Trowell Center
+L569	-271.8	-500.7	0	Vice City	Downtown	Hotels & Motels	enterable	Clarissa Hotel
+L2904	-458.5	-340.2	0	Vice City	Downtown	Shops	enterable	Copyshop
+L2745	-524.8	-339.2	0	Vice City	Downtown	Businesses & Other	enterable	Diangelo
+L1698	-626.0	353.3	0	Vice City	Downtown	Transport	enterable	Downtown Metro Station
+L2281	-696.1	-164.2	0	Vice City	Downtown	Homes & Apartments		Driscoll Tower
+L2266	-418.8	-619.3	0	Vice City	Downtown	Homes & Apartments	enterable	Eclipse House
+L2292	-912.9	-247.6	0	Vice City	Downtown	Transport		Excavator Parking Lot
+L4882	-652.6	-614.5	0	Vice City	Downtown	Businesses & Other		Guilty
+L457	-823.0	-664.7	0	Vice City	Downtown	Hotels & Motels		Hamlet Renaissance
+L202	-886.3	313.3	0	Vice City	Downtown	Emergency & Government		Harrelson Building
+L221	-801.1	-433.7	0	Vice City	Downtown	Homes & Apartments	enterable	Heath Tower
+L204	-744.0	264.3	0	Vice City	Downtown	Emergency & Government		Kensinger Tower
+L525	-525.8	-292.9	0	Vice City	Downtown	Services		Leonida National Bank
+L523	-469.4	-242.3	0	Vice City	Downtown	Nature & Landmarks		Leonida Point
+L4682	-870.8	-630.5	0	Vice City	Downtown	Businesses & Other		Lexicon Center
+L913	-887.3	-138.1	0	Vice City	Downtown	Services		Limit HQ
+L1652	-537.5	198.2	0	Vice City	Downtown	Services		Lucretia Law Group
+L3228	-515.3	-470.2	0	Vice City	Downtown	Food & Drink	enterable	Mammacita's
+L208	-470.3	-303.3	0	Vice City	Downtown	Homes & Apartments	enterable	Megamundo
+L746	-410.8	-239.9	0	Vice City	Downtown	Transport	unconfirmed	Metro Station
+L720	-519.3	-4.4	0	Vice City	Downtown	Transport	enterable	Metro Station
+L1539	-850.8	-538.2	0	Vice City	Downtown	Homes & Apartments	enterable	Moon
+L524	-474.7	-167.7	0	Vice City	Downtown	Shops		New Quay Plaza
+L190	-679.5	482.7	0	Vice City	Downtown	Entertainment & Leisure	enterable	NINE1NINE
+L222	-491.2	-475.3	0	Vice City	Downtown	Businesses & Other	enterable	Piker Financial Center
+L225	-640.3	-458.5	0	Vice City	Downtown	Businesses & Other		PJ Putlin Baron
+L223	-572.6	-560.3	0	Vice City	Downtown	Hotels & Motels	enterable	Rico Huxley Hotels
+L3215	-506.8	-489.3	0	Vice City	Downtown	Food & Drink		Roasters Coffee Cafe
+L224	-398.9	-513.5	0	Vice City	Downtown	Businesses & Other	enterable	ShoreFront
+L824	-323.9	-152.4	0	Vice City	Downtown	Entertainment & Leisure	unconfirmed	Shoreline Park?
+L5216	-459.1	-218.1	0	Vice City	Downtown	Businesses & Other		Spicy Mermaid
+L522	-547	-25.1	0	Vice City	Downtown	Businesses & Other		Suburban
+L5218	-649.1	-111.8	0	Vice City	Downtown	Shops		Sun International Mall
+L188	-485.2	545.1	0	Vice City	Downtown	Hotels & Motels	unconfirmed	The Celtica Hotel?
+L4648	-911.2	137.9	0	Vice City	Downtown	Businesses & Other		The Edgy Veggie
+L2744	-468.8	-339.4	0	Vice City	Downtown	Businesses & Other		The Grain of Truth
+L556	-774.3	467.3	0	Vice City	Downtown	Entertainment & Leisure	enterable	The Vault
+L441	-557.2	768.6	0	Vice City	Downtown	Transport	enterable	Vice City Arts Center Metro Station
+L703	-1012.5	1421.7	0	Vice City	La Perle	Shops	enterable	Aline's Thrift Store
+L4787	-989.3	1405.1	0	Vice City	La Perle	Businesses & Other		Auntie's Place
+L3262	-1129.6	1199.3	0	Vice City	La Perle	Shops		Auto Shop
+L3781	-1010.9	1363.4	0	Vice City	La Perle	Services		Barbers Cut & Shave
+L3265	-1097.6	1202.8	0	Vice City	La Perle	Shops		Blessed Food Market
+L4906	-1046.6	1603.3	0	Vice City	La Perle	Food & Drink		Calypso's Crab House
+L409	-952.2	1554.2	0	Vice City	La Perle	Shops		Conch King
+L2823	-1303.6	1183.7	0	Vice City	La Perle	Shops		Defeeted-Fashion Boutik
+L2951	-1125.5	1266.4	0	Vice City	La Perle	Shops		Emmanuel's Auto Body Shop
+L2785	-782.7	1739.7	0	Vice City	La Perle	Emergency & Government		Fire Station
+L4657	-843.4	1712.6	0	Vice City	La Perle	Businesses & Other		Fwo A Botanica
+L2796	-1262.5	1197.9	0	Vice City	La Perle	Transport	unconfirmed	Janjak's Garage
+L418	-1171.4	1176.2	0	Vice City	La Perle	Shops		Jenniflore Bags-La Perle Coin Laundry
+L408	-941.8	1545	0	Vice City	La Perle	Shops	enterable	Jeudy's Food Depot
+L2808	-879.2	1678.7	0	Vice City	La Perle	Services		Junior's Storage & Shipping
+L3776	-1060.4	1382.6	0	Vice City	La Perle	Shops		Keekah's Furniture Store
+L2827	-1249.2	1228.7	0	Vice City	La Perle	Businesses & Other		Kerven's Building & Home Supply
+L3768	-1264.1	1172.9	0	Vice City	La Perle	Food & Drink		Leon's Wholesale Shoes-???-Keziah's Beauty Salon-Darnell's-Chez Lovelie Restaurant
+L3777	-1060.8	1420.9	0	Vice City	La Perle	Shops		Lokal Market
+L417	-1212.6	1177.5	0	Vice City	La Perle	Shops		Marie Jewelry Shop
+L3767	-1077.3	1239.7	0	Vice City	La Perle	Shops		Meli Melo Mini Market
+L2398	-1058.7	1401.9	0	Vice City	La Perle	Shops	enterable	Oma Ponya Tattoo-Matheo's Jewelry-Variety Store
+L3765	-1079.1	1264.2	0	Vice City	La Perle	Shops		Palmis Liquor
+L3782	-1011.0	1373.7	0	Vice City	La Perle	Services		Patrice Legal Service
+L2945	-1077.5	1136.8	0	Vice City	La Perle	Shops		Peterson's Autoshop
+L3780	-1010.8	1355.7	0	Vice City	La Perle	Shops		Prince Mini Market
+L3411	-959.2	1216.9	0	Vice City	La Perle	Businesses & Other		RES TRADE PAINT
+L3775	-1066.4	1354.1	0	Vice City	La Perle	Food & Drink		Restaurant Anel & Farah Market
+L3408	-999.4	1311.6	0	Vice City	La Perle	Services		Ricardo's Tires
+L2952	-1126.5	1220.9	0	Vice City	La Perle	Shops		Ronald's Auto Repair & Body Shop
+L4659	-616.7	1916.3	0	Vice City	La Perle	Shops		Ruth & Tamar's Market-Ewo A Botanica
+L3772	-1031.8	1225.2	0	Vice City	La Perle	Services		Saul's Transmission Specialist
+L419	-1054.3	1165.7	0	Vice City	La Perle	Shops		Simon's Tires
+L3774	-1067.1	1336.9	0	Vice City	La Perle	Shops		Ti Bibliyotek Bookstore
+L3779	-1009.1	1347.9	0	Vice City	La Perle	Shops		Tropical Thrift
+L2400	-1007.1	1496.9	0	Vice City	La Perle	Shops	enterable	Vetiver Minimarket
+L3770	-1112.2	1176.9	0	Vice City	La Perle	Shops		Vice City 99c Store
+L2947	-1042.2	1190.2	0	Vice City	La Perle	Services		Victor's Autocare
+L5233	-939.7	1268.1	0	Vice City	La Perle	Food & Drink		Vivaneau Seafood
+L3766	-1079.4	1226.4	0	Vice City	La Perle	Businesses & Other		Woz Kayen Botanica
+L2397	-1119.1	1320.3	0	Vice City	La Perle	Shops	enterable	Zenon's Pawn Shop
+L3409	-1021.1	1272.7	0	Vice City	La Perle	Shops		Ziggy's Auto Body Shop
+L2368	-1233.5	216.5	0	Vice City	Little Cuba	Food & Drink		Ajeja's Cafe
+L4663	-1216.5	89.0	0	Vice City	Little Cuba	Services		Backyard Barbers
+L2301	-1220.3	-4.4	0	Vice City	Little Cuba	Food & Drink		Café Coyote
+L745	-1163.5	110.7	0	Vice City	Little Cuba	Entertainment & Leisure		Calle Creativa
+L212	-1131.9	-39.2	0	Vice City	Little Cuba	Businesses & Other		El Gabeto Center
+L4667	-1182.2	118.3	0	Vice City	Little Cuba	Businesses & Other		El Gato
+L2325	-1144.3	214.2	0	Vice City	Little Cuba	Homes & Apartments		El Lado Soleado Condominiums
+L4669	-1182.7	102.8	0	Vice City	Little Cuba	Shops		El Lienzo Art Supplies
+L2824	-1166.9	16.9	0	Vice City	Little Cuba	Businesses & Other	enterable	El Rincón Notorio
+L1369	-1164.0	-119.0	0	Vice City	Little Cuba	Services	enterable	Euroform Automotive
+L3078	-1207.8	-41.7	0	Vice City	Little Cuba	Shops	enterable	Farmacia
+L4833	-1216.1	24.2	0	Vice City	Little Cuba	Businesses & Other		La Vaca Sabrush
+L4451	-1017.0	148.7	0	Vice City	Little Cuba	Food & Drink		Las Palomas Restaurant
+L3079	-1219.3	14.9	0	Vice City	Little Cuba	Shops	enterable	Little Cuba Souvenir Shop
+L4666	-1216.1	148.1	0	Vice City	Little Cuba	Businesses & Other		Little Cuba Visitors Center
+L3129	-1214.6	36.1	0	Vice City	Little Cuba	Entertainment & Leisure		Matador Park
+L3081	-1210.2	-128.5	0	Vice City	Little Cuba	Services		Riverbank
+L1773	-1283.9	394.3	0	Vice City	Little Cuba	Food & Drink	enterable,unconfirmed	Rosita's Cuban Cafe
+L4664	-1216.6	97.4	0	Vice City	Little Cuba	Businesses & Other		Sliders & Sneakers
+L4668	-1182.5	107.3	0	Vice City	Little Cuba	Services		Solana Beauty Salon
+L2302	-1225.6	65.5	0	Vice City	Little Cuba	Entertainment & Leisure		Spire Theatre
+L4670	-1182.5	63.8	0	Vice City	Little Cuba	Businesses & Other		The Bandana
+L4665	-1216.5	105.5	0	Vice City	Little Cuba	Food & Drink		Yuma's Restaurant
+L1353	-1705.4	-816.8	0	Vice City	Other	Hotels & Motels		Banner Hotel & Spa
+L1092	-1575.5	-653.0	0	Vice City	Other	Transport		Bus Parking Lot
+L1061	-505.7	-675.1	0	Vice City	Other	Transport		Catalan Boulevard Bridge
+L4462	-1725.7	-1687.4	0	Vice City	Other	Nature & Landmarks		Elysian Creek
+L2444	-1793.9	-506.9	0	Vice City	Other	Food & Drink	unconfirmed	Gator's Piano Bar?
+L704	-1787.4	-483.8	0	Vice City	Other	Businesses & Other	unconfirmed	Judith's?
+L192	-1325.4	712.8	0	Vice City	Other	Homes & Apartments	enterable	Parlor Apartments Rockridge
+L4463	-1363.1	-2404.9	0	Vice City	Other	Nature & Landmarks		Payo Canal
+L432	284.7	246.5	0	Vice City	Other	Transport		Port Vice City Tunnel
+L671	-284.1	158.7	0	Vice City	Other	Shops	enterable	Shoreline Market
+L346	-3935.8	-360.5	0	Vice City	Other	Nature & Landmarks		Three Toe Lake
+L3131	-1216.5	82.4	0	Vice City	Other	Shops	enterable	Vape & Smoke Shop
+L634	-1265.6	-224.0	0	Vice City	Other	Nature & Landmarks		Vice City River
+L565	-1753.8	-506.5	0	Vice City	Other	Hotels & Motels	enterable	X Hotel
+L2445	-1737.0	-461.0	0	Vice City	Other	Hotels & Motels		X Hotel Parking Lot
+L3786	-1193.9	-1742.1	0	Vice City	Peacock Bay	Services		Au Courant Unisex Hair Salon
+L1962	-1102.0	-1600.0	0	Vice City	Peacock Bay	Homes & Apartments		Bayview Apartments
+L3417	-844.1	-2069.7	0	Vice City	Peacock Bay	Food & Drink		Bull & Buck Steakhouse
+L1910	-1187.6	-1752.6	0	Vice City	Peacock Bay	Food & Drink		Convincing Korean BBQ
+L1908	-1199.1	-1692.4	0	Vice City	Peacock Bay	Businesses & Other		Dark & Stormy
+L1909	-1204.2	-1723.5	0	Vice City	Peacock Bay	Shops	enterable	Donovan Banks & Co.
+L3145	-1253.4	-1506.0	0	Vice City	Peacock Bay	Transport	enterable	Metro Station
+L253	-1360.1	-2172.7	0	Vice City	Peacock Bay	Homes & Apartments		Peacock Bay Luxury Condominiums
+L1718	-1317.6	-1910.5	0	Vice City	Peacock Bay	Food & Drink		Pompano Bistro
+L907	-958.5	-2187.7	0	Vice City	Peacock Bay	Emergency & Government		Vice City Hall
+L2018	-1026.4	-2676.2	0	Vice City	Peacock Estates	Homes & Apartments		Gil Reynold's Residence
+L1480	511.3	-649.4	0	Vice City	Port	Transport		Tunnel Entrance
+L2953	-1077.2	1086.4	0	Vice City	Rockridge	Homes & Apartments	unconfirmed	3 Alta Street Apartments
+L1091	-1246.3	636.6	0	Vice City	Rockridge	Shops	enterable,unconfirmed	Ammu-Nation?
+L2831	-1202.9	1120.2	0	Vice City	Rockridge	Services		Andre's Auto Repairs
+L2833	-1260.4	1118.0	0	Vice City	Rockridge	Shops		Aniela Fashions
+L3138	-1083.7	796.6	0	Vice City	Rockridge	Services		Bailey's Bail Bonds
+L1098	-1376.9	782.4	0	Vice City	Rockridge	Food & Drink	enterable	Bite
+L1099	-1378.7	795.6	0	Vice City	Rockridge	Shops	enterable	Bump & Grind
+L677	-1356.8	784.5	0	Vice City	Rockridge	Shops		Cipher Mall
+L1101	-1359.7	801.6	0	Vice City	Rockridge	Shops	enterable	Core Software
+L2950	-1248.6	1003.8	0	Vice City	Rockridge	Food & Drink		Cornerback Sports Bar & Grill
+L2828	-1275.2	1052.0	0	Vice City	Rockridge	Food & Drink		Dannel Bakery & Cafe-Lisette's Food Store
+L1130	-1390.4	835.8	0	Vice City	Rockridge	Shops		Diaz Dollar Store-J&M Multi Services-Liquor
+L1405	-1217.0	1053.1	0	Vice City	Rockridge	Shops		Discount Pharmacy
+L3769	-1084.7	1027.2	0	Vice City	Rockridge	Businesses & Other		Double Cross Rehabilitation Center
+L2595	-1257.4	627.1	0	Vice City	Rockridge	Businesses & Other		Drift Auto Parts
+L2849	-1126.4	1116.5	0	Vice City	Rockridge	Services		Duke's Iron Boxing Gym
+L3139	-1100.8	724.0	0	Vice City	Rockridge	Services		Emilio's Auto Center
+L1096	-1219.5	1117.8	0	Vice City	Rockridge	Shops		Fabiola's
+L196	-1605.6	1038.3	0	Vice City	Rockridge	Entertainment & Leisure		Fleeca Field
+L197	-1531.5	1178.1	0	Vice City	Rockridge	Transport	enterable	Fleeca Field Metro Station
+L448	-1393.0	1082.2	0	Vice City	Rockridge	Transport		Fleeca Field Parking Garage
+L2748	-1242.1	630.9	0	Vice City	Rockridge	Services		Fuentes Travel
+L2506	-1290.6	603.0	0	Vice City	Rockridge	Emergency & Government		Go Postal
+L3758	-1216.5	678.0	0	Vice City	Rockridge	Services		Grasshook Tattoo
+L1100	-1370.9	802.4	0	Vice City	Rockridge	Shops	enterable	Harmon & Fenix
+L577	-1504.7	890.8	0	Vice City	Rockridge	Emergency & Government		Harper Simmons Legal Services
+L2832	-1182.4	1121.5	0	Vice City	Rockridge	Food & Drink		Hookah Lounge-Cell Center-Tattoo-Money Shift
+L2759	-1154.9	1015.4	0	Vice City	Rockridge	Businesses & Other		Joyeria Empenos
+L3759	-1208.2	685.9	0	Vice City	Rockridge	Food & Drink		La Madre Cafeteria
+L195	-1312.0	918.9	0	Vice City	Rockridge	Food & Drink		Lou's Restaurant
+L1710	-1165.6	1123.9	0	Vice City	Rockridge	Businesses & Other		Paraiso de los Jugos
+L3771	-1165.4	1108.0	0	Vice City	Rockridge	Shops		Pawn Shop White Sand Jewelry
+L3002	-1339.0	521.7	0	Vice City	Rockridge	Businesses & Other		Peewees
+L2850	-1197.5	1065.3	0	Vice City	Rockridge	Businesses & Other		quokka
+L3762	-1409.0	833.8	0	Vice City	Rockridge	Businesses & Other		Rewind Video
+L199	-1385.8	740.2	0	Vice City	Rockridge	Emergency & Government		Rockridge Blood Center
+L2848	-1109.6	1121.8	0	Vice City	Rockridge	Businesses & Other		Shoot-Out Recording Studio
+L1102	-1347.4	801.4	0	Vice City	Rockridge	Shops	enterable	ShoreFront
+L2847	-1115.4	1081.0	0	Vice City	Rockridge	Shops	unconfirmed	Smoke Records
+L3263	-1276.8	1119.8	0	Vice City	Rockridge	Businesses & Other		Sunrise
+L3141	-1133.7	736.6	0	Vice City	Rockridge	Businesses & Other		Superior Auto Parts
+L2961	-1190.2	989.5	0	Vice City	Rockridge	Shops		Synergy Plaza
+L801	-1292.9	911.9	0	Vice City	Rockridge	Industrial & Utilities		The All American Thrift Store
+L2829	-1260.7	1057.7	0	Vice City	Rockridge	Food & Drink		The Juice Jam-El Chavalo
+L2949	-1246.9	971.0	0	Vice City	Rockridge	Businesses & Other		Ticket Time
+L200	-1420.4	589.7	0	Vice City	Rockridge	Industrial & Utilities		Vanaro Shipping Terminal
+L3136	-1237.9	601.9	0	Vice City	Rockridge	Shops		VCA Motorsports
+L193	-1323.0	636.9	0	Vice City	Rockridge	Homes & Apartments	enterable	Venture Apartments
+L683	-1245.8	1116.9	0	Vice City	Rockridge	Shops		Vice Business Solutions
+L2787	-1278.5	913.6	0	Vice City	Rockridge	Businesses & Other		Vice City Community Arts Project
+L2747	-1252.1	641.9	0	Vice City	Rockridge	Shops	enterable	Vice City Gun & Pawn
+L2760	-1052.9	912.1	0	Vice City	Rockridge	Emergency & Government	unconfirmed	Vice City Hospital
+L2758	-1151.9	1003.9	0	Vice City	Rockridge	Services	closed	Video Forever
+L1097	-1176.5	1070.5	0	Vice City	Rockridge	Emergency & Government		Wellbeing Medical Center
+L608	-1305.1	993.9	0	Vice City	Rockridge	Gas Stations		Xero Gas Station
+L2757	-1153.8	1010.1	0	Vice City	Rockridge	Shops	closed,enterable	Zeke's Gadgets
+L2423	-1680.1	-695.5	0	Vice City	Salton	Transport		Banner Parking Garage
+L2343	-1260.5	-747.1	0	Vice City	Salton	Services		Betsy's Laundry Service
+L2471	-1922.5	29.7	0	Vice City	Salton	Hotels & Motels		Break Inn
+L2591	-1472.5	-153.3	0	Vice City	Salton	Transport	unconfirmed	Bus Station
+L2276	-1400.2	-1107.5	0	Vice City	Salton	Transport		Car Park
+L1743	-1382.8	-990.0	0	Vice City	Salton	Businesses & Other		Church
+L2313	-1550.5	98.8	0	Vice City	Salton	Emergency & Government		City of Vice Fire Rescue Station
+L3060	-1490.0	-1325.3	0	Vice City	Salton	Shops		Coconut Thrift Store
+L460	-2108.2	4.0	0	Vice City	Salton	Hotels & Motels		Congress Inn
+L2311	-1510.8	154.6	0	Vice City	Salton	Industrial & Utilities		DJB Shipyard
+L4871	-1565.0	-90.6	0	Vice City	Salton	Shops		Food Mart
+L2428	-1609.9	-994.3	0	Vice City	Salton	Businesses & Other		G. Hanson
+L511	-645.0	1173.4	0	Vice City	Salton	Entertainment & Leisure	unconfirmed	Hoodwinks Bar
+L4873	-1284.2	-883.0	0	Vice City	Salton	Businesses & Other		Lucky Plucker
+L3148	-2212.0	141.0	0	Vice City	Salton	Transport		Metro Mover Station
+L2351	-1357.6	-685.7	0	Vice City	Salton	Businesses & Other		Partytown USA
+L1009	-1448.1	-606.2	0	Vice City	Salton	Shops	enterable	Pawn Shop
+L2541	-1762.3	101.4	0	Vice City	Salton	Entertainment & Leisure		Ride & Glide
+L1708	-1214.3	-482.8	0	Vice City	Salton	Homes & Apartments	unconfirmed	SR International Warehouse
+L2557	-1713.2	-104.9	0	Vice City	Salton	Services		Superior Rent-A-Car
+L218	-1555.4	-291.0	0	Vice City	Salton	Transport	enterable	VCIA Metro Mover Station
+L3147	-1531.3	-238.9	0	Vice City	Salton	Transport	enterable	VCIA Metro Station
+L3146	-1506.5	-222.6	0	Vice City	Salton	Transport	enterable	VCIA Train Station
+L2344	-1275.3	-712.8	0	Vice City	Salton	Shops		Vice City Megamart
+L2559	-1558.4	-65.3	0	Vice City	Salton	Gas Stations		Xero Gas Station
+L438	23.7	128.0	0	Vice City	Shoreline	Entertainment & Leisure		Dock Ring
+L187	-306.9	451.0	0	Vice City	Shoreline	Entertainment & Leisure	enterable	Sahara Arena
+L883	-332.7	-328.4	0	Vice City	Shoreline	Nature & Landmarks	unconfirmed	Sculpture
+L440	-106.1	-9.6	0	Vice City	Shoreline	Entertainment & Leisure		V-Rock Café
+L567	-132.5	153.5	0	Vice City	Shoreline	Transport		Vice City Marina
+L2361	-1679.7	-2092.4	0	Vice City	Southside	Shops	enterable	A1 Fashions
+L1587	-1716.5	-2289.4	0	Vice City	Southside	Emergency & Government		Brooks Health Care
+L2451	-1968.5	-1929.3	0	Vice City	Southside	Services		Cash For Scrap Scrapyard
+L1745	-1762.9	-2514.4	0	Vice City	Southside	Food & Drink	enterable	Chacey's
+L1750	-1921.9	-1982.9	0	Vice City	Southside	Businesses & Other		Church
+L1598	-1828.7	-2443.2	0	Vice City	Southside	Shops	enterable	Gator Plaza
+L2452	-1953.1	-2581.5	0	Vice City	Southside	Shops		Gator Plaza Sign
+L1596	-1963.6	-2256.1	0	Vice City	Southside	Businesses & Other		Juicy Joes
+L2360	-1685.2	-2099.9	0	Vice City	Southside	Shops	enterable	Mami's Grocery Market
+L1599	-1631.7	-1750.6	0	Vice City	Southside	Shops	enterable	Marlin Motors
+L1609	-2037.1	-2207.7	0	Vice City	Southside	Businesses & Other		Mattress Madness
+L1608	-2064.1	-2109.7	0	Vice City	Southside	Shops	enterable,unconfirmed	Motorcycle Customs Shop?
+L1382	-1652.2	-2373.1	0	Vice City	Southside	Food & Drink	enterable	Peewees
+L1491	-1714.1	-1826.0	0	Vice City	Southside	Shops		PTT YOUNGIN$ Illegal Goods Store
+L1605	-2021.8	-2055.0	0	Vice City	Southside	Industrial & Utilities	closed,enterable	Schlott Construction
+L1622	-1943.6	-2482.6	0	Vice City	Southside	Businesses & Other	enterable	Spender's
+L1590	-1662.5	-2085.6	0	Vice City	Southside	Shops	enterable	Strip Mall
+L4781	-1606.4	-1873.5	0	Vice City	Southside	Shops		Ubermacht Dealership
+L1610	-1987.5	-2339.1	0	Vice City	Southside	Shops		Vapid Dealership
+L1043	-1558.5	-1630.9	0	Vice City	Southside	Shops	enterable	Wholesale Furniture Outlet
+L1601	-2099.1	-2004.0	0	Vice City	Southside	Emergency & Government		WLC Community Centre
+L175	-480.2	1716.8	0	Vice City	Stockyard	Shops		Archez
+L5146	-343.8	1894.8	0	Vice City	Stockyard	Shops		Arrest Records
+L701	-324.9	1657.4	0	Vice City	Stockyard	Businesses & Other	unconfirmed	Avis
+L482	-349.8	1776.9	0	Vice City	Stockyard	Shops		Bao Hound
+L5148	-338.1	1907.3	0	Vice City	Stockyard	Businesses & Other		Behind Bars
+L1659	-356.4	1839.0	0	Vice City	Stockyard	Shops	enterable	Block Books
+L1379	-369.9	1742.9	0	Vice City	Stockyard	Businesses & Other		Bohemia
+L2634	-288.4	1966.9	0	Vice City	Stockyard	Businesses & Other		Creps Inc.
+L1724	-419.1	1723.0	0	Vice City	Stockyard	Businesses & Other		Deadzombie
+L1482	-378.6	1839.6	0	Vice City	Stockyard	Services	enterable	Electric Fang Tattoo
+L1725	-425.6	1709.5	0	Vice City	Stockyard	Businesses & Other		Evoke
+L5140	-348.8	1715.8	0	Vice City	Stockyard	Food & Drink		Fresco
+L478	-436.6	1695.7	0	Vice City	Stockyard	Shops		Glamour Clothing
+L5147	-339.2	1901.4	0	Vice City	Stockyard	Businesses & Other		Hurricane
+L1661	-270.1	1831.6	0	Vice City	Stockyard	Shops	enterable	Iron & Oak
+L1660	-356.4	1881.6	0	Vice City	Stockyard	Businesses & Other		Lârss & Elbö
+L1108	-468.9	1709.6	0	Vice City	Stockyard	Shops		Marco Wholesale Footwear
+L2629	-359.2	1657.6	0	Vice City	Stockyard	Food & Drink		Meltdown Grilled Cheese
+L5150	-333.9	1923.8	0	Vice City	Stockyard	Businesses & Other		Palate Events Catering
+L1655	-367.6	1839.7	0	Vice City	Stockyard	Entertainment & Leisure		Redford Gallery
+L5149	-337.7	1914.4	0	Vice City	Stockyard	Food & Drink		Rosa's Cocktail Bar
+L5139	-387.3	1722.0	0	Vice City	Stockyard	Businesses & Other		Rulo
+L5145	-309.5	1838.5	0	Vice City	Stockyard	Food & Drink		Spiral Cafe
+L1488	-343.3	1770.6	0	Vice City	Stockyard	Shops	enterable	Stock 305
+L2402	-241.5	1953.8	0	Vice City	Stockyard	Services	enterable	Stockyard Speedshop
+L2630	-294.6	1757.8	0	Vice City	Stockyard	Businesses & Other		Stockyard Walls
+L1709	-386.3	1840.0	0	Vice City	Stockyard	Entertainment & Leisure		The Hub Gallery
+L2631	-283.5	1743.1	0	Vice City	Stockyard	Businesses & Other		The Stockyard Collective
+L1781	-381.0	1669.1	0	Vice City	Stockyard	Shops		Vice Vinyl
+L4785	-348.7	1654.9	0	Vice City	Stockyard	Businesses & Other		Wonderland
+L228	-650.2	-804.1	0	Vice City	Tequesta	Homes & Apartments	enterable	Aurum Condominiums
+L4874	-1039.1	-963.4	0	Vice City	Tequesta	Businesses & Other		Basix
+L4672	-812.7	-899.8	0	Vice City	Tequesta	Businesses & Other		Bed Head
+L982	-902.3	-1060.0	0	Vice City	Tequesta	Food & Drink		Cafe Carraway
+L3213	-934.4	-1169.4	0	Vice City	Tequesta	Food & Drink		Cafe Sorrento
+L4877	-674.5	-791.6	0	Vice City	Tequesta	Food & Drink		Café Figaroa
+L242	-1194.2	-1410.4	0	Vice City	Tequesta	Homes & Apartments		Eternity Apartments
+L3210	-981.7	-1321.8	0	Vice City	Tequesta	Businesses & Other		Extremadura
+L526	-628.7	-929.9	0	Vice City	Tequesta	Shops	enterable	Fenestra Plaza
+L3217	-613.4	-878.9	0	Vice City	Tequesta	Shops	unconfirmed	Fenestra Plaza?
+L2585	-803.4	-1218.1	0	Vice City	Tequesta	Transport		Fircroft Capital Garage
+L4869	-945.5	-1088.0	0	Vice City	Tequesta	Services		Fleeca
+L4878	-1073.8	-1358.0	0	Vice City	Tequesta	Food & Drink		Full Plate Brasserie
+L240	-1060.5	-1312.5	0	Vice City	Tequesta	Hotels & Motels		Grand Majestic Aparthotel
+L1714	-955.1	-1510.5	0	Vice City	Tequesta	Emergency & Government		Harrison B. Copeland Community Center
+L4679	-1013.0	-887.2	0	Vice City	Tequesta	Businesses & Other		Hobbs Milford
+L241	-1000.9	-1383.6	0	Vice City	Tequesta	Businesses & Other		International Online Unlimited
+L501	-1111.8	-1461.7	0	Vice City	Tequesta	Services		Lombank
+L4884	-862.3	-511.1	0	Vice City	Tequesta	Businesses & Other		Mending Touch
+L2492	-825.8	-811.2	0	Vice City	Tequesta	Transport	enterable	Metro Station
+L4868	-901.9	-1089.2	0	Vice City	Tequesta	Food & Drink		Mezzasega Espresso
+L4879	-1176.5	-1441.7	0	Vice City	Tequesta	Businesses & Other		Mugaku
+L461	-867.3	-812.3	0	Vice City	Tequesta	Homes & Apartments	enterable	Neo Paloma Apartments
+L4675	-841.5	-983.8	0	Vice City	Tequesta	Food & Drink		Neptune Garden Restaurant
+L236	-837.9	-1298.1	0	Vice City	Tequesta	Hotels & Motels		One Stracathro Tower
+L4880	-880.9	-1305.6	0	Vice City	Tequesta	Hotels & Motels		Opium Nights Hotel
+L233	-757.9	-1257.9	0	Vice City	Tequesta	Hotels & Motels		Penny Haus
+L5134	-755.3	-876.6	0	Vice City	Tequesta	Nature & Landmarks		Pixel Fountain
+L4866	-919.0	-1040.0	0	Vice City	Tequesta	Shops		Plush
+L3325	-912.0	-1017.0	0	Vice City	Tequesta	Shops	enterable	Podium Sports
+L232	-797.6	-1125.9	0	Vice City	Tequesta	Businesses & Other		Sahara
+L4875	-848.6	-892.3	0	Vice City	Tequesta	Businesses & Other		Saul's Dry Cleaning
+L459	-558.7	-865.5	0	Vice City	Tequesta	Emergency & Government		Shaw Community Hall
+L3324	-886.6	-1033.8	0	Vice City	Tequesta	Shops	enterable	Slinger
+L4876	-640.2	-775.5	0	Vice City	Tequesta	Businesses & Other		Slippery Tipple
+L4867	-918.5	-1067.9	0	Vice City	Tequesta	Food & Drink		Tasty Temaki
+L2861	-681.9	-839.8	0	Vice City	Tequesta	Shops	enterable	Tech Point
+L747	-962.1	-841.0	0	Vice City	Tequesta	Nature & Landmarks		Temple Parks Offices
+L4030	-913.8	-1517.3	0	Vice City	Tequesta	Businesses & Other		Tequesta Community Outreach Project
+L2879	-833.1	-1465.0	0	Vice City	Tequesta	Businesses & Other		Tequesta East
+L227	-732.7	-779.1	0	Vice City	Tequesta	Nature & Landmarks	enterable	Tequesta on the Water
+L1257	-898.5	-1213.7	0	Vice City	Tequesta	Transport	enterable	Tequesta Station
+L458	-466.3	-824.1	0	Vice City	Tequesta	Hotels & Motels	enterable	Tequesta Tides Hotel & Spa
+L245	-841.6	-1545.7	0	Vice City	Tequesta	Homes & Apartments		The Borough Condominiums
+L4883	-850.8	-513.3	0	Vice City	Tequesta	Entertainment & Leisure		The Moorhouse Gallery
+L1123	-567.8	-728.7	0	Vice City	Tequesta	Businesses & Other	enterable	The Place
+L3057	-1152.9	-928.5	0	Vice City	Tequesta	Hotels & Motels		Velvet Palm Executive Motel
+L1954	-1252.6	-1412.4	0	Vice City	Tequesta	Emergency & Government		Vice City Police Department
+L4674	-858.6	-935.0	0	Vice City	Tequesta	Businesses & Other		Vice Framers
+L231	-1039.9	-1009.0	0	Vice City	Tequesta	Homes & Apartments	enterable	Vice Seven Condominiums
+L2859	-1015.7	-999.7	0	Vice City	Tequesta	Services	enterable	Vice Seven Condominiums Gym
+L229	-752.7	-991.3	0	Vice City	Tequesta	Homes & Apartments	enterable,unconfirmed	Vice Tower?
+L131	-5.0	-958.3	0	Vice City	Tequesta Retreat	Homes & Apartments	enterable,unconfirmed	Pegassi Residences North Tower
+L130	48.5	-1081.4	0	Vice City	Tequesta Retreat	Homes & Apartments	enterable,unconfirmed	Pegassi Residences South Tower
+L383	-144.0	-906.1	0	Vice City	Tequesta Retreat	Homes & Apartments	unconfirmed,under-construction	Pegassi Residences West Tower
+L540	-459.8	-1097.4	0	Vice City	Tequesta Retreat	Transport		Tequesta Retreat Bridge
+L630	-352.3	-1302.5	0	Vice City	Tequesta Retreat	Entertainment & Leisure		Tequesta Retreat Park
