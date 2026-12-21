@@ -3,7 +3,7 @@
 </p>
 <p align="center">
   <a href="https://github.com/33noah3/nModMenu/releases/latest"><img alt="Version v1.0" src="https://img.shields.io/github/v/release/33noah3/nModMenu?style=for-the-badge&amp;label=Version&amp;color=e4167a"></a>
-  <a href="https://github.com/33noah3/nModMenu/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/33noah3/nModMenu/total?style=for-the-badge&amp;label=Downloads&amp;color=2ea44f"></a>
+  <a href="https://github.com/33noah3/nModMenu/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/33noah3/nModMenu/total?style=for-the-badge&amp;label=Downloads&amp;color=2ea44f&amp;v=2"></a>
   <img alt="GTA VI build 1.0.2.1" src="https://img.shields.io/badge/Build-1.0.2.1-a64a95?style=for-the-badge">
 </p>
 
