@@ -2162,14 +2162,13 @@ Game state unknown	Spielzustand unbekannt
 Story progress will change, press Enter again	Story-Fortschritt ändert sich, Enter erneut drücken
 Backing up	Sicherung läuft
 Backup failed	Sicherung fehlgeschlagen
-Queued	In Warteschlange
 Jump accepted	Sprung angenommen
 Offered in story	In der Story angeboten
 Not started	Nicht gestartet
 Story controller not ready	Story-Steuerung nicht bereit
 Wait after the last mission	Nach der letzten Mission warten
 Newer ViceHook required	Neueres ViceHook nötig
-Not available on this game build	Auf diesem Spielstand nicht verfügbar
+Not available on this game build	Mit dieser Spielversion nicht verfügbar
 Story script fault, restart the game	Story-Skriptfehler, Spiel neu starten
 Cannot hold saves	Speichern lässt sich nicht anhalten
 Autosave running	Autospeichern läuft
