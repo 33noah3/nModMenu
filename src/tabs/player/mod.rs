@@ -787,7 +787,7 @@ pub const ROWS: [(&str, &str); ROW_COUNT] = [
     ("VestsClothing", "Vests & Gilets"),
     ("BodyArmorClothing", "Body Armor"),
     ("HeadphonesClothing", "Headphones"),
-    ("StayOnVehicles", "Stay on Vehicles"),
+    ("StayOnVehicles", "No Ragdoll on Vehicles"),
 ];
 
 const HEALTH_ROWS: [usize; 13] = [
@@ -6980,8 +6980,8 @@ mod tests {
         for lang in Language::ALL {
             let label = tr(lang, ROWS[i].1);
             match lang {
-                Language::En => assert_eq!(label, "Stay on Vehicles"),
-                Language::De => assert_eq!(label, "Auf Fahrzeugen stehen bleiben"),
+                Language::En => assert_eq!(label, "No Ragdoll on Vehicles"),
+                Language::De => assert_eq!(label, "Kein Umfallen auf Fahrzeugen"),
                 _ => assert!(!label.is_empty() && label != ROWS[i].1),
             }
         }
