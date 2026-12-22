@@ -34,9 +34,10 @@ pub const UPDATE_LABEL: &str = "New update available";
 const MAX_RESPONSE_BYTES: usize = 1024 * 1024;
 const MAX_TAG_LEN: usize = 32;
 const CHECK_DELAY: Duration = Duration::from_secs(5);
-const RECHECK_INTERVAL: Duration = Duration::from_secs(15);
+// GitHub allows 60 anonymous requests per hour and IP address.
+const RECHECK_INTERVAL: Duration = Duration::from_secs(60 * 60);
 const LOG_REPEAT_INTERVAL: Duration = Duration::from_secs(15 * 60);
-// Connect ~4.5s; resolve+connect+send+receive worst case 14.5s <= 15s.
+// Connect ~4.5s; resolve+connect+send+receive worst case 14.5s.
 const RESOLVE_TIMEOUT_MS: i32 = 3_000;
 const CONNECT_TIMEOUT_MS: i32 = 4_500;
 const SEND_TIMEOUT_MS: i32 = 3_500;
@@ -484,7 +485,15 @@ pub struct UpdateState {
 }
 
 impl UpdateState {
+    /// A failed recheck keeps an update that was already found.
     pub fn apply(&mut self, outcome: CheckOutcome) {
+        let failed = matches!(
+            outcome,
+            CheckOutcome::RateLimited | CheckOutcome::Offline | CheckOutcome::Invalid
+        );
+        if failed && self.banner_tag().is_some() {
+            return;
+        }
         self.outcome = Some(outcome);
     }
 
@@ -567,7 +576,7 @@ pub fn on_session_start() {
 }
 
 /// Non-blocking scheduler tick; call from the UI loop. Spawns at most one
-/// background WinHTTP check per session and never more than once per 15s.
+/// background WinHTTP check at a time and never more than one per hour.
 pub fn poll_background() {
     let now = Instant::now();
     let should_spawn = {
@@ -1066,8 +1075,15 @@ mod tests {
         }
         state.apply(CheckOutcome::UpdateAvailable { tag: "v1.1.1".into() });
         assert_eq!(state.banner_tag(), Some("v1.1.1"));
-        state.apply(CheckOutcome::Offline);
-        assert_eq!(state.banner_tag(), None, "later failure clears banner");
+        for failure in [CheckOutcome::Offline, CheckOutcome::RateLimited, CheckOutcome::Invalid] {
+            state.apply(failure);
+            assert_eq!(state.banner_tag(), Some("v1.1.1"), "failed recheck keeps the banner");
+        }
+        for gone in [CheckOutcome::UpToDate, CheckOutcome::NotFound] {
+            state.apply(CheckOutcome::UpdateAvailable { tag: "v1.1.1".into() });
+            state.apply(gone);
+            assert_eq!(state.banner_tag(), None, "a definite answer clears the banner");
+        }
         state.apply(CheckOutcome::UpdateAvailable { tag: "bad tag/evil".into() });
         assert_eq!(state.banner_tag(), None, "invalid tag never banners");
     }
@@ -1079,8 +1095,8 @@ mod tests {
         assert!(should_check(start + Duration::from_secs(5), start, None, false));
         assert!(!should_check(start + Duration::from_secs(5), start, None, true));
         let last = start + Duration::from_secs(5);
-        assert!(!should_check(last + Duration::from_secs(14), start, Some(last), false));
-        assert!(should_check(last + Duration::from_secs(15), start, Some(last), false));
+        assert!(!should_check(last + Duration::from_secs(60 * 60 - 1), start, Some(last), false));
+        assert!(should_check(last + Duration::from_secs(60 * 60), start, Some(last), false));
     }
 
     #[test]
