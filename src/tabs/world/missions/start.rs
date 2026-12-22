@@ -132,11 +132,13 @@ pub struct Starter {
     faulted: bool,
     /// Save bits ViceHook reported waiting while held.
     held: u32,
+    /// The last line written to the log: an identical one is not written again.
+    last_log: Option<String>,
 }
 
 impl Starter {
     pub const fn new() -> Self {
-        Self { phase: Phase::Idle, confirm: Confirm::new(), token: 0, mission: 0, status: None, faulted: false, held: 0 }
+        Self { phase: Phase::Idle, confirm: Confirm::new(), token: 0, mission: 0, status: None, faulted: false, held: 0, last_log: None }
     }
 
     pub fn status_for(&self, mission: usize) -> Option<Status> {
@@ -151,13 +153,25 @@ impl Starter {
         self.faulted
     }
 
+    /// Writes a log line unless it repeats the previous one (pressing Start again
+    /// with the same refusal would otherwise fill the log).
+    fn note(&mut self, env: &dyn Env, line: String) {
+        if self.last_log.as_deref() != Some(line.as_str()) {
+            env.log(line.clone());
+            self.last_log = Some(line);
+        }
+    }
+
     fn set(&mut self, env: &dyn Env, status: Status, step: &str, result: &str, reason: &str) {
         let m = &MISSIONS[self.mission];
         self.status = Some((self.mission, status));
-        env.log(format!(
-            "missions: start mission={:#010X} node={:#010X} step={step} result={result} reason={reason}",
-            m.title_key, m.node
-        ));
+        self.note(
+            env,
+            format!(
+                "missions: start mission={:#010X} node={:#010X} step={step} result={result} reason={reason}",
+                m.title_key, m.node
+            ),
+        );
     }
 
     /// Ends the start: saves go (the held ones are forgotten only when `drop`).
@@ -227,7 +241,7 @@ impl Starter {
                     Ok(()) => {
                         self.token += 1;
                         self.phase = Phase::Backing { token: self.token, since: now };
-                        env.log(format!("missions: start step=hold result=ok reason=waiting_saves={:#X}", self.held));
+                        self.note(env, format!("missions: start step=hold result=ok reason=waiting_saves={:#X}", self.held));
                         env.begin_backup(self.token);
                     }
                     Err(Refusal::SaveInProgress | Refusal::AutosaveRunning) if now.saturating_sub(since) <= HOLD_WAIT_MS => {
@@ -252,10 +266,13 @@ impl Starter {
                     Some(Err(e)) => self.finish(env, Status::BackupFailed, "backup", "failed", &e, false),
                     Some(Ok(rel)) => {
                         let m = &MISSIONS[self.mission];
-                        env.log(format!(
-                            "missions: start mission={:#010X} node={:#010X} step=backup result=ok reason={rel}",
-                            m.title_key, m.node
-                        ));
+                        self.note(
+                            env,
+                            format!(
+                                "missions: start mission={:#010X} node={:#010X} step=backup result=ok reason={rel}",
+                                m.title_key, m.node
+                            ),
+                        );
                         self.after_backup(env, now);
                     }
                 }
@@ -801,6 +818,46 @@ mod tests {
         f.snap.set(good());
         s.press(&f, 1);
         assert_eq!((s.status_for(1), f.holds.get()), (Some(Status::Armed), 0));
+    }
+
+    #[test]
+    fn repeated_identical_refusals_are_logged_once_and_a_new_reason_again() {
+        let (mut s, f) = (Starter::new(), Fake::new());
+        let mut snap = good();
+        snap.cooldown = Some(true);
+        f.snap.set(snap);
+        for _ in 0..10 {
+            s.press(&f, 0);
+        }
+        assert_eq!(f.log.borrow().len(), 1, "{:?}", f.log.borrow());
+        assert!(f.log.borrow()[0].contains("step=guard result=refused reason=Cooldown"));
+        // Another reason is a change: logged. So is another mission.
+        snap.cooldown = Some(false);
+        snap.cutscene = Some(true);
+        f.snap.set(snap);
+        s.press(&f, 0);
+        s.press(&f, 0);
+        assert_eq!(f.log.borrow().len(), 2);
+        s.press(&f, 1);
+        assert_eq!(f.log.borrow().len(), 3);
+        // Missing ViceHook repeats just as often and is also written once.
+        let (mut s, f) = (Starter::new(), Fake::new());
+        f.avail.set(Avail::NeedsViceHook);
+        for _ in 0..10 {
+            s.press(&f, 0);
+        }
+        assert_eq!(f.log.borrow().len(), 1);
+        // The same refusal again after other steps ran is written again.
+        let (mut s, f) = (Starter::new(), Fake::new());
+        let mut snap = good();
+        snap.cooldown = Some(true);
+        f.snap.set(snap);
+        s.press(&f, 0);
+        f.snap.set(good());
+        s.press(&f, 0); // armed
+        f.snap.set(snap);
+        s.press(&f, 0);
+        assert_eq!(f.log.borrow().len(), 3);
     }
 
     #[test]

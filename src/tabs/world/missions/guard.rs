@@ -82,7 +82,8 @@ impl Refusal {
             Self::SaveInProgress => "Saving in progress",
             Self::AutosaveRunning => "Autosave running",
             Self::ControllerNotReady => "Story controller not ready",
-            Self::Cooldown => "Wait after the last mission",
+            // Base of the live "Ready in N s" status (see `facts::countdown_text`).
+            Self::Cooldown => "Ready in",
             Self::Unknown => "Game state unknown",
         }
     }
@@ -102,11 +103,11 @@ pub fn check(s: &Snapshot) -> Result<(), Refusal> {
         (s.save_in_progress, Refusal::SaveInProgress),
         (s.autosave_running, Refusal::AutosaveRunning),
     ];
-    // Facts that can only refuse as their own reason; unknown still refuses.
-    for (v, ok, why) in [(s.controller_ready, true, Refusal::ControllerNotReady), (s.cooldown, false, Refusal::Cooldown)] {
-        if v != Some(ok) {
-            return Err(if v.is_none() { Refusal::Unknown } else { why });
-        }
+    // Can only refuse as its own reason; unknown still refuses.
+    match s.controller_ready {
+        Some(true) => {}
+        Some(false) => return Err(Refusal::ControllerNotReady),
+        None => return Err(Refusal::Unknown),
     }
     for (v, why) in bad {
         match v {
@@ -116,8 +117,14 @@ pub fn check(s: &Snapshot) -> Result<(), Refusal> {
         }
     }
     match s.right_protagonist {
-        Some(true) => Ok(()),
-        Some(false) => Err(Refusal::WrongProtagonist),
+        Some(true) => {}
+        Some(false) => return Err(Refusal::WrongProtagonist),
+        None => return Err(Refusal::Unknown),
+    }
+    // Last: a mission, cutscene or load shows as such before a countdown does.
+    match s.cooldown {
+        Some(false) => Ok(()),
+        Some(true) => Err(Refusal::Cooldown),
         None => Err(Refusal::Unknown),
     }
 }
@@ -185,6 +192,20 @@ mod tests {
         let mut s = good();
         s.layout_ok = None;
         assert_eq!(check(&s), Err(Refusal::Layout));
+    }
+    #[test]
+    fn the_wait_is_reported_last_so_other_reasons_show_first() {
+        let mut s = good();
+        s.cooldown = Some(true);
+        assert_eq!(check(&s), Err(Refusal::Cooldown));
+        s.mission_active = Some(true);
+        assert_eq!(check(&s), Err(Refusal::MissionActive));
+        s.mission_active = Some(false);
+        s.right_protagonist = Some(false);
+        assert_eq!(check(&s), Err(Refusal::WrongProtagonist));
+        s.right_protagonist = Some(true);
+        s.controller_ready = Some(false);
+        assert_eq!(check(&s), Err(Refusal::ControllerNotReady));
     }
     #[test]
     fn refusal_texts_are_distinct() {

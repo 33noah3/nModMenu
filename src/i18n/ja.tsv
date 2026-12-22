@@ -1839,7 +1839,7 @@ Jump accepted	ジャンプを受理
 Offered in story	ストーリーで提示
 Not started	未開始
 Story controller not ready	ストーリー制御の準備未完了
-Wait after the last mission	直前のミッション後は待機
+Ready in	あと
 Newer ViceHook required	新しいViceHookが必要
 Not available on this game build	このゲームビルドでは利用不可
 Story script fault, restart the game	ストーリースクリプトの障害、ゲームを再起動

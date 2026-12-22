@@ -4,11 +4,17 @@
 //! marked; every other part of the menu works without any of this.
 use std::{
     ffi::{CString, c_char, c_int},
-    sync::OnceLock,
+    sync::{
+        OnceLock,
+        atomic::{AtomicU8, Ordering},
+    },
 };
 use windows::{
-    Win32::{Foundation::HMODULE, System::LibraryLoader::GetProcAddress},
-    core::s,
+    Win32::{
+        Foundation::HMODULE,
+        System::LibraryLoader::{GetModuleHandleW, GetProcAddress},
+    },
+    core::{s, w},
 };
 
 /// `holdGameSaves` answer when neither save native could be hooked (or off the script thread).
@@ -112,6 +118,25 @@ struct Table {
 }
 
 static TABLE: OnceLock<Option<Table>> = OnceLock::new();
+
+/// 0 not looked up yet, 1 the loaded ViceHook has `flowRun`, 2 it has not.
+static INSTALLED: AtomicU8 = AtomicU8::new(0);
+
+/// The loaded ViceHook has the story exports. One cheap lookup, kept for the
+/// session once ViceHook is loaded. It lets
+/// the menu watch the mission flag before any Missions page was ever opened.
+pub fn installed() -> bool {
+    match INSTALLED.load(Ordering::Relaxed) {
+        0 => {
+            // No ViceHook module yet: ask again next time (nothing is cached).
+            let Ok(m) = (unsafe { GetModuleHandleW(w!("ViceHook.dll")) }) else { return false };
+            let found = unsafe { GetProcAddress(m, s!("flowRun")) }.is_some();
+            INSTALLED.store(if found { 1 } else { 2 }, Ordering::Relaxed);
+            found
+        }
+        v => v == 1,
+    }
+}
 
 /// Looks the exports up once, when ViceHook attaches. Missing ones are normal.
 pub fn init(vh: HMODULE) {

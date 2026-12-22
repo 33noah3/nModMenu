@@ -105,6 +105,9 @@ static ON_PAGE: AtomicBool = AtomicBool::new(false);
 static OPEN: AtomicBool = AtomicBool::new(false);
 static FACTS_LOGGED: AtomicBool = AtomicBool::new(false);
 static LAST_SAMPLE: AtomicU64 = AtomicU64::new(0);
+static LAST_WATCH: AtomicU64 = AtomicU64::new(0);
+/// The mission flag is watched this often on every page and with the menu closed.
+const WATCH_MS: u64 = 1000;
 /// Guard facts and ViceHook availability are read at most this often (never per frame).
 const SAMPLE_MS: u64 = 500;
 /// Active story nodes (a heap search in ViceHook) are read this often while a page is open.
@@ -145,8 +148,16 @@ fn selected() -> Option<usize> {
     Some(SELECTED.load(Ordering::Relaxed)).filter(|&i| i < MISSIONS.len())
 }
 
-fn status_for(i: usize) -> Option<&'static str> {
-    starter().status_for(i).map(|s| s.text())
+/// Status value: the stored result of the last Start press, or the live wait
+/// ("Ready in 12 s") while the 30 s pause runs. Nothing once the wait is over.
+fn status_for(i: usize) -> Option<String> {
+    let stored = starter().status_for(i);
+    match stored {
+        Some(start::Status::Refused(guard::Refusal::Cooldown)) => facts::cooldown_text(live::now_ms()),
+        Some(s) => Some(s.text().to_string()),
+        None if start_ready() => facts::cooldown_text(live::now_ms()),
+        None => None,
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -212,7 +223,7 @@ pub fn row_view(p: usize, r: usize) -> RowView {
             Detail::Title => info("Mission", m.map_or("None", |m| m.title)),
             Detail::Chapter => info("Chapter", format!("Chapter {}", m.and_then(|m| m.chapter).unwrap_or(0))),
             Detail::Start => RowView::new("Start Mission", Widget::Action { verb: "Start" }, start_ready()),
-            Detail::Status => info("Status", selected().and_then(status_for).unwrap_or("")),
+            Detail::Status => info("Status", selected().and_then(status_for).unwrap_or_default()),
             Detail::Story => info("Story", selected().and_then(story_text).unwrap_or("")),
         };
     }
@@ -280,6 +291,10 @@ pub fn press(m: &mut Menu, p: usize, key: u32) {
 /// per frame) and the running start.
 pub fn tick() {
     let now = live::now_ms();
+    watch_flag(now, &|| {
+        probe::verify_flag_layout();
+        probe::live_flag()
+    });
     let running = starter().running();
     if !(OPEN.load(Ordering::Relaxed) || running) {
         return;
@@ -287,6 +302,7 @@ pub fn tick() {
     if now.saturating_sub(LAST_SAMPLE.load(Ordering::Relaxed)) >= SAMPLE_MS && !running {
         // While a start runs it asks for what it needs itself (fewer heap searches).
         LAST_SAMPLE.store(now, Ordering::Relaxed);
+        LAST_WATCH.store(now, Ordering::Relaxed); // the sample reads the flag too
         let ready = check_avail() == Avail::Ready;
         let snap = facts::sample(now);
         if !FACTS_LOGGED.swap(true, Ordering::Relaxed) {
@@ -299,6 +315,18 @@ pub fn tick() {
         }
     }
     starter().tick(&live::Live::real());
+}
+
+/// Feeds the 30 s pause from the flag byte alone, about once a second, whatever
+/// page is open (or none). `read` is two small reads of the game's memory (code
+/// check and the byte); no natives, no snapshot, no thread. Without a verified
+/// layout it yields nothing, which restarts the pause (fail closed).
+fn watch_flag(now: u64, read: &dyn Fn() -> Option<u8>) {
+    if now.saturating_sub(LAST_WATCH.load(Ordering::Relaxed)) < WATCH_MS {
+        return;
+    }
+    LAST_WATCH.store(now, Ordering::Relaxed);
+    facts::observe_flag(now, read());
 }
 
 /// ViceHook attached: look up its story exports (all optional).
@@ -316,9 +344,10 @@ pub fn unload() {
 }
 
 /// The World tab needs the script fiber while a Missions page is open or a
-/// start is running.
+/// start is running, and from the game's start when the loaded ViceHook can
+/// start missions at all: the mission flag is watched meanwhile (see `watch_flag`).
 pub fn wants_fiber() -> bool {
-    OPEN.load(Ordering::Relaxed) || starter().running()
+    OPEN.load(Ordering::Relaxed) || starter().running() || vh::installed()
 }
 
 /// Called on every menu refresh: one read-only probe per opening of the page.
@@ -426,6 +455,84 @@ mod tests {
         unload();
         *starter() = start::Starter::new();
         AVAIL.store(0, Ordering::Relaxed);
+    }
+
+    fn fresh_watch() {
+        facts::reset_for_test();
+        LAST_WATCH.store(0, Ordering::Relaxed);
+        OPEN.store(false, Ordering::Relaxed);
+    }
+
+    #[test]
+    fn the_flag_is_watched_once_a_second_with_no_page_open() {
+        use std::cell::Cell;
+        let _g = TEST_LOCK.lock().unwrap();
+        fresh_watch();
+        let reads = Cell::new(0u32);
+        let off = || {
+            reads.set(reads.get() + 1);
+            Some(0u8)
+        };
+        let t0 = 1_000_000;
+        // A fiber tick every 100 ms for 31 s: one read per second, nothing else.
+        for k in 0..=310 {
+            watch_flag(t0 + k * 100, &off);
+        }
+        assert_eq!(reads.get(), 32);
+        assert!(!OPEN.load(Ordering::Relaxed) && !starter().running());
+        // The wait ran down in the background: 30 s after the first look it is over.
+        assert_eq!(facts::cooldown_text(t0 + 100), Some("Ready in 30 s".into()));
+        assert_eq!(facts::cooldown_text(t0 + 20_000), Some("Ready in 10 s".into()));
+        assert_eq!(facts::cooldown_text(t0 + 30_000), None);
+        // A mission seen restarts it when it ends; no countdown while it runs.
+        let on = || Some(1u8);
+        watch_flag(t0 + 32_000, &on);
+        assert_eq!(facts::cooldown_text(t0 + 32_500), None);
+        watch_flag(t0 + 33_000, &off);
+        assert_eq!(facts::cooldown_text(t0 + 33_000), Some("Ready in 30 s".into()));
+        // Seen again every second, it runs out 30 s after the end.
+        for k in 34..=63 {
+            watch_flag(t0 + k * 1000, &off);
+        }
+        assert_eq!(facts::cooldown_text(t0 + 62_999), Some("Ready in 1 s".into()));
+        assert_eq!(facts::cooldown_text(t0 + 63_000), None);
+        // A blind gap (no ticks for more than 3 s) starts it over; so does an unreadable flag.
+        watch_flag(t0 + 70_000, &off);
+        assert_eq!(facts::cooldown_text(t0 + 70_000), Some("Ready in 30 s".into()));
+        let unknown = || None;
+        watch_flag(t0 + 71_000, &off);
+        watch_flag(t0 + 72_000, &unknown);
+        assert_eq!(facts::cooldown_text(t0 + 72_000), None);
+        watch_flag(t0 + 73_000, &off);
+        assert_eq!(facts::cooldown_text(t0 + 73_000), Some("Ready in 30 s".into()));
+        fresh_watch();
+    }
+
+    #[test]
+    fn status_shows_the_live_wait_and_returns_to_normal_by_itself() {
+        let _g = TEST_LOCK.lock().unwrap();
+        fresh_watch();
+        *starter() = start::Starter::new();
+        // Start possible: a wait that runs shows as the Status value, no press needed.
+        AVAIL.store(Avail::Ready as u8 + 1, Ordering::Relaxed);
+        SELECTED.store(1, Ordering::Relaxed);
+        let now = live::now_ms();
+        facts::note_jump(now);
+        let text = status_for(1).expect("wait is shown");
+        assert!(text.starts_with("Ready in ") && text.ends_with(" s"), "{text}");
+        assert!(details().contains(&Detail::Status));
+        assert_eq!(row_view(MISSION_PAGE, 3).label, "Status");
+        // No wait running (the countdown running out is covered by `facts::cooldown_text`
+        // above): the row is gone again by itself.
+        facts::reset_for_test();
+        assert_eq!(status_for(1), None);
+        assert!(!details().contains(&Detail::Status));
+        // A refusal for the wait stores no text of its own: it is the live countdown.
+        facts::note_jump(live::now_ms());
+        assert!(status_for(1).is_some());
+        AVAIL.store(0, Ordering::Relaxed);
+        assert_eq!(status_for(1), None);
+        facts::reset_for_test();
     }
 
     #[test]
@@ -550,7 +657,7 @@ mod tests {
             "Missions", "Mission", "Chapter", "Other Missions", "Active Mission", "Start Mission", "Status",
             "Active", "None", "Unknown", "Start", "Press Enter again", "Story", "Offered", "Start failed",
             "Started", "Story progress will change, press Enter again", "Backing up", "Backup failed",
-            "Jump accepted", "Offered in story", "Not started",
+            "Jump accepted", "Offered in story", "Not started", "Ready in",
         ]
         .map(String::from)
         .into();

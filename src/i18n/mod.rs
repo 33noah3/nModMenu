@@ -295,6 +295,14 @@ fn split_numeric_suffix(source: &str) -> Option<(&str, &str)> {
     {
         return Some((base, &source[base.len()..]));
     }
+    // A count of seconds: "Ready in 12 s".
+    if let Some(head) = source.strip_suffix(" s")
+        && let Some((base, digits)) = head.rsplit_once(' ')
+        && !digits.is_empty()
+        && digits.chars().all(|c| c.is_ascii_digit())
+    {
+        return Some((base, &source[base.len()..]));
+    }
     if let Some(open) = source.rfind(" (") {
         let tail = &source[open..];
         if tail.ends_with(')') {
@@ -548,6 +556,8 @@ mod tests {
         assert_eq!(tr_text(Language::De, "Location 3"), "Ort 3");
         assert_eq!(tr_text(Language::Ja, "Dismiss All (2)"), "すべて解散 (2)");
         assert_eq!(tr_text(Language::De, "Muzzle 1"), "Mündung 1");
+        assert_eq!(tr_text(Language::De, "Ready in 12 s"), "Bereit in 12 s");
+        assert_eq!(tr_text(Language::En, "Ready in 12 s"), "Ready in 12 s");
         assert_eq!(tr_text(Language::En, "Location 3"), "Location 3");
         assert_eq!(tr_text(Language::De, "New feature 7"), "New feature 7");
         assert_eq!(tr_text(Language::De, "Rename Preset 1"), "Umbenennen Preset 1");

@@ -294,6 +294,18 @@ pub fn layout_verified() -> Option<bool> {
     }
 }
 
+/// The cheap half of the probe: just the flag code bytes, once. Lets the
+/// background flag watch start without the table scan; a mismatch is final until
+/// the full probe (page opened) says otherwise. No-op without a base or once known.
+pub fn verify_flag_layout() {
+    let base = BASE.load(Ordering::Acquire);
+    if base == 0 || LAYOUT.load(Ordering::Acquire) != 0 {
+        return;
+    }
+    let ok = flag_layout_ok(&Live, base);
+    let _ = LAYOUT.compare_exchange(0, if ok { 1 } else { 2 }, Ordering::AcqRel, Ordering::Acquire);
+}
+
 /// Current mission flag; one guarded byte read, only after the layout check passed.
 pub fn live_flag() -> Option<u8> {
     let base = BASE.load(Ordering::Acquire);
@@ -304,6 +316,25 @@ pub fn live_flag() -> Option<u8> {
 pub(super) mod tests {
     use super::*;
     use std::collections::BTreeMap;
+
+    /// The background watch is two small reads of the game's memory per second;
+    /// timed here on an ordinary buffer (run with --nocapture to see the figure).
+    #[test]
+    fn flag_read_cost_is_tiny() {
+        let buf = vec![0u8; 4096];
+        let at = buf.as_ptr() as usize;
+        let start = std::time::Instant::now();
+        let mut ok = 0u32;
+        for _ in 0..20_000 {
+            let mut code = vec![0u8; FLAG_CODE.len()];
+            let mut b = [0u8; 1];
+            ok += u32::from(Live.read(at, &mut code) && Live.read(at + 64, &mut b));
+        }
+        let per = start.elapsed().as_nanos() / 20_000;
+        println!("flag watch: {per} ns per observation (2 reads), {ok} ok");
+        assert_eq!(ok, 20_000);
+        assert!(per < 200_000, "{per} ns");
+    }
 
     /// Synthetic address space: sparse byte map.
     #[derive(Default)]

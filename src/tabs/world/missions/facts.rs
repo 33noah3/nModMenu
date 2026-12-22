@@ -86,6 +86,27 @@ impl Quiet {
     pub fn cooling(&self, now: u64) -> Option<bool> {
         Some(self.quiet_since.is_none_or(|q| now.saturating_sub(q) < COOLDOWN_MS))
     }
+    /// Time left of a running wait; `None` when it is over or no wait is running
+    /// (flag active or unknown, nothing observed yet).
+    pub fn remaining(&self, now: u64) -> Option<u64> {
+        let left = COOLDOWN_MS.saturating_sub(now.saturating_sub(self.quiet_since?));
+        (left > 0).then_some(left)
+    }
+}
+
+/// "Ready in 12 s": whole seconds, rounded up so it never reads 0 while the wait
+/// still runs. `None` once nothing is left. (i18n splits the " N s" suffix.)
+pub fn countdown_text(left_ms: u64) -> Option<String> {
+    (left_ms > 0).then(|| format!("Ready in {} s", left_ms.div_ceil(1000)))
+}
+
+/// The mission flag byte as the guard fact: unreadable or odd values are unknown.
+fn flag_active(flag: Option<u8>) -> Option<bool> {
+    match flag {
+        Some(0) => Some(false),
+        Some(1) => Some(true),
+        _ => None,
+    }
 }
 
 /// `Some(true)` if any is true, `Some(false)` if all are false, else unknown.
@@ -109,11 +130,7 @@ pub fn read(
     quiet: &mut Quiet,
     now: u64,
 ) -> Snapshot {
-    let mission_active = match mission_flag {
-        Some(0) => Some(false),
-        Some(1) => Some(true),
-        _ => None,
-    };
+    let mission_active = flag_active(mission_flag);
     quiet.observe(now, mission_active);
     let ped = n.player_ped();
     let player_down = ped.and_then(|p| {
@@ -164,6 +181,23 @@ pub fn sample(now: u64) -> Snapshot {
     c.snap = snap;
     c.at = Some(now);
     snap
+}
+
+/// Background watch: only the flag byte feeds the cooldown (no natives, no
+/// snapshot), so a closed menu or another page keeps the history gap-free.
+pub fn observe_flag(now: u64, flag: Option<u8>) {
+    CACHE.lock().unwrap_or_else(|e| e.into_inner()).quiet.observe(now, flag_active(flag));
+}
+
+/// Live countdown text while the wait runs, else `None`.
+pub fn cooldown_text(now: u64) -> Option<String> {
+    let left = CACHE.lock().unwrap_or_else(|e| e.into_inner()).quiet.remaining(now)?;
+    countdown_text(left)
+}
+
+#[cfg(test)]
+pub(super) fn reset_for_test() {
+    *CACHE.lock().unwrap_or_else(|e| e.into_inner()) = Cache { snap: Snapshot::EMPTY, at: None, quiet: Quiet::new() };
 }
 
 /// The last sample while it is fresh, else everything unknown.
@@ -322,6 +356,53 @@ mod tests {
         let mut q = quiet_for(31_000);
         q.restart(31_500);
         assert_eq!(q.cooling(32_000), Some(true));
+    }
+
+    #[test]
+    fn countdown_rounds_up_and_never_reads_zero_while_waiting() {
+        for (ms, want) in [(30_000, Some("Ready in 30 s")), (29_999, Some("Ready in 30 s")), (29_000, Some("Ready in 29 s")), (1_001, Some("Ready in 2 s")), (1_000, Some("Ready in 1 s")), (1, Some("Ready in 1 s")), (0, None)] {
+            assert_eq!(countdown_text(ms).as_deref(), want, "{ms}");
+        }
+        // The text and the guard agree to the millisecond.
+        let q = quiet_for(0);
+        for now in [0, 1, 15_000, 29_999, 30_000, 45_000] {
+            assert_eq!(q.remaining(now).is_some(), q.cooling(now) == Some(true), "{now}");
+        }
+        assert_eq!(q.remaining(0), Some(COOLDOWN_MS));
+        assert_eq!(q.remaining(1), Some(COOLDOWN_MS - 1));
+        assert_eq!(q.remaining(COOLDOWN_MS), None);
+        // No wait running when the flag is up, unknown, or was never seen.
+        let mut q = Quiet::new();
+        assert_eq!(q.remaining(0), None);
+        q.observe(0, Some(true));
+        assert_eq!(q.remaining(1), None);
+        q.observe(1000, None);
+        assert_eq!(q.remaining(1001), None);
+    }
+
+    #[test]
+    fn a_flag_watched_in_the_background_makes_start_ready_at_once() {
+        // Observed once a second with no page open for 31 s: nothing left to wait.
+        let mut q = Quiet::new();
+        for t in (0..=31_000).step_by(1000) {
+            q.observe(t, flag_active(Some(0)));
+        }
+        let s = read(&calm(), Some(true), Some(0), false, &mut q, 31_500);
+        assert_eq!(s.cooldown, Some(false));
+        assert_eq!(super::super::guard::check(&s), Ok(()));
+        // The same moment with a mission seen 10 s ago is still waiting.
+        q.observe(32_000, flag_active(Some(1)));
+        for t in (33_000..=42_000).step_by(1000) {
+            q.observe(t, flag_active(Some(0)));
+        }
+        let s = read(&calm(), Some(true), Some(0), false, &mut q, 43_000);
+        assert_eq!(super::super::guard::check(&s), Err(super::super::guard::Refusal::Cooldown));
+        assert_eq!(q.remaining(43_000), Some(COOLDOWN_MS - 10_000));
+        // An unreadable flag refuses, as an odd byte does.
+        assert_eq!(flag_active(None), None);
+        assert_eq!(flag_active(Some(2)), None);
+        let s = read(&calm(), Some(true), None, false, &mut q, 80_000);
+        assert_eq!(super::super::guard::check(&s), Err(super::super::guard::Refusal::Unknown));
     }
 
     #[test]
