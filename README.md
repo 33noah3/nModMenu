@@ -2,7 +2,7 @@
   <img src="docs/screenshots/banner.jpg" width="760" alt="nModMenu">
 </p>
 <p align="center">
-  <a href="https://github.com/33noah3/nModMenu/releases/latest"><img alt="Version v1.2" src="https://img.shields.io/github/v/release/33noah3/nModMenu?style=for-the-badge&amp;label=Version&amp;color=e4167a"></a>
+  <a href="https://github.com/33noah3/nModMenu/releases/latest"><img alt="Version v1.2.1" src="https://img.shields.io/github/v/release/33noah3/nModMenu?style=for-the-badge&amp;label=Version&amp;color=e4167a"></a>
   <a href="https://github.com/33noah3/nModMenu/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/33noah3/nModMenu/total?style=for-the-badge&amp;label=Downloads&amp;color=2ea44f&amp;v=2"></a>
   <img alt="GTA VI build 1.0.2.1" src="https://img.shields.io/badge/Build-1.0.2.1-a64a95?style=for-the-badge">
 </p>
@@ -138,7 +138,7 @@ Pick from 17 languages, adjust menu size and remap keybinds. Snapshot your setup
 
 ## Download and installation
 
-[Download nModMenu v1.2](https://github.com/33noah3/nModMenu/releases/tag/v1.2) · [All releases](https://github.com/33noah3/nModMenu/releases)
+[Download nModMenu v1.2.1](https://github.com/33noah3/nModMenu/releases/tag/v1.2.1) · [All releases](https://github.com/33noah3/nModMenu/releases)
 
 **Requirements** — Windows 10 or 11 x64, GTA VI Xbox Series / GDK build 1.0.2.1 and a compatible Windows runtime with native mods enabled. The release ZIP includes ViceHook 0.29.2.
 
