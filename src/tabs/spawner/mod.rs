@@ -404,6 +404,21 @@ mod tests {
     #[test]
     fn representative_names() {
         for (name, label) in [
+            ("prop_am_clutter_wall_01a", "Wall Clutter"),
+            ("prop_am_clutter_desk_04a", "Desk Clutter #5"),
+            ("prop_am_clutter_workshop_02a", "Workshop Clutter"),
+            ("prop_am_tool_trolley_01a", "Tool Trolley"),
+            ("prop_am_conv_food_tin_pack_01c", "Food Tin Pack"),
+            ("prop_am_drinkable_soft_drink_01a", "Soft Drink"),
+            ("a_m_x_kl_boatpop_mixed_mixed_mid_00", "Boater (Male)"),
+            ("a_f_o_beach_00", "Beachgoer (Female)"),
+            ("a_f_x_aa_beachpop_swim_mixed_low_00", "Beachgoer Swimwear (Female)"),
+            ("a_f_x_aa_touristbeachpop_mixed_mixed_high_00", "Beach Tourist (Female)"),
+            ("a_m_y_aa_touristeuro_nightlife_mixed_mid_00", "European Tourist (Male)"),
+            ("a_f_x_aa_touristgeneral_mixed_mixed_high_00", "Tourist (Female) #4"),
+            ("a_f_o_ca_touristsnowbird_mixed_mixed_mid_00", "Snowbird Tourist (Female)"),
+            ("a_f_x_aa_vagrantshirtless_mixed_mixed_low_00", "Shirtless Wanderer (Female)"),
+            ("s_m_x_aa_junkyardstaffrural_00", "Rural Junkyard Staff (Male)"),
             ("a_c_goosecanada_01", "Canada Goose"),
             ("crb_eagle_bald_m_01", "Bald Eagle (Male) #2"),
             ("crf_barracuda_great_m_00", "Great Barracuda (Male)"),
@@ -430,11 +445,11 @@ mod tests {
             ("s_f_x_bv_policeambient_00", "Police Officer (Female)"),
             ("s_f_x_aa_airlineattendant_00", "Airline Attendant (Female)"),
             ("s_f_x_yh_yhotelstaffconcierge_00", "Hotel Concierge (Female)"),
-            ("a_f_o_aa_touristinternational_swim_mixed_mid_00", "Tourist International Swim (Female)"),
+            ("a_f_o_aa_touristinternational_swim_mixed_mid_00", "International Tourist (Female)"),
             ("a_f_x_aa_mountainbiker_sport_mixed_mid_00", "Mountain Biker Sport (Female)"),
             ("s_f_x_aa_baristacuban_00", "Cuban Barista (Female)"),
-            ("ie_gsshp_f_00", "Encounter Gsshp (Female)"),
-            ("m_air_beach_f_00", "Beach - Air (Female)"),
+            ("ie_gsshp_f_00", "Encounter Extra Gsshp (Female)"),
+            ("m_air_beach_f_00", "Extra - Beach Air (Female)"),
             ("a_c_alligator_01", "Alligator"),
         ] {
             let id = TAB.decode_row("Spawner", name).unwrap();

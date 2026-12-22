@@ -150,6 +150,15 @@ MailSack NewsBox GrowBags BigBall SubPuzzle SodaCans CarParts AirWater CoatRack 
 DrugSub FlipFlop VegLabel GoldCoin KeyLock DeepEyes TikiMan TurfBale PlateTree AjaxGym RiceCity
 XeroGas TowZone ExitRamp LaneEnd DropOff DriveIn CableTie FireHose MitreSaw HighRise BusOnly
 OneWay WrongWay NoTrucks CarusoQuay DeepRoots AdamsOlson BallLobber ParkSign FoodTray DogBowl
+DoorLock OldLady OilDrum BreadBin FoodBag LiftBag StoreBox YardSale PackBox CableBox
+CrabCake GreenTea GoldLeaf JamCup GlassPot WineRack BedTray CarSeat IceCube DeskBell HalfFull
+StopBar AirHorn HairDye SoapDish CarPark CarPorch CrackTray ConeCastle FakeCash OldShoe
+GatorTail RedSnapper DrugTrip SunDisc SprayGun GelPot GelTube OliveOil HairHood HairWax
+FootBone HandRest HardHat DyePack LifeVest GasTank CarShell StripClock RopeHook GunMat YogaMat
+ChumPool MudClub CapriClub CoolBeans HotDogs HotelDixon LeafLinks LeafShade BallPen BeachRose
+ConeBall BigJoes TopFun HamletSign BigShots DirtyOar GoldenKoi MojitoMaes OpenHome CityExit
+KeepOff CornMaze DeadEnd ExitOnly ForLease FireExit ShopHouse PetWaste ShowHome WoodSign
+ChocoChips HeatGun NailGun SprayOil ShipBell UsedCar SkullFuel FireWitch HexKey JumpRope
 GunCase PetFood ModShop BigHouse HighBay BusStop HardCase FirePit WildWest FirstAid
 LifeRing PostLift SelfCare NoEntry TopChest CageDoor CandyBox VapeBox ThirdLeg MazeBank
 UncleSam MonaLisa NavyBlue OffRoad HotDog SunCream ToolChest NoPass
@@ -194,6 +203,18 @@ readymealcontainter Ready Meal Container
 drinkable Drink
 tablesaw Table Saw
 deskflag Desk Flag
+recipsaw Reciprocating Saw
+xraybox X-Ray Box
+ledpanels LED Panels
+cupplastic Plastic Cup
+coattrench Trench Coat
+chitsheet Chit Sheet
+tranqdart Tranquilizer Dart
+prybar Pry Bar
+spycam Spy Camera
+navlight Navigation Light
+highvis High Visibility
+haybailer Hay Baler
 aligator Alligator
 sunami Tsunami
 passsenger Passenger
@@ -403,20 +424,20 @@ def ped(kind, group, name):
     words = [terms.get(w.lower(), w[0].upper() + w[1:]) for w in title.split()]
     title = " ".join(dict.fromkeys(words)) or "Resident"
     for before, after in corrections.items():
-        title = title.replace(before, after)
+        if before in title:
+            title = re.sub(r"\b" + re.escape(before) + r"\b", after, title)
     title = re.sub(r"^Driver (.+)", r"\1 Driver", title)
     if group == "Everyday life":
         title = title.replace("Cuban", "Resident").replace("Nudist Nude", "Nudist")
         title = {"Casual": "Casual Wear", "Basic": "Everyday Wear", "Rural": "Rural Resident"}.get(title, title)
-    if group == "Missions":
-        code, _, scene = title.partition(" ")
-        title = f"{scene} - {code}"
+    if kind == "People":
+        title = person(group, title)
     if group in ("Encounters", "Supporting roles"):
         title = re.sub(r"Player0\d", "Player", title)
         title = re.sub(r"^(\w+) (BMX Rider|Tower Influencer|Chainsaw Man|Robbers|Player|Bosses|Dealer)$",
                        r"\2 - \1", title)
-    if group in ("Encounters", "Supporting roles") and " " not in title:
-        title = {"Encounters": "Encounter", "Supporting roles": "Support"}[group] + " " + title
+    if group in ("Encounters", "Supporting roles") and " " not in title and title != "Extra":
+        title = ("Encounter Extra " if group == "Encounters" else "Extra - ") + title
     if len(title) + len(sex) > 34:
         title = title.replace(" Casual", "").replace("American Pit Bull", "Pit Bull")
         title = title.replace("Eastern Diamondback", "E. Diamondback")
@@ -480,6 +501,92 @@ corrections = {
 }
 
 
+# Only infer roles supported by the group and ID. Mission scene names
+# and site codes identify variants, not occupations.
+people = {
+    "Speedway Crowd Casual": "Speedway Spectator", "Ltf": "Worker - Ltf",
+    "Nudist Swinger Nude": "Nudist Swinger",
+    "Country Rural Casual": "Rural Resident Casual", "Rural Casual": "Rural Resident Casual",
+    "Dodos Rising": "Dodos Rising Extra", "Myways": "Myways Extra", "Flushers": "Flushers Extra",
+    "Corporate Formal": "Office Worker Formal", "Leisure": "Leisurewear",
+    "Activewear Tennis Sport": "Tennis Player",
+    "Boat": "Boater", "Beach": "Beachgoer", "Beach Swim": "Beachgoer Swimwear",
+    "Local Beach": "Local Beachgoer", "Local Swim": "Local Swimmer",
+    "Local General Swim": "Local Swimmer", "Rural Swim": "Rural Swimmer",
+    "Gay Swim": "Gay Swimmer", "Beachwear": "Beachgoer", "Truck Surf": "Truck Surfer",
+    "Tourist Beach": "Beach Tourist", "Tourist Beach Refined": "Refined Beach Tourist",
+    "Tourist General": "Tourist", "Tourist International Swim": "International Tourist",
+    "Tourist International Beach": "International Beach Tourist",
+    "Tourist Snowbird": "Snowbird Tourist", "Tourist Snowbird Nightlife": "Snowbird Tourist Nightlife",
+    "Tourist Euro Nightlife": "European Tourist", "Tourist Hipster Swim": "Hipster Tourist Swim",
+    "Tourist Shooting Lodge": "Shooting Lodge Tourist", "Tourist Shooting Lodge Casual": "Shooting Lodge Tourist",
+    "Tourist Glam": "Glam Tourist", "Tourist Glam Casual": "Glam Tourist Casual",
+    "Tourist Glam Refined": "Refined Glam Tourist", "Tourist Glam Twerk": "Glam Tourist Twerk",
+    "Tourist Vacation Shopping": "Shopping Tourist", "Tourist Beachwear Casual": "Casual Beach Tourist",
+    "Plastic Surgery": "Plastic Surgery Patient", "Plastic Surgery Beach": "Beachgoer - Plastic Surgery",
+    "Plastic Surgery Swim": "Swimmer - Plastic Surgery", "Scuba Diving": "Scuba Diver",
+    "Scuba Boat": "Scuba Boater", "Shopping": "Shopper", "Fishing Casual": "Angler Casual",
+    "Fishing Rural Casual": "Rural Angler Casual", "Towners Casual": "Town Resident Casual",
+    "Towners Street Casual": "Town Resident Streetwear", "Mud Park": "Mud Park Visitor",
+    "Mud Park Casual": "Mud Park Visitor Casual", "Trailer Park": "Trailer Park Resident",
+    "Trailer Park Casual": "Trailer Park Resident Casual", "Trailer Park City": "City Trailer Park Resident",
+    "Criminal City": "City Criminal", "Criminal Rural": "Rural Criminal",
+    "Criminal City Casual": "City Criminal Casual", "Criminal Rural Casual": "Rural Criminal Casual",
+    "City Crime": "City Criminal", "City Crime Casual": "City Criminal Casual",
+    "Griffith Ranch": "Griffith Ranch Local", "Cellerica Mansion Casual": "Cellerica Mansion Extra",
+    "Wealthy Mansion Casual": "Mansion Resident Casual", "Wealthy Old Money": "Wealthy Resident",
+    "Nightlife": "Nightlife Regular", "Nightlife Casual": "Nightlife Regular Casual",
+    "Basketball Sport": "Basketball Player", "Basketball Casual": "Basketball Player Casual",
+    "Yoga Sport": "Yoga Practitioner", "Fitness Sport": "Fitness Enthusiast",
+    "Motocross": "Motocross Rider", "Motocross Race Sport": "Motocross Racer",
+    "City Motocross Casual": "City Motocross Rider",
+    "Motorcycle Sport Casual": "Sport Bike Rider", "Motorcycle Classic Casual": "Classic Bike Rider",
+    "Mud Park Party": "Mud Park Party Guest", "Hip-Hop Beach Party": "Hip-Hop Beach Party Guest",
+    "Stu Party": "Party Guest - Stu", "Retiree Beach Local Casual": "Local Retiree - Beach",
+    "Country Club Casual": "Country Club Guest Casual", "Country Club Elegant": "Country Club Guest Elegant",
+    "Ambrosia Raceway Sport": "Ambrosia Raceway Extra", "Strip Club Delights": "Delights Club Extra",
+    "Club Gay Nightlife": "Gay Clubgoer", "Club Gay Casual Nightlife": "Gay Clubgoer Casual",
+    "Clubh": "Club Extra - Clubh", "Gymarg": "Gym Extra - Gymarg",
+    "Hotel": "Hotel Extra", "Hotel Bell": "Hotel Bell Staff", "Hotel Front Desk": "Hotel Desk Staff",
+    "Hotel Front Desk Hip": "Hotel Desk Staff Hip", "Security Prison Guard": "Prison Guard",
+    "Police Helicopter": "Police Helicopter Crew", "Coast Guard Boat": "Coast Guard Boat Crew",
+    "Police Dispatch": "Police Dispatcher", "Firefighter Station": "Station Firefighter",
+    "Light Tactical": "Tactical Officer - Light", "Heavy Tactical": "Tactical Officer - Heavy",
+    "UP Mmcops": "Police Officer - UP MM", "Boat Police": "Boat Patrol Officer",
+    "Gas Station Uniform": "Gas Station Staff Uniform", "Construction Uniform": "Construction Worker Uniform",
+    "Tattoo Parlour Casual": "Tattoo Parlour Staff", "Attraction Maintenance": "Attraction Maintenance Staff",
+    "Country Club Maintenance": "Club Maintenance Staff", "Junkyard Staff Rural": "Rural Junkyard Staff",
+    "Navy Casual": "Navy Member Casual", "Navy Combat": "Navy Member Combat",
+    "Navy Dress Uniform": "Navy Member Dress Uniform",
+}
+
+workplaces = {
+    "Alderney Joes", "Ammu Nation City", "Ammu Nation Phils", "Ammu Nation Rural",
+    "Clothing Shop", "Deli Cafe", "Fast Food Marbles", "Franks Waffles",
+    "Home Slice", "Jewelry Store", "Milk King", "Scooter Bros",
+    "Electronics Shop", "Liquor Shop", "Taco Bomb", "Crosstown Cutz",
+    "Saras Unisex Salon", "Barnacle Beauties", "Pearl House Salon", "Salon Belle",
+    "Clip Fade", "Oomph", "Bikini Car Wash", "Flight School",
+    "Gas Station", "Salon Parez", "Salon Perez",
+}
+
+
+def person(group, title):
+    if group == "Named cast":
+        return title
+    if group == "Missions":
+        code, _, scene = title.partition(" ")
+        return f"Extra - {scene} {code}"
+    if group == "Gangs" and not title.endswith(("Guard", "Leader", "Security", "Cooks")):
+        return title + " Member"
+    if group == "Trades and services" and title in workplaces:
+        return title + " Staff"
+    if group == "Supporting roles" and " " in title and not re.search(
+            r"Player|Bosses|Dealer|Tech Bro|Extra", title):
+        return "Extra - " + title
+    return people.get(title, title)
+
+
 def dimension(token):
     def metres(part):
         whole, _, fraction = part.partition("m")
@@ -488,7 +595,7 @@ def dimension(token):
 
 
 technical = set("prefab prop am ld cs nc ped mission animref".split())
-heads = set("""sign flag door gate fence wall rail window roof chair table shelf sofa bench cabinet
+heads = set("""clutter sign flag door gate fence wall rail window roof chair table shelf sofa bench cabinet
 desk locker stool light lamp bin dumpster box crate bag barrel bottle cup glass plate bowl jar
 barrier bollard antenna parasol book poster statue trophy cart trolley vase magazine bed rack
 container bucket pallet clock mirror rug lamp candle stand poster helmet pillow cushion ladder
@@ -501,7 +608,7 @@ states = set("open closed broken damaged empty full small large narrow shut lock
 
 def prop(name):
     tokens = [t for t in name.split("_") if t and t not in technical]
-    while len(tokens) > 1 and tokens[0] in "rub excon clutter eat read collect conv orn com rob pu bk04".split():
+    while len(tokens) > 1 and tokens[0] in "rub excon eat read collect conv orn com rob pu bk04".split():
         tokens.pop(0)
     if tokens[:2] == ["con", "bag"]:
         tokens = [t for t in tokens[1:] if t != "player"]
@@ -544,7 +651,18 @@ def prop(name):
         return " ".join(extra) or tokens[0].title()
     words = list(dict.fromkeys(words))
     first = words[0].lower()
-    if first == "pile" and len(words) > 2 and words[1] == "Box":
+    if first == "tool" and len(words) > 1 and words[1] in (
+        "Table", "Bench", "Cabinet", "Wall", "Drawer", "Pouch", "Trolley", "Pegboard", "Tape", "Pipe", "Magnet"
+    ):
+        if len(words) == 2 or words[1] == "Trolley":
+            words = [*words[2:], "Tool", words[1]]
+        else:
+            words.pop(0)
+    elif first == "tool" and len(words) > 1 and words[1] in ("Diagnostic", "Survey", "Cutoff"):
+        words = [*words[1:], "Tool"]
+    elif first == "drink" and len(words) > 1 and words[1] in ("Soft", "Snowbird", "Slushsquatch"):
+        words = [*words[1:], "Drink"]
+    elif first == "pile" and len(words) > 2 and words[1] == "Box":
         words = [*words[2:], "Box Pile"]
     elif first == "menu" and len(words) >= 3 and words[1] in ("Table", "Stand"):
         extra.insert(0, " ".join(words[2:]))
@@ -563,7 +681,7 @@ def prop(name):
     elif first in heads and len(words) > 1:
         words.append(words.pop(0))
     elif first in ("food", "tool", "drink", "produce", "grocery", "snack") and len(words) > 1:
-        if words[1] not in ("Row", "Stack", "Pack", "Display", "Box", "Bag", "Cart", "Shelf", "Can"):
+        if words[1] not in ("Tin", "Tray", "Row", "Stack", "Pack", "Display", "Box", "Bag", "Cart", "Shelf", "Can"):
             words.pop(0)
     if words and words[0] == "Con" and len(words) > 1:
         words = words[1:]
@@ -576,6 +694,15 @@ def prop(name):
     if title.startswith("Speed ") and title[6:7].isdigit():
         title = "Speed Limit " + title[6:]
     extra = list(dict.fromkeys(extra))
+    if "_grocery_baked_" in name and title == "Baked":
+        title = "Baked Goods"
+    if "_eat_" in name and title in ("Meltinmagic", "Meteorite"):
+        title = title + " Snack"
+    if "_orn_" in name and " " not in title and title not in ("Figure", "Figurine", "Ornament"):
+        title += " Ornament"
+    if "_rub_" in name and title in ("Armchair", "Mattress", "Sofa", "Table", "Drawers",
+                                    "Fridge", "Oven", "Shelves", "Sneakers", "Washer", "TV", "Bike", "Tyre"):
+        title = "Discarded " + title
     return title + (" (" + ", ".join(extra) + ")" if extra else "")
 
 
@@ -585,6 +712,10 @@ prop_fixes = {
     "Fishing Box Tackle": "Fishing Tackle Box", "Briefcase Bag": "Briefcase",
     "Air Con Int": "Interior AC Unit", "Air Con": "AC Unit", "ATM Int": "Interior ATM",
     "Mailbox Res": "Residential Mailbox",
+    "Chemicals Clutter": "Chemical Clutter", "Colanders Clutter": "Colander Clutter",
+    "Feathers Clutter": "Feather Clutter", "Pots Clutter": "Pot Clutter", "Trays Clutter": "Tray Clutter",
+    "Pinstripes Tool Trolley": "Pinstriped Tool Trolley", "Bags Hanging Clutter": "Hanging Bag Clutter", "Ropes Hanging Clutter": "Hanging Rope Clutter",
+    "Boxes Clutter": "Box Clutter", "Gloves Clutter": "Glove Clutter", "DVD Cases Clutter": "DVD Case Clutter",
     "Door Door": "Door", "Flag Nation": "Flag", "Fix Flag": "Fixed Flag",
     "Parking Reserved Sign": "Reserved Parking Sign", "Parking Police Sign": "Police Parking Sign",
     "Fence Wood Residential Gate": "Residential Wooden Gate", "Fence Wire Gate": "Wire Gate",
