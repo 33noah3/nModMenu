@@ -247,6 +247,48 @@ fn alloc_near_page(near_base: usize, image_size: usize) -> Option<*mut u8> {
     try_range(below_start, below_end)
 }
 
+/// Decides whether the camera call site may be hooked and where our thunk must resume.
+/// Accepts the original `E8 rel32` or a foreign `E8 rel32` (launcher trampoline) whose target
+/// lies outside the game image and is executable. Returns the decoded call target.
+fn decide_cam_site(
+    bytes: &[u8; 5],
+    site: usize,
+    image: std::ops::Range<usize>,
+    is_exec: impl Fn(usize) -> bool,
+) -> Result<usize, String> {
+    if bytes[0] != 0xE8 {
+        return Err("not a rel32 call".into());
+    }
+    let rel = i32::from_le_bytes([bytes[1], bytes[2], bytes[3], bytes[4]]);
+    let target = (site as i64 + 5 + rel as i64) as usize;
+    if *bytes == VERIFY_UPDATE_CACHED_FRAME_SITE {
+        return Ok(target);
+    }
+    if image.contains(&target) {
+        return Err(format!("foreign call target {target:#x} lies inside the game image"));
+    }
+    if !is_exec(target) {
+        return Err(format!("foreign call target {target:#x} is not committed executable memory"));
+    }
+    Ok(target)
+}
+
+/// True if `addr` is in committed, executable, non-guard, accessible memory.
+fn is_exec_memory(addr: usize) -> bool {
+    let mut mbi: MEMORY_BASIC_INFORMATION = unsafe { std::mem::zeroed() };
+    let got = unsafe {
+        VirtualQuery(addr as *const c_void, &mut mbi, std::mem::size_of::<MEMORY_BASIC_INFORMATION>())
+    };
+    got != 0 && prot_is_exec(mbi.State, mbi.Protect)
+}
+
+fn prot_is_exec(state: u32, protect: u32) -> bool {
+    const PAGE_NOACCESS: u32 = 0x01;
+    const PAGE_GUARD: u32 = 0x100;
+    const EXEC_MASK: u32 = 0x10 | 0x20 | 0x40 | 0x80;
+    state == MEM_COMMIT && protect & (PAGE_NOACCESS | PAGE_GUARD) == 0 && protect & EXEC_MASK != 0
+}
+
 fn rel32(from_end: usize, to: usize) -> Result<[u8; 4], String> {
     let diff = to as i64 - from_end as i64;
     i32::try_from(diff)
@@ -529,16 +571,32 @@ pub fn install_all(gm: GameModule) -> bool {
 
     // Pre-verify the primary camera hook before allocating or changing anything.
     let mut probe = [0u8; VERIFY_UPDATE_CACHED_FRAME_SITE.len()];
-    if !safe_read(base + RVA_UPDATE_CACHED_FRAME_SITE, &mut probe)
-        || probe != VERIFY_UPDATE_CACHED_FRAME_SITE
-    {
+    let site_ok = safe_read(base + RVA_UPDATE_CACHED_FRAME_SITE, &mut probe);
+    let cam_resume = if site_ok {
+        decide_cam_site(
+            &probe,
+            base + RVA_UPDATE_CACHED_FRAME_SITE,
+            base..base + gm.size_of_image as usize,
+            is_exec_memory,
+        )
+    } else {
+        Err("unreadable".to_string())
+    };
+    let Ok(cam_resume) = cam_resume else {
         super::log::log_info!(
-            "ABORT: UPDATE_CACHED_FRAME_SITE ({:#x}) bytes mismatch; expected [{}], found [{}]. No patches applied.",
+            "ABORT: UPDATE_CACHED_FRAME_SITE ({:#x}) bytes mismatch; expected [{}], found [{}] ({}). No patches applied.",
             RVA_UPDATE_CACHED_FRAME_SITE,
             hex_bytes(&VERIFY_UPDATE_CACHED_FRAME_SITE),
-            hex_bytes(&probe)
+            hex_bytes(&probe),
+            cam_resume.err().unwrap_or_default()
         );
         return false;
+    };
+    let chained = cam_resume != base + RVA_UPDATE_CACHED_FRAME_TARGET;
+    if chained {
+        super::log::log_info!(
+            "CHAINING: UPDATE_CACHED_FRAME_SITE @ RVA {RVA_UPDATE_CACHED_FRAME_SITE:#x} already redirected by another hook (target {cam_resume:#x}); resuming there after our callback"
+        );
     }
 
     // Verify GetTimeInMilliseconds() prologue for idle-timer refresh.
@@ -564,7 +622,7 @@ pub fn install_all(gm: GameModule) -> bool {
     let cam_thunk = match arena.emit(&emit_before_thunk(
         on_update_cached_frame as *const () as usize,
         &[],
-        base + RVA_UPDATE_CACHED_FRAME_TARGET,
+        cam_resume,
     )) {
         Ok(a) => a,
         Err(e) => {
@@ -660,7 +718,7 @@ pub fn install_all(gm: GameModule) -> bool {
         verify_and_patch(
             "UPDATE_CACHED_FRAME_SITE",
             base + RVA_UPDATE_CACHED_FRAME_SITE,
-            &VERIFY_UPDATE_CACHED_FRAME_SITE,
+            &probe,
             &cam_patch,
         )
     } {
@@ -668,7 +726,8 @@ pub fn install_all(gm: GameModule) -> bool {
         return false;
     }
     super::log::log_info!(
-        "PATCH APPLIED: UPDATE_CACHED_FRAME_SITE @ RVA {RVA_UPDATE_CACHED_FRAME_SITE:#x} (target {RVA_UPDATE_CACHED_FRAME_TARGET:#x})"
+        "PATCH APPLIED: UPDATE_CACHED_FRAME_SITE @ RVA {RVA_UPDATE_CACHED_FRAME_SITE:#x} (target {cam_resume:#x}{})",
+        if chained { ", chained" } else { ", original" }
     );
 
     // 2. Viewport-from-frame hook: supports HairFix=false fallback & post-larp FOV override
@@ -788,6 +847,38 @@ mod tests {
         assert_eq!(rel32(0x14000_0005, 0x14000_0015).unwrap(), 0x10i32.to_le_bytes());
         assert_eq!(rel32(0x14000_0015, 0x14000_0005).unwrap(), (-0x10i32).to_le_bytes());
         assert!(rel32(0x1_0000_0000, 0x3_0000_0000).is_err());
+    }
+
+    const BASE: usize = 0x1_4000_0000;
+    const IMG: usize = 0x0abc_e3a0;
+    fn decide(b: [u8; 5], exec: bool) -> Result<usize, String> {
+        decide_cam_site(&b, BASE + RVA_UPDATE_CACHED_FRAME_SITE, BASE..BASE + IMG, |_| exec)
+    }
+
+    #[test]
+    fn cam_site_original_bytes() {
+        assert_eq!(decide(VERIFY_UPDATE_CACHED_FRAME_SITE, false), Ok(BASE + RVA_UPDATE_CACHED_FRAME_TARGET));
+    }
+
+    #[test]
+    fn cam_site_launcher_redirect() {
+        assert_eq!(decide([0xE8, 0xDB, 0x34, 0x2E, 0xFF], true), Ok(0x1_3FF5_0000));
+    }
+
+    #[test]
+    fn cam_site_rejects_bad_cases() {
+        assert!(decide([0xE9, 0xDB, 0x34, 0x2E, 0xFF], true).is_err()); // not a call
+        assert!(decide([0xE8, 0x10, 0x00, 0x00, 0x00], true).is_err()); // inside image, not original
+        assert!(decide([0xE8, 0xDB, 0x34, 0x2E, 0xFF], false).is_err()); // not executable
+    }
+
+    #[test]
+    fn exec_protection_rules() {
+        assert!(prot_is_exec(MEM_COMMIT, 0x20));
+        assert!(prot_is_exec(MEM_COMMIT, 0x40));
+        assert!(!prot_is_exec(MEM_COMMIT, 0x04));
+        assert!(!prot_is_exec(MEM_COMMIT, 0x20 | 0x100));
+        assert!(!prot_is_exec(MEM_RESERVE, 0x20));
     }
 
     #[test]
