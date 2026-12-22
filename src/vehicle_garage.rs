@@ -27,10 +27,8 @@ pub enum Tool {
     Power,
     Boost,
     Horn,
-    Drift,
     Limit,
     Max,
-    SpawnMax,
     Claim,
     Theft,
     Wanted,
@@ -44,9 +42,9 @@ pub enum Tool {
     Route,
 }
 use Tool::*;
-pub const ALL: [Tool; 32] = [
+pub const ALL: [Tool; 30] = [
     Primary, Secondary, Rainbow, Glow, Strip1, Strip2, Strip3, Strip4, Livery, Extras, Cabin, Dirt,
-    Tank, Endless, Power, Boost, Horn, Drift, Limit, Max, SpawnMax, Claim, Theft, Wanted,
+    Tank, Endless, Power, Boost, Horn, Limit, Max, Claim, Theft, Wanted,
     Inspect, Save, Remove, Explode, Tyres, Belt, Bike, Route,
 ];
 const COLORS: [(&str, [u8; 3]); 12] = [
@@ -157,10 +155,8 @@ impl Tool {
             Power => "Engine Power",
             Boost => "Speed Boost",
             Horn => "Boost on Horn",
-            Drift => "Reduced Grip",
             Limit => "Speed Limit",
             Max => "Max Performance",
-            SpawnMax => "Max Power on Spawn",
             Remove => "Delete Current Vehicle",
             Explode => "Explode Last Vehicle",
             Claim => "Mark Owned (session)",
@@ -193,10 +189,8 @@ impl Tool {
             Power => 4,
             Boost => 3,
             Horn => 2,
-            Drift => 2,
             Limit => 5,
             Max | Remove | Explode => 0,
-            SpawnMax => 2,
             Claim => 0,
             Theft => 0,
             Wanted => 2,
@@ -208,7 +202,7 @@ impl Tool {
         }
     }
     pub fn held(self) -> bool {
-        matches!(self, SpawnMax | Rainbow | Horn | Endless)
+        matches!(self, Rainbow | Horn | Endless)
     }
     /// Two-state Off/On rows render with the pill toggle widget. Multi-value
     /// choices (colours, Livery, Extras, Power, Boost, Limit, Route) keep the
@@ -224,8 +218,6 @@ impl Tool {
                 | Cabin
                 | Endless
                 | Horn
-                | Drift
-                | SpawnMax
                 | Wanted
                 | Tyres
                 | Belt
@@ -283,7 +275,7 @@ impl Tool {
             Bike => &[KNOCK],
             Route => &[DRIVER, WAYPOINT, DESTINATION, CLEAR],
             Limit => &[MAX_SPEED],
-            Power | SpawnMax => &[POWER],
+            Power => &[POWER],
             Remove => &[MISSION, DELETE],
             Explode => &[MISSION, NAT_GET_PLAYERS_LAST_VEHICLE, EXPLODE],
             Claim => &[OWNED],
@@ -309,7 +301,6 @@ fn valid_waypoint([x, y, z]: [f32; 3]) -> bool {
 const MISSION: u64 = 0xB24B442EEC7E6F09;
 const DELETE: u64 = 0x73B58F071DF56F62;
 const EXPLODE: u64 = 0x13A896288A231261;
-static SPAWN_POWER: AtomicBool = AtomicBool::new(false);
 static MENU_SPAWNED: Mutex<Vec<[u64; 2]>> = Mutex::new(Vec::new());
 
 fn record_spawned(v: [u64; 2]) {
@@ -344,12 +335,8 @@ pub(crate) fn mission_vehicle_blocked(_v: &[u64; 2], _is_mission: bool) -> bool 
     false
 }
 
-pub(crate) unsafe fn on_spawn(v: [u64; 2]) -> Option<bool> {
+pub(crate) fn on_spawn(v: [u64; 2]) {
     record_spawned(v);
-    if !SPAWN_POWER.load(Ordering::Acquire) {
-        return None;
-    }
-    Some(SpawnMax.available() && native_exists(POWER) && call1(POWER, v, fbits(2.0)))
 }
 const SPEED: u64 = 0x5ACC207E04945AEF;
 const CONTROL: u64 = 0x6A8DA5B50C5DE432;
@@ -531,7 +518,6 @@ pub fn request(t: Tool, i: usize) {
 /// Stops every held garage effect and an active waypoint drive after clearing older queued
 /// garage requests. Returns how many stop requests were queued for the script fiber.
 pub fn reset_defaults() -> usize {
-    SPAWN_POWER.store(false, Ordering::Release);
     BOOST_STRENGTH.store(boost_strength(0), Ordering::Release);
     HORN_DOWN.store(false, Ordering::Release);
     let held = [Rainbow, Horn, Endless];
@@ -576,7 +562,6 @@ fn path_name(t: Tool) -> &'static str {
         Extras => "extras_mask+model_extra_check+visual_rebuild",
         Max => "native:SET_VEHICLE_CHEAT_POWER_INCREASE+SET_VEHICLE_MAX_SPEED+health",
         Tank | Endless => "fuel_component+fill",
-        Drift => "reduce_grip",
         Power => "native:SET_VEHICLE_CHEAT_POWER_INCREASE",
         Cabin => "native:SET_VEHICLE_INTERIORLIGHT+visual_rebuild",
         _ => "native",
@@ -1687,10 +1672,6 @@ unsafe fn check_clean_jobs() {
 }
 
 unsafe fn run(t: Tool, i: usize) -> Option<String> {
-    if t == SpawnMax {
-        SPAWN_POWER.store(i != 0, Ordering::Release);
-        return Some("spawn preference set".into());
-    }
     // Boost and Horn work (or arm) on foot too; they do not require a vehicle.
     if t == Boost {
         let strength = boost_strength(i);
@@ -2141,7 +2122,7 @@ fn visual_tools_use_deferred_job_and_power_levels_match_labels() {
     assert_eq!(visual_kind(Glow), Some(VisualKind::Glow));
     assert_eq!(visual_kind(Livery), Some(VisualKind::Livery));
     assert_eq!(visual_kind(Extras), Some(VisualKind::Extras));
-    for t in [Max, Tank, Endless, Power, Boost, Horn, Drift, Limit, Cabin, Dirt, Tyres, Belt, Bike, Route] {
+    for t in [Max, Tank, Endless, Power, Boost, Horn, Limit, Cabin, Dirt, Tyres, Belt, Bike, Route] {
         assert_eq!(visual_kind(t), None, "{t:?}");
     }
     assert_eq!(POWER_MULTIPLIERS, [1.0, 1.25, 1.5, 2.0]);

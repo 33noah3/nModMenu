@@ -169,8 +169,6 @@ const TOGGLES: &[Item] = &[
     Gar(Tool::Tyres),
     Gar(Tool::Belt),
     Gar(Tool::Bike),
-    Gar(Tool::Drift),
-    Gar(Tool::SpawnMax),
     Opt(OPT_NITRO),
     Opt(OPT_BULLETPROOF_TYRES),
 ];
@@ -1726,16 +1724,15 @@ mod tests {
             }
         }
         m.page = tabs::VEHICLES_BASE + LOCAL_TOGGLES;
-        assert_eq!(m.count(), 14);
+        assert_eq!(m.count(), 12);
         assert_eq!(m.row_view(0).label, "No Vehicle Damage");
         assert!(matches!(m.row_view(0).widget, Widget::Switch { .. }));
         assert_eq!(m.row_view(1).label, "Invincible Engine");
         assert!(matches!(m.row_view(1).widget, Widget::Switch { on: false }));
-        assert_eq!(m.row_view(11).label, "Max Power on Spawn");
-        assert_eq!(m.row_view(12).label, "Nitro");
-        assert!(matches!(m.row_view(12).widget, Widget::Switch { on: false }));
-        assert_eq!(m.row_view(13).label, "Bulletproof Tyres");
-        assert!(matches!(m.row_view(13).widget, Widget::Switch { on: false }));
+        assert_eq!(m.row_view(10).label, "Nitro");
+        assert!(matches!(m.row_view(10).widget, Widget::Switch { on: false }));
+        assert_eq!(m.row_view(11).label, "Bulletproof Tyres");
+        assert!(matches!(m.row_view(11).widget, Widget::Switch { on: false }));
         m.page = tabs::VEHICLES_BASE + LOCAL_CURRENT;
         // Engine is an On/Off row: default 0.0 means On and renders as a switch.
         let engine = m.row_view(4);
@@ -1947,8 +1944,6 @@ mod tests {
         m.live = false;
         // Toggle new workshop switches in preview: they are session state only.
         for t in [
-            Tool::Drift,
-            Tool::SpawnMax,
             Tool::Tyres,
             Tool::Belt,
             Tool::Bike,
@@ -2105,13 +2100,13 @@ mod tests {
                 "{t:?}"
             );
         }
-        // Row ids after the retired entries did not shift.
+        // Row ids are positions in Tool; favourites and binds are saved as name tokens, never numbers.
         assert_eq!(NEW_ROW + Tool::Save as usize, SAVE_ROW_ID);
-        assert_eq!(Tool::Claim as usize, 21);
-        assert_eq!(Tool::Inspect as usize, 24);
-        assert_eq!(Tool::Save as usize, 25);
-        assert_eq!(Tool::Explode as usize, 27);
-        assert_eq!(Tool::Route as usize, 31);
+        assert_eq!(Tool::Claim as usize, 19);
+        assert_eq!(Tool::Inspect as usize, 22);
+        assert_eq!(Tool::Save as usize, 23);
+        assert_eq!(Tool::Explode as usize, 25);
+        assert_eq!(Tool::Route as usize, 29);
         for t in [Tool::Primary, Tool::Glow, Tool::Livery, Tool::Tank, Tool::Route] {
             assert_eq!(ownership_route(t), None, "{t:?}");
         }
@@ -2152,7 +2147,7 @@ mod tests {
                 assert_ne!(label, "Last Vehicle Lock", "page {page} row {row}");
             }
         }
-        assert!(!TAB.owns_row(NEW_ROW + 24));
+        assert!(!TAB.owns_row(NEW_ROW + 22));
     }
 
     #[test]
@@ -2258,22 +2253,22 @@ mod tests {
         let mut m = Menu::fake();
         m.live = false;
         m.page = tabs::VEHICLES_BASE + LOCAL_TOGGLES;
-        m.row = 12;
-        assert_eq!(m.row_view(12).label, "Nitro");
-        assert!(matches!(m.row_view(12).widget, Widget::Switch { on: false }));
-        assert_eq!(TAB.subtitle(&m, 12), None);
+        m.row = 10;
+        assert_eq!(m.row_view(10).label, "Nitro");
+        assert!(matches!(m.row_view(10).widget, Widget::Switch { on: false }));
+        assert_eq!(TAB.subtitle(&m, 10), None);
         assert_eq!(TAB.subtitle(&m, 0), None);
         m.press(ENTER);
         assert_eq!(m.tabs.vehicles.values[OPT_NITRO], 1.0);
-        assert!(matches!(m.row_view(12).widget, Widget::Switch { on: true }));
-        m.row = 13;
-        assert_eq!(m.row_view(13).label, "Bulletproof Tyres");
+        assert!(matches!(m.row_view(10).widget, Widget::Switch { on: true }));
+        m.row = 11;
+        assert_eq!(m.row_view(11).label, "Bulletproof Tyres");
         m.press(RIGHT);
         assert_eq!(m.tabs.vehicles.values[OPT_BULLETPROOF_TYRES], 1.0);
         assert!(m.tabs.vehicles.dirty);
         for (opt, key) in [(OPT_NITRO, "Nitro"), (OPT_BULLETPROOF_TYRES, "BulletproofTyres")] {
             let id = TOOL_BASE + opt;
-            assert_eq!(TAB.index(&m, LOCAL_TOGGLES, 11 + (opt - OPT_NITRO) + 1), id);
+            assert_eq!(TAB.index(&m, LOCAL_TOGGLES, 9 + (opt - OPT_NITRO) + 1), id);
             assert!(TAB.owns_row(id));
             assert_eq!(TAB.row_label(id), Some(TOOL_LABELS[opt]));
             assert_eq!(TAB.encode_row(id), Some(format!("row:Vehicles.{key}")));
@@ -2362,6 +2357,53 @@ mod tests {
         }
         let target = Fav::Row(TOOL_BASE + OPT_INVINCIBLE_ENGINE);
         assert_eq!((1..m.count()).filter(|&r| m.fav_target_at(r) == Some(target)).count(), 1);
+    }
+
+    #[test]
+    fn removed_reduced_grip_and_max_power_on_spawn_are_gone_and_old_entries_ignored() {
+        let mut m = Menu::fake();
+        m.live = false;
+        for page in LOCAL_VEHICLES..PAGE_COUNT {
+            m.page = tabs::VEHICLES_BASE + page;
+            for r in 0..m.count() {
+                let l = m.row_view(r).label;
+                assert!(l != "Reduced Grip" && l != "Max Power on Spawn", "{l} on page {page}");
+            }
+        }
+        for gone in ["WorkshopDrift", "WorkshopSpawnMax"] {
+            assert_eq!(Fav::decode(&format!("row:Vehicles.{gone}")), None, "{gone}");
+        }
+        let mut m = Menu::fake();
+        m.row = m.home_index("Search");
+        m.press(ENTER);
+        for c in b"GRIP" {
+            assert!(m.type_key(*c as u32));
+        }
+        assert!((1..m.count()).all(|r| m.row_view(r).label != "Reduced Grip"));
+        // Old binds and ini keys are skipped; neighbours still load.
+        m.load_binds(vec![
+            ("row:Vehicles.WorkshopDrift".into(), "key:J".into()),
+            ("row:Vehicles.WorkshopSpawnMax".into(), "key:K".into()),
+            ("row:Vehicles.Nitro".into(), "key:G".into()),
+        ]);
+        assert!(m.binds.get(Fav::Row(TOOL_BASE + OPT_NITRO)).is_some());
+        let path = std::env::temp_dir().join(format!("modmenu-vehicles-removed-{}.ini", std::process::id()));
+        let _ = std::fs::remove_file(&path);
+        crate::ini::update(&path, |s| {
+            s.push_str("[Vehicles]\nDrift = 1\nSpawnMax = 1\nNoVehicleDamage = 1\nNitro = 1\n");
+        })
+        .unwrap();
+        let mut m2 = Menu::fake();
+        m2.live = false;
+        TAB.load(&mut m2, &path);
+        assert_eq!(m2.tabs.vehicles.values[OPT_NO_DAMAGE], 1.0);
+        assert_eq!(m2.tabs.vehicles.values[OPT_NITRO], 1.0);
+        assert!(!m2.tabs.vehicles.dirty);
+        let mut out = String::new();
+        m2.tabs.vehicles.dirty = true;
+        TAB.save(&m2, &mut out);
+        assert!(!out.contains("Drift") && !out.contains("SpawnMax"), "{out}");
+        let _ = std::fs::remove_file(&path);
     }
 }
 

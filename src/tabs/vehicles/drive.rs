@@ -176,9 +176,7 @@ unsafe fn create(job: Job, path: &mut String) -> Result<([u64; 2], Option<bool>)
     }
     let snap = ground_vehicle(ent);
     *path = format!("{} snap={snap:?}", place.report(entity_position(ent)));
-    if let Some(ok) = crate::vehicle_tools::garage::on_spawn(ent) {
-        path.push_str(&format!(" native_power_2x={ok}"));
-    }
+    crate::vehicle_tools::garage::on_spawn(ent);
     let tracker_source = if job.saved.is_some() { "saved" } else { "vehicles" };
     crate::vehicle_tools::garage::queue_tracker_removal(ent, job.model, tracker_source);
     let mut seated = None;

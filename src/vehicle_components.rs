@@ -175,8 +175,6 @@ const FLAGS: Routine = Routine(0xfb00b0, 0x1e040bbb9222faba);
 const RGB: Routine = Routine(0x4aa19c0, 0x4e222173580d02a8);
 const FUEL: Routine = Routine(0x50572a0, 0x99ace7822704dce8);
 const FILL: Routine = Routine(0x3d31940, 0x7ce4a8432e5b061a);
-const GRIP: Routine = Routine(0x4aa4a00, 0x2a255a372ffcbd7c);
-const HANDLING: Routine = Routine(0x515d910, 0x931c27562b8357fd);
 const VARIANT: Routine = Routine(0x1155000, 0x5e89310e69a91f36);
 const REFRESH: Routine = Routine(0x114d590, 0xf8721b3f73b57afd);
 const SET_DESIGN: Routine = Routine(0x4aa3bb0, 0x62e209d50d7edcee);
@@ -244,7 +242,6 @@ pub(super) fn supported(tool: Tool) -> bool {
         Route => &[DRIVE],
         Primary | Secondary | Glow => &[COMPONENT, REMOVE_LOOK, REBUILD_LOOK],
         Tank | Endless => &[RESOLVE, FUEL, FILL],
-        Drift => &[RESOLVE, HANDLING, GRIP],
         Livery => &[SLOT_PARTS, LIST_FREE, COMPONENT, REMOVE_LOOK, REBUILD_LOOK],
         Extras => &[RESOLVE, MODEL_COMP, FIND_EXTRA, COMPONENT, REBUILD_LOOK],
         // Max Performance is native-only (no unguarded slot/visual routines).
@@ -475,20 +472,6 @@ pub(super) unsafe fn apply(
             let frac0_after = read_f32(tanks + 8).unwrap_or(f32::NAN);
             Ok(format!(
                 "tanks={count} full=true cap0={cap0:.3} lvl0={lvl0_before:.3}->{lvl0_after:.3} frac0={frac0_before:.3}->{frac0_after:.3}"
-            ))
-        }
-        Drift => {
-            let handling_lookup: Lookup = std::mem::transmute(HANDLING.require("handling")?);
-            let h = handling_lookup(id);
-            if h == 0 {
-                return Err(format!("step=handling_null id=0x{id:x}"));
-            }
-            read::<8>(h).ok_or_else(|| format!("step=handling_read h=0x{h:x}"))?;
-            let grip: unsafe extern "C" fn(&Ref, u32) = std::mem::transmute(GRIP.require("grip")?);
-            grip(&v, value as u32);
-            Ok(format!(
-                "grip {} handling=0x{h:x}",
-                if value != 0 { "on" } else { "off" }
             ))
         }
         Livery | Extras => {
