@@ -516,6 +516,22 @@ mod tests {
     }
 
     #[test]
+    fn missions_are_found_under_their_own_path() {
+        let m = Menu::fake();
+        let root = tabs::WORLD_BASE + tabs::world::missions::ROOT;
+        let hits = results(&m, "missions");
+        let top = hits.iter().find(|h| h.target == Fav::Page(root)).unwrap();
+        assert_eq!((top.label.as_str(), top.parent.as_str()), ("Missions", ""));
+        let chapter = results(&m, "chapter 1");
+        assert!(chapter.iter().any(|h| h.label == "Chapter 1" && h.parent == "Missions"));
+        let mission = results(&m, "gone fishing");
+        assert!(mission.iter().any(|h| h.label == "Gone Fishing" && h.parent == "Missions / Chapter 1"));
+        for h in hits.iter().chain(&chapter).chain(&mission) {
+            assert!(!h.parent.starts_with("World / Missions"), "{h:?}");
+        }
+    }
+
+    #[test]
     fn index_covers_feature_tabs_and_lists() {
         let m = Menu::fake();
         for (query, parent) in [

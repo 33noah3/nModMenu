@@ -1,4 +1,4 @@
-//! Missions pages (World > Missions): browse the story missions by chapter.
+//! Missions pages (main menu entry after World, hosted by the World tab): browse the story missions by chapter.
 //! Browsing never changes game state. Starting a mission (confirm, guard, hold
 //! saves, automatic save backup, guard again, jump) needs ViceHook's story-flow
 //! exports (`vh`); without them (older ViceHook, unknown game build) the Start
@@ -33,8 +33,6 @@ pub const ROOT: usize = 12;
 pub const PAGE_COUNT: usize = 8;
 const OTHER_PAGE: usize = ROOT + 6;
 const MISSION_PAGE: usize = ROOT + 7;
-/// Hub row of the Missions link (index into the World hub links).
-pub const HUB_ROW: usize = 8;
 
 #[cfg(test)]
 pub(crate) fn titles() -> impl Iterator<Item = &'static str> {
@@ -279,7 +277,7 @@ pub fn favoritable(p: usize, r: usize) -> bool {
 
 pub fn parent(p: usize) -> Parent {
     if p == ROOT {
-        return Parent::Local { page: 0, row: HUB_ROW };
+        return Parent::Home;
     }
     if p == MISSION_PAGE {
         return match selected() {
@@ -634,22 +632,22 @@ mod tests {
         use crate::keys::{BACK, DOWN};
         let _g = TEST_LOCK.lock().unwrap();
         let mut m = Menu::fake();
-        m.page = tabs::WORLD_BASE;
-        m.row = HUB_ROW;
-        assert_eq!(m.row_view(m.row).label, "Missions");
+        m.row = m.home_index("Missions");
+        let home_row = m.row;
+        assert_eq!(m.home_index("World") + 1, home_row);
         m.press(ENTER);
         assert_eq!(m.page, tabs::WORLD_BASE + ROOT);
-        assert_eq!(m.breadcrumb(), "MODS / WORLD / MISSIONS");
+        assert_eq!(m.breadcrumb(), "MODS / MISSIONS");
         m.press(DOWN);
         assert_eq!(m.row, 1);
         m.press(ENTER);
         assert_eq!(m.page, tabs::WORLD_BASE + ROOT + 1);
-        assert_eq!(m.breadcrumb(), "MODS / WORLD / MISSIONS / CHAPTER 1");
+        assert_eq!(m.breadcrumb(), "MODS / MISSIONS / CHAPTER 1");
         assert_eq!(m.row_view(0).label, MISSIONS[0].title);
         m.press(DOWN);
         m.press(ENTER);
         assert_eq!(m.page, tabs::WORLD_BASE + MISSION_PAGE);
-        assert_eq!(m.breadcrumb(), "MODS / WORLD / MISSIONS / CHAPTER 1 / MISSION");
+        assert_eq!(m.breadcrumb(), "MODS / MISSIONS / CHAPTER 1 / MISSION");
         assert_eq!(m.row_view(0).label, "Mission");
         assert_eq!(m.row_view(0).widget, Widget::Choice { text: MISSIONS[1].title.into() });
         assert_eq!(m.row_view(1).widget, Widget::Choice { text: "Chapter 1".into() });
@@ -665,7 +663,8 @@ mod tests {
         m.press(BACK);
         assert_eq!((m.page, m.row), (tabs::WORLD_BASE + ROOT, 1));
         m.press(BACK);
-        assert_eq!((m.page, m.row), (tabs::WORLD_BASE, HUB_ROW));
+        assert_eq!((m.page, m.row), (crate::menu::HOME_PAGE, home_row));
+        assert!(m.nav.is_empty());
     }
 
     #[test]
@@ -719,6 +718,142 @@ mod tests {
                 assert!(!m.row_view(r).label.is_empty(), "{name} row {r}");
             }
         }
+    }
+
+    #[test]
+    fn missions_is_its_own_main_entry_right_after_world() {
+        use crate::menu::{Entry, HOME_PAGE};
+        let _g = TEST_LOCK.lock().unwrap();
+        let m = Menu::fake();
+        let labels: Vec<&str> = (0..m.home_count()).map(|r| m.home_name(r)).collect();
+        let w = labels.iter().position(|l| *l == "World").unwrap();
+        assert_eq!(labels[w + 1], "Missions");
+        assert_eq!(labels.iter().filter(|l| **l == "Missions").count(), 1);
+        assert!(w + 1 < m.home_menu_start(), "Missions belongs to Browse, not to the menu area");
+        assert_eq!(m.home_enter_page(w), Some(tabs::WORLD_BASE));
+        assert_eq!(m.home_enter_page(w + 1), Some(tabs::WORLD_BASE + ROOT));
+        assert_eq!(m.fav_target_at(w + 1), Some(Fav::Page(tabs::WORLD_BASE + ROOT)));
+        assert_eq!(m.row_view(w + 1).widget, Widget::Link);
+        // The World page keeps every other row, section and order.
+        let mut m = Menu::fake();
+        m.page = tabs::WORLD_BASE;
+        let mut shown = Vec::new();
+        for e in m.entries() {
+            match e {
+                Entry::Header(h) => shown.push(format!("# {h}")),
+                Entry::Row(r) => shown.push(m.row_view(r).label),
+            }
+        }
+        assert_eq!(
+            shown,
+            [
+                "# Environment", "Time", "Weather", "# People & Traffic", "Bodyguards", "Traffic & Population",
+                "# Tools", "Physics", "ESP", "Clean Up", "Filters", "# Create", "Spawner",
+            ]
+        );
+        assert_eq!(m.page_name(), "World");
+        assert_eq!(m.breadcrumb(), "MODS / WORLD");
+        assert_eq!(m.parent_of(m.page), (HOME_PAGE, w));
+    }
+
+    #[test]
+    fn headings_follow_the_other_main_entries() {
+        let headings: Vec<&str> = (ROOT..ROOT + PAGE_COUNT).map(|p| crate::tabs::world::TAB.pages()[p].heading).collect();
+        assert_eq!(
+            headings,
+            [
+                "MODS / MISSIONS", "MISSIONS / CHAPTER 1", "MISSIONS / CHAPTER 2", "MISSIONS / CHAPTER 3",
+                "MISSIONS / CHAPTER 4", "MISSIONS / CHAPTER 5", "MISSIONS / OTHER MISSIONS", "MISSIONS / MISSION",
+            ]
+        );
+    }
+
+    #[test]
+    fn back_from_every_missions_page_ends_on_the_main_menu_row() {
+        use crate::keys::BACK;
+        use crate::menu::HOME_PAGE;
+        let _g = TEST_LOCK.lock().unwrap();
+        let mut m = Menu::fake();
+        let home_row = m.home_index("Missions");
+        // Entered from the main menu: root, chapter, mission, and all the way back.
+        m.row = home_row;
+        m.press(ENTER);
+        assert_eq!((m.page, m.row), (tabs::WORLD_BASE + ROOT, 0));
+        for chapter in 1..=5usize {
+            m.row = chapter;
+            m.press(ENTER);
+            assert_eq!(m.page, tabs::WORLD_BASE + ROOT + chapter);
+            m.row = 0;
+            m.press(ENTER);
+            assert_eq!(m.page, tabs::WORLD_BASE + MISSION_PAGE);
+            m.press(BACK);
+            assert_eq!((m.page, m.row), (tabs::WORLD_BASE + ROOT + chapter, 0));
+            m.press(BACK);
+            assert_eq!((m.page, m.row), (tabs::WORLD_BASE + ROOT, chapter));
+        }
+        m.press(BACK);
+        assert_eq!((m.page, m.row), (HOME_PAGE, home_row));
+        // Pages reached without a history (favourite, saved page) still back out the same way.
+        for p in ROOT..ROOT + PAGE_COUNT {
+            let mut m = Menu::fake();
+            SELECTED.store(0, Ordering::Relaxed);
+            m.page = tabs::WORLD_BASE + p;
+            let mut hops = 0;
+            while m.page != HOME_PAGE {
+                m.press(BACK);
+                hops += 1;
+                assert!(hops <= 3, "page {p} does not reach the main menu");
+                if m.page == tabs::WORLD_BASE {
+                    panic!("page {p} backs out into World");
+                }
+            }
+            assert_eq!(m.row, home_row, "page {p}");
+        }
+    }
+
+    #[test]
+    fn favourites_and_search_open_missions_and_back_like_other_entries() {
+        use crate::keys::{BACK, DOWN};
+        use crate::menu::{HOME_PAGE, decode_favorites, encode_favorites};
+        let _g = TEST_LOCK.lock().unwrap();
+        // Tokens saved by earlier versions (pages kept their names) stay valid.
+        let old = decode_favorites("page:Missions,page:Chapter 1,page:Other Missions");
+        assert_eq!(
+            old,
+            [ROOT, ROOT + 1, OTHER_PAGE].map(|p| Fav::Page(tabs::WORLD_BASE + p))
+        );
+        assert_eq!(encode_favorites(&old), "page:Missions,page:Chapter 1,page:Other Missions");
+        // A saved Missions favourite opens the root; Back returns to Favorites, then the main menu.
+        let mut m = Menu::fake();
+        m.favorites = vec![Fav::Page(tabs::WORLD_BASE + ROOT)];
+        let home_fav = m.home_index("Favorites");
+        m.row = home_fav;
+        m.press(ENTER);
+        let fav_page = m.page;
+        m.row = 0;
+        m.press(ENTER);
+        assert_eq!(m.page, tabs::WORLD_BASE + ROOT);
+        m.press(BACK);
+        assert_eq!((m.page, m.row), (fav_page, 0));
+        m.press(BACK);
+        assert_eq!((m.page, m.row), (HOME_PAGE, home_fav));
+        // Search finds the root and opens it; Back returns to the search page.
+        let mut m = Menu::fake();
+        let home_search = m.home_index("Search");
+        m.row = home_search;
+        m.press(ENTER);
+        let search_page = m.page;
+        for c in "MISSIONS".bytes() {
+            assert!(m.type_key(c as u32));
+        }
+        m.press(DOWN);
+        m.row = (0..m.count())
+            .find(|&r| m.fav_target_at(r) == Some(Fav::Page(tabs::WORLD_BASE + ROOT)))
+            .expect("search misses the Missions page");
+        m.press(ENTER);
+        assert_eq!(m.page, tabs::WORLD_BASE + ROOT);
+        m.press(BACK);
+        assert_eq!(m.page, search_page);
     }
 
     #[test]

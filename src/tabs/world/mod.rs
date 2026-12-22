@@ -36,14 +36,14 @@ const PAGES: &[PageDef] = &[
     PageDef::new("Sky", "WORLD / WEATHER / SKY", false),
     PageDef::new("Effects", "WORLD / WEATHER / EFFECTS", false),
     PageDef::new("Filters", "WORLD / FILTERS", false),
-    PageDef::new("Missions", "WORLD / MISSIONS", false),
-    PageDef::new("Chapter 1", "WORLD / MISSIONS / CHAPTER 1", false),
-    PageDef::new("Chapter 2", "WORLD / MISSIONS / CHAPTER 2", false),
-    PageDef::new("Chapter 3", "WORLD / MISSIONS / CHAPTER 3", false),
-    PageDef::new("Chapter 4", "WORLD / MISSIONS / CHAPTER 4", false),
-    PageDef::new("Chapter 5", "WORLD / MISSIONS / CHAPTER 5", false),
-    PageDef::new("Other Missions", "WORLD / MISSIONS / OTHER MISSIONS", false),
-    PageDef::new("Mission", "WORLD / MISSIONS / MISSION", false),
+    PageDef::new("Missions", "MODS / MISSIONS", false),
+    PageDef::new("Chapter 1", "MISSIONS / CHAPTER 1", false),
+    PageDef::new("Chapter 2", "MISSIONS / CHAPTER 2", false),
+    PageDef::new("Chapter 3", "MISSIONS / CHAPTER 3", false),
+    PageDef::new("Chapter 4", "MISSIONS / CHAPTER 4", false),
+    PageDef::new("Chapter 5", "MISSIONS / CHAPTER 5", false),
+    PageDef::new("Other Missions", "MISSIONS / OTHER MISSIONS", false),
+    PageDef::new("Mission", "MISSIONS / MISSION", false),
 ];
 pub const PAGE_COUNT: usize = PAGES.len();
 const WEATHER_PAGE: usize = 2;
@@ -55,7 +55,7 @@ const EFFECTS_PAGE: usize = 10;
 const FILTERS_PAGE: usize = 11;
 const FILTER_LINK_ROW: usize = 7;
 // NPCs page (Model + Spawn NPC) hidden for now, user 2026-12-18; the Spawner covers it.
-const LINKS: [&str; 10] = [
+const LINKS: [&str; 9] = [
     "Time",
     "Weather",
     "Bodyguards",
@@ -64,10 +64,9 @@ const LINKS: [&str; 10] = [
     "ESP",
     "Clean Up",
     "Filters",
-    "Missions",
     "Spawner",
 ];
-const LINK_PAGES: [usize; 9] = [1, 2, 4, 5, 6, 7, 8, FILTERS_PAGE, missions::ROOT];
+const LINK_PAGES: [usize; 8] = [1, 2, 4, 5, 6, 7, 8, FILTERS_PAGE];
 const WEATHER_LINKS: [&str; 2] = ["Sky", "Effects"];
 const WEATHER_LINK_PAGES: [usize; 2] = [SKY_PAGE, EFFECTS_PAGE];
 fn page_links(p: usize) -> Option<&'static [&'static str]> {
@@ -88,7 +87,7 @@ fn link_target(p: usize, r: usize) -> Option<usize> {
 // Section headers per page: (title, first row). Rows keep their order.
 fn section_starts(p: usize) -> &'static [(&'static str, usize)] {
     match p {
-        0 => &[("Environment", 0), ("People & Traffic", 2), ("Tools", 4), ("Create", 9)],
+        0 => &[("Environment", 0), ("People & Traffic", 2), ("Tools", 4), ("Create", 8)],
         1 => &[("Clock", 0), ("Time of Day", 2), ("Time Flow", 6)],
         4 => &[("Setup", 0), ("Actions", 4)],
         5 => &[("Density", 0), ("Chaos", 2)],
@@ -585,6 +584,14 @@ impl Tab for WorldTab {
         Some(HomeEntry {
             label: "World",
             target_page: 0,
+            style: HomeStyle::Normal,
+            favoritable: true,
+        })
+    }
+    fn home_extra(&self) -> Option<HomeEntry> {
+        Some(HomeEntry {
+            label: "Missions",
+            target_page: missions::ROOT,
             style: HomeStyle::Normal,
             favoritable: true,
         })
@@ -1857,8 +1864,6 @@ mod tests {
         );
         assert_eq!(missions::ROOT, PAGES.iter().position(|p| p.name == "Missions").unwrap());
         assert_eq!(missions::PAGE_COUNT, PAGE_COUNT - missions::ROOT);
-        assert_eq!(LINKS[missions::HUB_ROW], "Missions");
-        assert_eq!(LINK_PAGES[missions::HUB_ROW], missions::ROOT);
         assert_eq!(PAGES[FILTERS_PAGE].name, "Filters");
         assert_eq!(PAGES[FILTERS_PAGE].heading, "WORLD / FILTERS");
         assert_eq!(PAGE_COUNT, PAGES.len());

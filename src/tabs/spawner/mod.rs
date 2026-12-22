@@ -311,7 +311,7 @@ mod tests {
         use crate::keys::BACK;
         let mut m = Menu::fake();
         m.page = tabs::WORLD_BASE;
-        m.row = 9;
+        m.row = 8;
         m.press(ENTER);
         assert_eq!(m.page, root());
         m.press(ENTER);
@@ -331,7 +331,7 @@ mod tests {
         m.press(BACK);
         assert_eq!(m.page, root());
         m.press(BACK);
-        assert_eq!((m.page, m.row), (tabs::WORLD_BASE, 9));
+        assert_eq!((m.page, m.row), (tabs::WORLD_BASE, 8));
     }
     #[test]
     fn tree_covers_each_key_once() {

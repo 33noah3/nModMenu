@@ -24,7 +24,7 @@ fn transitions() {
     let mut m = Menu::fake();
     // Search and Favorites precede feature tabs; Settings is the last Home row.
     assert_eq!(m.count(), m.home_index("Settings") + 1);
-    for label in ["Settings", "HUD", "Animations", "Extras", "World", "Teleport", "Vehicles", "Weapons", "Player"] {
+    for label in ["Settings", "HUD", "Animations", "Extras", "Missions", "World", "Teleport", "Vehicles", "Weapons", "Player"] {
         m.press(UP);
         assert_eq!(m.row, m.home_index(label));
     }
@@ -55,6 +55,8 @@ fn transitions() {
     assert_eq!(m.row, m.home_index("Teleport"));
     m.press(DOWN);
     assert_eq!(m.row, m.home_index("World"));
+    m.press(DOWN);
+    assert_eq!(m.row, m.home_index("Missions"));
     m.press(DOWN);
     assert_eq!(m.row, m.home_index("Extras"));
     m.press(DOWN);
@@ -2043,7 +2045,6 @@ fn world_hub_has_only_links_and_moved_rows_live_on_their_new_pages() {
             "ESP",
             "Clean Up",
             "Filters",
-            "Missions",
             "Spawner",
         ]
     );
@@ -2053,7 +2054,7 @@ fn world_hub_has_only_links_and_moved_rows_live_on_their_new_pages() {
         assert!(!TAB.is_action(&m, TAB.index(&m, 0, r)));
         assert_eq!(
             TAB.fav_target(&m, 0, r),
-            Some(Fav::Page(if r == 9 { crate::tabs::spawner::root() } else { crate::tabs::WORLD_BASE + [1, 2, 4, 5, 6, 7, 8, 11, 12][r] }))
+            Some(Fav::Page(if r == 8 { crate::tabs::spawner::root() } else { crate::tabs::WORLD_BASE + [1, 2, 4, 5, 6, 7, 8, 11][r] }))
         );
     }
     let page = |name: &str| {
