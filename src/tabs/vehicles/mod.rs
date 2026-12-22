@@ -160,6 +160,7 @@ const CURRENT: &[Item] = &[
 ];
 const TOGGLES: &[Item] = &[
     Opt(OPT_NO_DAMAGE),
+    Opt(OPT_INVINCIBLE_ENGINE),
     Opt(OPT_AUTO_REPAIR),
     Opt(OPT_KEEP_CLEAN),
     Opt(OPT_KEEP_ENGINE),
@@ -303,7 +304,8 @@ pub const OPT_NO_GRAVITY: usize = 13;
 pub const OPT_BRING_LAST: usize = 14;
 pub const OPT_NITRO: usize = 15;
 pub const OPT_BULLETPROOF_TYRES: usize = 16;
-pub const OPT_COUNT: usize = 17;
+pub const OPT_INVINCIBLE_ENGINE: usize = 17;
+pub const OPT_COUNT: usize = 18;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum ToolKind {
@@ -330,6 +332,7 @@ pub const TOOL_LABELS: [&str; OPT_COUNT] = [
     "Bring Last Vehicle",
     "Nitro",
     "Bulletproof Tyres",
+    "Invincible Engine",
 ];
 
 pub const TOOL_KEYS: [&str; OPT_COUNT] = [
@@ -350,6 +353,7 @@ pub const TOOL_KEYS: [&str; OPT_COUNT] = [
     "BringLastVehicle",
     "Nitro",
     "BulletproofTyres",
+    "InvincibleEngine",
 ];
 
 pub const TOOL_KINDS: [ToolKind; OPT_COUNT] = [
@@ -370,6 +374,7 @@ pub const TOOL_KINDS: [ToolKind; OPT_COUNT] = [
     ToolKind::Action,
     ToolKind::Switch,
     ToolKind::Switch,
+    ToolKind::Switch,
 ];
 
 pub const ENGINE_NAMES: [&str; 2] = ["On", "Off"];
@@ -385,7 +390,7 @@ pub const DOORS_NAMES: [&str; 6] = [
 pub const INDICATORS_NAMES: [&str; 4] = ["Off", "Left", "Right", "Hazards"];
 pub const LOCK_NAMES: [&str; 2] = ["Unlocked", "Locked"];
 
-const TOGGLE_OPTS: [usize; 7] = [
+const TOGGLE_OPTS: [usize; 8] = [
     OPT_NO_DAMAGE,
     OPT_AUTO_REPAIR,
     OPT_KEEP_CLEAN,
@@ -393,6 +398,7 @@ const TOGGLE_OPTS: [usize; 7] = [
     OPT_NO_GRAVITY,
     OPT_NITRO,
     OPT_BULLETPROOF_TYRES,
+    OPT_INVINCIBLE_ENGINE,
 ];
 
 pub const ROW_COUNT: usize = 1 + LIST.len() + OPT_COUNT + garage::ALL.len();
@@ -432,6 +438,7 @@ fn toggle_of(opt: usize) -> Option<Toggle> {
         OPT_KEEP_CLEAN => Some(Toggle::KeepClean),
         OPT_KEEP_ENGINE => Some(Toggle::KeepEngineRunning),
         OPT_NO_GRAVITY => Some(Toggle::NoVehicleGravity),
+        OPT_INVINCIBLE_ENGINE => Some(Toggle::InvincibleEngine),
         _ => None,
     }
 }
@@ -471,6 +478,7 @@ fn tool_available(m: &Menu, opt: usize) -> bool {
         OPT_KEEP_CLEAN => vehicle_tools::toggle_available(Toggle::KeepClean),
         OPT_KEEP_ENGINE => vehicle_tools::toggle_available(Toggle::KeepEngineRunning),
         OPT_NO_GRAVITY => vehicle_tools::toggle_available(Toggle::NoVehicleGravity),
+        OPT_INVINCIBLE_ENGINE => vehicle_tools::toggle_available(Toggle::InvincibleEngine),
         OPT_BRING_LAST => vehicle_tools::action_available(Action::BringLastVehicle),
         OPT_NITRO => extras::nitro_available(),
         OPT_BULLETPROOF_TYRES => extras::bulletproof_tyres_available(),
@@ -1156,7 +1164,7 @@ impl Tab for VehiclesTab {
             0
         };
         crate::log(format!(
-            "ui: reset tab=vehicles keys=SpawnInside,NoVehicleDamage,AutoRepair,KeepClean,KeepEngineRunning,NoVehicleGravity,Nitro,BulletproofTyres values=default spawn_inside={} toggles=off held_tools_stops_queued={stops_queued} spawn_max=off saved_vehicles=kept live={} not_ready=none result=ok",
+            "ui: reset tab=vehicles keys=SpawnInside,NoVehicleDamage,AutoRepair,KeepClean,KeepEngineRunning,NoVehicleGravity,Nitro,BulletproofTyres,InvincibleEngine values=default spawn_inside={} toggles=off held_tools_stops_queued={stops_queued} spawn_max=off saved_vehicles=kept live={} not_ready=none result=ok",
             m.tabs.vehicles.inside,
             if m.live { "applied" } else { "static" }
         ));
@@ -1718,14 +1726,16 @@ mod tests {
             }
         }
         m.page = tabs::VEHICLES_BASE + LOCAL_TOGGLES;
-        assert_eq!(m.count(), 13);
+        assert_eq!(m.count(), 14);
         assert_eq!(m.row_view(0).label, "No Vehicle Damage");
         assert!(matches!(m.row_view(0).widget, Widget::Switch { .. }));
-        assert_eq!(m.row_view(10).label, "Max Power on Spawn");
-        assert_eq!(m.row_view(11).label, "Nitro");
-        assert!(matches!(m.row_view(11).widget, Widget::Switch { on: false }));
-        assert_eq!(m.row_view(12).label, "Bulletproof Tyres");
+        assert_eq!(m.row_view(1).label, "Invincible Engine");
+        assert!(matches!(m.row_view(1).widget, Widget::Switch { on: false }));
+        assert_eq!(m.row_view(11).label, "Max Power on Spawn");
+        assert_eq!(m.row_view(12).label, "Nitro");
         assert!(matches!(m.row_view(12).widget, Widget::Switch { on: false }));
+        assert_eq!(m.row_view(13).label, "Bulletproof Tyres");
+        assert!(matches!(m.row_view(13).widget, Widget::Switch { on: false }));
         m.page = tabs::VEHICLES_BASE + LOCAL_CURRENT;
         // Engine is an On/Off row: default 0.0 means On and renders as a switch.
         let engine = m.row_view(4);
@@ -1810,9 +1820,9 @@ mod tests {
         m.page = tabs::VEHICLES_BASE + LOCAL_TOGGLES;
         m.row = 0; // No Vehicle Damage
         m.press(RIGHT);
-        m.row = 1; // Auto Repair
+        m.row = 2; // Auto Repair
         m.press(ENTER);
-        m.row = 2; // Keep Clean
+        m.row = 3; // Keep Clean
         m.press(ENTER);
         assert_eq!(m.tabs.vehicles.values[OPT_NO_DAMAGE], 1.0);
         assert_eq!(m.tabs.vehicles.values[OPT_AUTO_REPAIR], 1.0);
@@ -1828,7 +1838,7 @@ mod tests {
         assert!(ini.contains("AutoRepair = 1"));
         assert!(ini.contains("KeepClean = 0"));
         assert!(ini.contains("SpawnInside = 1"));
-        assert!(!ini.contains("Engine ="));
+        assert!(!ini.contains("\nEngine ="));
         assert!(!ini.contains("Lights ="));
         // Save to a temp ini and load back.
         let path =
@@ -1962,7 +1972,7 @@ mod tests {
         TAB.save(&m, &mut ini);
         assert!(ini.contains("KeepClean = 1"));
         assert!(ini.contains("KeepEngineRunning = 1"));
-        for absent in ["Strip1 =", "Drift =", "SpawnMax =", "Engine ="] {
+        for absent in ["Strip1 =", "Drift =", "SpawnMax =", "\nEngine ="] {
             assert!(!ini.contains(absent), "{absent}");
         }
         assert!(
@@ -2248,22 +2258,22 @@ mod tests {
         let mut m = Menu::fake();
         m.live = false;
         m.page = tabs::VEHICLES_BASE + LOCAL_TOGGLES;
-        m.row = 11;
-        assert_eq!(m.row_view(11).label, "Nitro");
-        assert!(matches!(m.row_view(11).widget, Widget::Switch { on: false }));
-        assert_eq!(TAB.subtitle(&m, 11), None);
+        m.row = 12;
+        assert_eq!(m.row_view(12).label, "Nitro");
+        assert!(matches!(m.row_view(12).widget, Widget::Switch { on: false }));
+        assert_eq!(TAB.subtitle(&m, 12), None);
         assert_eq!(TAB.subtitle(&m, 0), None);
         m.press(ENTER);
         assert_eq!(m.tabs.vehicles.values[OPT_NITRO], 1.0);
-        assert!(matches!(m.row_view(11).widget, Widget::Switch { on: true }));
-        m.row = 12;
-        assert_eq!(m.row_view(12).label, "Bulletproof Tyres");
+        assert!(matches!(m.row_view(12).widget, Widget::Switch { on: true }));
+        m.row = 13;
+        assert_eq!(m.row_view(13).label, "Bulletproof Tyres");
         m.press(RIGHT);
         assert_eq!(m.tabs.vehicles.values[OPT_BULLETPROOF_TYRES], 1.0);
         assert!(m.tabs.vehicles.dirty);
         for (opt, key) in [(OPT_NITRO, "Nitro"), (OPT_BULLETPROOF_TYRES, "BulletproofTyres")] {
             let id = TOOL_BASE + opt;
-            assert_eq!(TAB.index(&m, LOCAL_TOGGLES, 10 + (opt - OPT_NITRO) + 1), id);
+            assert_eq!(TAB.index(&m, LOCAL_TOGGLES, 11 + (opt - OPT_NITRO) + 1), id);
             assert!(TAB.owns_row(id));
             assert_eq!(TAB.row_label(id), Some(TOOL_LABELS[opt]));
             assert_eq!(TAB.encode_row(id), Some(format!("row:Vehicles.{key}")));
@@ -2303,6 +2313,55 @@ mod tests {
         assert_eq!(m2.tabs.vehicles.values[OPT_NITRO], 0.0);
         assert_eq!(m2.tabs.vehicles.values[OPT_BULLETPROOF_TYRES], 0.0);
         let _ = std::fs::remove_file(&path);
+    }
+
+    #[test]
+    fn invincible_engine_row_page_ini_reset_tokens_and_search() {
+        let mut m = Menu::fake();
+        m.live = false;
+        // Directly below No Vehicle Damage on Toggles; appended id, default off, no description.
+        assert_eq!(OPT_INVINCIBLE_ENGINE, OPT_COUNT - 1);
+        assert_eq!(rows(LOCAL_TOGGLES).nth(1), Some(Opt(OPT_INVINCIBLE_ENGINE)));
+        assert_eq!(rows(LOCAL_TOGGLES).next(), Some(Opt(OPT_NO_DAMAGE)));
+        assert_eq!(TOOL_KINDS[OPT_INVINCIBLE_ENGINE], ToolKind::Switch);
+        assert_eq!(TOOL_LABELS[OPT_INVINCIBLE_ENGINE], "Invincible Engine");
+        assert_eq!(TOOL_KEYS[OPT_INVINCIBLE_ENGINE], "InvincibleEngine");
+        assert_eq!(m.tabs.vehicles.values[OPT_INVINCIBLE_ENGINE], 0.0);
+        m.page = tabs::VEHICLES_BASE + LOCAL_TOGGLES;
+        assert_eq!(TAB.subtitle(&m, 1), None);
+        // Old ids are unchanged; saved favourites and binds are tokens, not numbers.
+        assert_eq!(OPT_BULLETPROOF_TYRES, 16);
+        assert_eq!(TAB.encode_row(TOOL_BASE + OPT_INVINCIBLE_ENGINE), Some("row:Vehicles.InvincibleEngine".into()));
+        assert_eq!(Fav::decode("row:Vehicles.InvincibleEngine"), Some(Fav::Row(TOOL_BASE + OPT_INVINCIBLE_ENGINE)));
+        assert_eq!(Fav::decode("row:Vehicles.NoVehicleDamage"), Some(Fav::Row(TOOL_BASE + OPT_NO_DAMAGE)));
+        assert_eq!(Fav::decode("row:Vehicles.BulletproofTyres"), Some(Fav::Row(TOOL_BASE + OPT_BULLETPROOF_TYRES)));
+        m.load_binds(vec![("row:Vehicles.InvincibleEngine".into(), "key:J".into())]);
+        assert!(m.binds.get(Fav::Row(TOOL_BASE + OPT_INVINCIBLE_ENGINE)).is_some());
+        m.interact_bound_row(TOOL_BASE + OPT_INVINCIBLE_ENGINE, ENTER, "key");
+        assert_eq!(m.tabs.vehicles.values[OPT_INVINCIBLE_ENGINE], 1.0);
+        assert!(m.tabs.vehicles.dirty);
+        // ini round trip, then reset.
+        let path = std::env::temp_dir().join(format!("modmenu-vehicles-ie-{}.ini", std::process::id()));
+        let _ = std::fs::remove_file(&path);
+        crate::ini::update(&path, |s| TAB.save(&m, s)).unwrap();
+        assert!(std::fs::read_to_string(&path).unwrap().contains("InvincibleEngine = 1"));
+        let mut m2 = Menu::fake();
+        m2.live = false;
+        TAB.load(&mut m2, &path);
+        assert_eq!(m2.tabs.vehicles.values[OPT_INVINCIBLE_ENGINE], 1.0);
+        assert_eq!(m2.tabs.vehicles.values[OPT_NO_DAMAGE], 0.0);
+        TAB.reset_defaults(&mut m2);
+        assert_eq!(m2.tabs.vehicles.values[OPT_INVINCIBLE_ENGINE], 0.0);
+        let _ = std::fs::remove_file(&path);
+        // Search finds the row exactly once.
+        let mut m = Menu::fake();
+        m.row = m.home_index("Search");
+        m.press(ENTER);
+        for c in b"INVINCIBLE ENGINE" {
+            assert!(m.type_key(*c as u32));
+        }
+        let target = Fav::Row(TOOL_BASE + OPT_INVINCIBLE_ENGINE);
+        assert_eq!((1..m.count()).filter(|&r| m.fav_target_at(r) == Some(target)).count(), 1);
     }
 }
 

@@ -50,6 +50,8 @@ const NAT_SET_VEHICLE_STRONG: u64 = 0x3607_7FC2_54CE_AAEA;
 const NAT_SET_VEHICLE_CAN_BE_VISIBLY_DAMAGED: u64 = 0x17EE_ABE3_B407_ECE5;
 const NAT_SET_VEHICLE_HAS_UNBREAKABLE_LIGHTS: u64 = 0xFD75_FA0D_36FC_7AA1;
 const NAT_SET_DISABLE_VEHICLE_ENGINE_FIRES: u64 = 0xD4F9_46A1_2EB9_11A0;
+// Optional: name only corroborated; the toggle works without it.
+const NAT_SET_VEHICLE_ENGINE_CAN_DEGRADE: u64 = 0x58E3_D977_B71B_3EC8;
 const NAT_SET_DISABLE_VEHICLE_PETROL_TANK_FIRES: u64 = 0xE64F_B500_48F6_7954;
 const NAT_SET_VEHICLE_KEEP_ENGINE_ON_WHEN_ABANDONED: u64 = 0x17C5_DC7C_EAB6_4580;
 const NAT_SET_VEHICLE_GRAVITY: u64 = 0x588A_DBCC_60B3_3179;
@@ -85,6 +87,8 @@ const CAP_BRING_LAST: u32 = 1 << 13;
 const CAP_HEALTH_READ: u32 = 1 << 14;
 const CAP_LOCK_READ: u32 = 1 << 15;
 const CAP_COORD_READ: u32 = 1 << 16;
+const CAP_INV_ENGINE: u32 = 1 << 17;
+const CAP_ENGINE_DEGRADE: u32 = 1 << 18;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Action {
@@ -108,14 +112,16 @@ pub enum Toggle {
     KeepClean = 2,
     KeepEngineRunning = 3,
     NoVehicleGravity = 4,
+    InvincibleEngine = 5,
 }
-pub const TOGGLE_COUNT: usize = 5;
+pub const TOGGLE_COUNT: usize = 6;
 const ALL_TOGGLES: [Toggle; TOGGLE_COUNT] = [
     Toggle::NoVehicleDamage,
     Toggle::AutoRepair,
     Toggle::KeepClean,
     Toggle::KeepEngineRunning,
     Toggle::NoVehicleGravity,
+    Toggle::InvincibleEngine,
 ];
 
 impl Action {
@@ -158,6 +164,7 @@ impl Toggle {
             Toggle::KeepClean => "keep_clean",
             Toggle::KeepEngineRunning => "keep_engine_running",
             Toggle::NoVehicleGravity => "no_vehicle_gravity",
+            Toggle::InvincibleEngine => "invincible_engine",
         }
     }
 
@@ -168,6 +175,7 @@ impl Toggle {
             Toggle::KeepClean => CAP_BASE | CAP_WASH,
             Toggle::KeepEngineRunning => CAP_BASE | CAP_KEEP_ENGINE,
             Toggle::NoVehicleGravity => CAP_BASE | CAP_GRAVITY,
+            Toggle::InvincibleEngine => CAP_BASE | CAP_INV_ENGINE,
         }
     }
 }
@@ -326,12 +334,21 @@ pub unsafe fn init(vh: HMODULE) {
     );
     add(CAP_LOCK_READ, &[NAT_GET_VEHICLE_DOOR_LOCK_STATUS]);
     add(CAP_COORD_READ, &[NAT_GET_ENTITY_COORDS]);
+    add(
+        CAP_INV_ENGINE,
+        &[
+            NAT_SET_VEHICLE_ENGINE_HEALTH,
+            NAT_GET_VEHICLE_ENGINE_HEALTH,
+            NAT_SET_DISABLE_VEHICLE_ENGINE_FIRES,
+        ],
+    );
+    add(CAP_ENGINE_DEGRADE, &[NAT_SET_VEHICLE_ENGINE_CAN_DEGRADE]);
 
     CAP_MASK.store(mask, Ordering::Release);
     garage::init();
     SERVICE_OK.store(true, Ordering::Release);
     log(format!(
-        "vehicle_tools: ready (base={} repair={} flip={} wash={} stop={} engine={} lights={} doors={} indicators={} lock={} no_damage={} keep_engine={} gravity={} bring_last={} health_read={})",
+        "vehicle_tools: ready (base={} repair={} flip={} wash={} stop={} engine={} lights={} doors={} indicators={} lock={} no_damage={} keep_engine={} gravity={} bring_last={} health_read={} invincible_engine={} engine_can_degrade={})",
         mask & CAP_BASE != 0,
         mask & CAP_REPAIR != 0,
         mask & CAP_FLIP != 0,
@@ -347,6 +364,8 @@ pub unsafe fn init(vh: HMODULE) {
         mask & CAP_GRAVITY != 0,
         mask & CAP_BRING_LAST != 0,
         mask & CAP_HEALTH_READ != 0,
+        mask & CAP_INV_ENGINE != 0,
+        mask & CAP_ENGINE_DEGRADE != 0,
     ));
 }
 
@@ -662,13 +681,14 @@ unsafe fn protection(veh: [u64; 2]) -> Protection {
     }
 }
 
-unsafe fn protect(veh: [u64; 2], saved: Protection, on: bool, log_change: bool) -> String {
+/// `keep_fires`: Invincible Engine still holds the shared engine-fire flag.
+unsafe fn protect(veh: [u64; 2], saved: Protection, on: bool, keep_fires: bool, log_change: bool) -> String {
     let mut called = 0;
     for (hash, value) in [
         (NAT_SET_VEHICLE_STRONG, on),
         (NAT_SET_VEHICLE_CAN_BE_VISIBLY_DAMAGED, !on),
         (NAT_SET_VEHICLE_HAS_UNBREAKABLE_LIGHTS, on),
-        (NAT_SET_DISABLE_VEHICLE_ENGINE_FIRES, on),
+        (NAT_SET_DISABLE_VEHICLE_ENGINE_FIRES, on || keep_fires),
         (NAT_SET_DISABLE_VEHICLE_PETROL_TANK_FIRES, on),
     ] {
         called += usize::from(call1(hash, veh, value as u64));
@@ -684,7 +704,7 @@ unsafe fn protect(veh: [u64; 2], saved: Protection, on: bool, log_change: bool) 
 
 unsafe fn apply_toggle(t: Toggle, veh: [u64; 2], first: bool, saved: Protection) -> String {
     match t {
-        Toggle::NoVehicleDamage => protect(veh, saved, true, first),
+        Toggle::NoVehicleDamage => protect(veh, saved, true, false, first),
         Toggle::AutoRepair => "path=native:held_repair".into(),
         Toggle::KeepClean => {
             let ok = call1(NAT_SET_VEHICLE_DIRT_LEVEL, veh, fbits(0.0));
@@ -701,12 +721,51 @@ unsafe fn apply_toggle(t: Toggle, veh: [u64; 2], first: bool, saved: Protection)
             let ok = call1(NAT_SET_VEHICLE_GRAVITY, veh, 0);
             format!("path=native:SET_VEHICLE_GRAVITY called={}/1 gravity=off", u8::from(ok))
         }
+        Toggle::InvincibleEngine => hold_engine(veh, first),
     }
 }
 
-unsafe fn restore_toggle(t: Toggle, veh: [u64; 2], saved: Protection) -> String {
+/// True when the engine must be topped up. Only ever raises health (1.0 is full).
+fn engine_needs_refill(health: Option<f32>) -> bool {
+    health.is_some_and(|h| h.is_finite() && h < 1.0)
+}
+
+unsafe fn engine_health(veh: [u64; 2]) -> Option<f32> {
+    call_native(NAT_GET_VEHICLE_ENGINE_HEALTH, &veh).map(|r| f32::from_bits(r[0] as u32))
+}
+
+/// Invincible Engine: no body/deformation/glass natives, only engine health,
+/// the engine-fire flag and the optional degrade flag. Per tick it reads the
+/// health and writes only when below full; `first` also sets the flags.
+unsafe fn hold_engine(veh: [u64; 2], first: bool) -> String {
+    let before = engine_health(veh);
+    let mut natives = String::new();
+    if first {
+        let fires = call1(NAT_SET_DISABLE_VEHICLE_ENGINE_FIRES, veh, 1);
+        natives = format!("SET_DISABLE_VEHICLE_ENGINE_FIRES={}", u8::from(fires));
+        if CAP_MASK.load(Ordering::Acquire) & CAP_ENGINE_DEGRADE != 0 {
+            let ok = call1(NAT_SET_VEHICLE_ENGINE_CAN_DEGRADE, veh, 0);
+            natives.push_str(&format!(" SET_VEHICLE_ENGINE_CAN_DEGRADE={}", u8::from(ok)));
+        } else {
+            natives.push_str(" SET_VEHICLE_ENGINE_CAN_DEGRADE=missing");
+        }
+    }
+    if !engine_needs_refill(before) {
+        return if first { format!("path=native:{natives} engine={}->{}", fmt_f(before), fmt_f(before)) } else { String::new() };
+    }
+    let ok = call1(NAT_SET_VEHICLE_ENGINE_HEALTH, veh, fbits(1.0));
+    let after = engine_health(veh);
+    format!("path=native:{natives} SET_VEHICLE_ENGINE_HEALTH={} engine={}->{}", u8::from(ok), fmt_f(before), fmt_f(after))
+}
+
+/// True while the other toggle that shares the engine-fire flag still holds it on `veh`.
+fn fires_kept(other: Option<(Option<[u64; 2]>, bool)>, veh: [u64; 2]) -> bool {
+    other.is_some_and(|(applied, desired)| desired && applied == Some(veh))
+}
+
+unsafe fn restore_toggle(t: Toggle, veh: [u64; 2], saved: Protection, keep_fires: bool) -> String {
     match t {
-        Toggle::NoVehicleDamage => protect(veh, saved, false, true),
+        Toggle::NoVehicleDamage => protect(veh, saved, false, keep_fires, true),
         Toggle::AutoRepair | Toggle::KeepClean => "nothing to restore".into(),
         Toggle::KeepEngineRunning => {
             let ok = call1(NAT_SET_VEHICLE_KEEP_ENGINE_ON_WHEN_ABANDONED, veh, 0);
@@ -715,6 +774,16 @@ unsafe fn restore_toggle(t: Toggle, veh: [u64; 2], saved: Protection) -> String 
         Toggle::NoVehicleGravity => {
             let ok = call1(NAT_SET_VEHICLE_GRAVITY, veh, 1);
             format!("called={}/1 gravity=on", u8::from(ok))
+        }
+        Toggle::InvincibleEngine => {
+            // Health is left as it is; only the special flags go away.
+            let fires = if keep_fires { None } else { Some(call1(NAT_SET_DISABLE_VEHICLE_ENGINE_FIRES, veh, 0)) };
+            let degrade = (CAP_MASK.load(Ordering::Acquire) & CAP_ENGINE_DEGRADE != 0)
+                .then(|| call1(NAT_SET_VEHICLE_ENGINE_CAN_DEGRADE, veh, 1));
+            format!(
+                "SET_DISABLE_VEHICLE_ENGINE_FIRES={fires:?} (kept by No Vehicle Damage={keep_fires}) SET_VEHICLE_ENGINE_CAN_DEGRADE={degrade:?} engine={}",
+                fmt_f(engine_health(veh))
+            )
         }
     }
 }
@@ -984,12 +1053,14 @@ fn repair_due(elapsed_ms: u128, body: Option<f32>) -> bool {
 struct FiberState {
     saved: Protection,
     last_repair: Option<std::time::Instant>,
+    last_engine_log: Option<std::time::Instant>,
     toggles: [ToggleSlot; TOGGLE_COUNT],
 }
 
 static mut FIBER_STATE: FiberState = FiberState {
     saved: Protection { damage: None, burst: None },
     last_repair: None,
+    last_engine_log: None,
     toggles: [ToggleSlot::new(); TOGGLE_COUNT],
 };
 
@@ -1012,7 +1083,10 @@ pub unsafe fn tick() {
         run_action(a);
     }
 
-    let desired_mask = DESIRED_TOGGLES.load(Ordering::Acquire);
+    tick_toggles(DESIRED_TOGGLES.load(Ordering::Acquire));
+}
+
+unsafe fn tick_toggles(desired_mask: u32) {
     let state = &mut *core::ptr::addr_of_mut!(FIBER_STATE);
     let any_applied = state.toggles.iter().any(|s| s.applied_vehicle.is_some());
     let current = if desired_mask != 0 || any_applied {
@@ -1046,8 +1120,15 @@ pub unsafe fn tick() {
     }
 
     for (i, &t) in ALL_TOGGLES.iter().enumerate() {
-        let slot = &mut state.toggles[i];
         let desired = (desired_mask >> i) & 1 != 0;
+        // The other toggle that shares SET_DISABLE_VEHICLE_ENGINE_FIRES (state before this one's change).
+        let other = match t {
+            Toggle::NoVehicleDamage => Some(Toggle::InvincibleEngine),
+            Toggle::InvincibleEngine => Some(Toggle::NoVehicleDamage),
+            _ => None,
+        }
+        .map(|o| (state.toggles[o as usize].applied_vehicle, (desired_mask >> o as usize) & 1 != 0));
+        let slot = &mut state.toggles[i];
         if desired {
             if !slot.was_desired {
                 slot.logged_not_in_vehicle = false;
@@ -1065,7 +1146,7 @@ pub unsafe fn tick() {
                 if slot.applied_vehicle != Some(veh) {
                     if let Some(prev) = slot.applied_vehicle {
                         if entity_exists(prev) {
-                            let res = restore_toggle(t, prev, state.saved);
+                            let res = restore_toggle(t, prev, state.saved, fires_kept(other, prev));
                             log(format!(
                                 "vehicle_tools: toggle={} retarget old_vehicle=0x{:x}:0x{:x} path=restore result={res}",
                                 t.name(),
@@ -1089,11 +1170,16 @@ pub unsafe fn tick() {
                     ));
                     slot.applied_vehicle = Some(veh);
                 } else if t != Toggle::AutoRepair {
-                    let _ = apply_toggle(t, veh, false, state.saved);
+                    let res = apply_toggle(t, veh, false, state.saved);
+                    // Held engine repair: log at most every 2 s, never per frame.
+                    if !res.is_empty() && state.last_engine_log.is_none_or(|l| l.elapsed().as_secs() >= 2) {
+                        state.last_engine_log = Some(std::time::Instant::now());
+                        log(format!("vehicle_tools: toggle={} held repair vehicle=0x{:x}:0x{:x} {res}", t.name(), veh[0], veh[1]));
+                    }
                 }
-            } else if t == Toggle::NoVehicleDamage && slot.applied_vehicle.is_some() {
+            } else if matches!(t, Toggle::NoVehicleDamage | Toggle::InvincibleEngine) && slot.applied_vehicle.is_some() {
                 if let Some(prev) = slot.applied_vehicle.take().filter(|v| entity_exists(*v)) {
-                    let res = restore_toggle(t, prev, state.saved);
+                    let res = restore_toggle(t, prev, state.saved, fires_kept(other, prev));
                     log(format!("vehicle_tools: toggle={} exit vehicle={prev:x?} restore {res}", t.name()));
                 }
             } else if !slot.was_desired && !slot.logged_not_in_vehicle {
@@ -1106,7 +1192,7 @@ pub unsafe fn tick() {
         } else if slot.was_desired {
             if let Some(prev) = slot.applied_vehicle {
                 if entity_exists(prev) {
-                    let res = restore_toggle(t, prev, state.saved);
+                    let res = restore_toggle(t, prev, state.saved, fires_kept(other, prev));
                     log(format!(
                         "vehicle_tools: toggle={} SET off vehicle=0x{:x}:0x{:x} path=restore result={res}",
                         t.name(),
@@ -1159,6 +1245,228 @@ mod tests {
     fn toggle_count_and_names() {
         assert_eq!(ALL_TOGGLES.len(), TOGGLE_COUNT);
         assert_eq!(Toggle::NoVehicleGravity as usize, 4);
+        assert_eq!(Toggle::InvincibleEngine as usize, 5);
         assert_eq!(Toggle::AutoRepair.name(), "auto_repair");
+        assert_eq!(Toggle::InvincibleEngine.name(), "invincible_engine");
+    }
+
+    #[test]
+    fn refill_only_raises_health() {
+        assert!(engine_needs_refill(Some(0.0)));
+        assert!(engine_needs_refill(Some(0.999)));
+        assert!(!engine_needs_refill(Some(1.0)));
+        assert!(!engine_needs_refill(Some(1000.0)));
+        assert!(!engine_needs_refill(Some(f32::NAN)));
+        assert!(!engine_needs_refill(None));
+    }
+
+    // --- fake native layer: records every call, no game involved ---
+    static TEST_LOCK: Mutex<()> = Mutex::new(());
+    static CALLS: Mutex<Vec<(u64, Vec<u64>)>> = Mutex::new(Vec::new());
+    static PENDING: Mutex<(u64, Vec<u64>)> = Mutex::new((0, Vec::new()));
+    static ENGINE_H: AtomicU32 = AtomicU32::new(0);
+    static VEH: AtomicUsize = AtomicUsize::new(0);
+    static MISSING: AtomicUsize = AtomicUsize::new(0);
+    static mut RET: [u64; 2] = [0; 2];
+
+    unsafe extern "C-unwind" fn f_init(h: u64) {
+        *PENDING.lock().unwrap() = (h, Vec::new());
+    }
+    unsafe extern "C-unwind" fn f_push(a: u64) {
+        PENDING.lock().unwrap().1.push(a);
+    }
+    unsafe extern "C-unwind" fn f_call() -> *mut u64 {
+        let (h, args) = PENDING.lock().unwrap().clone();
+        let veh = VEH.load(Ordering::SeqCst) as u64;
+        let ret = match h {
+            NAT_PLAYER_PED_ID => [1, 1],
+            NAT_IS_PED_IN_ANY_VEHICLE => [u64::from(veh != 0), 0],
+            NAT_GET_VEHICLE_PED_IS_USING => [veh, 1],
+            NAT_DOES_ENTITY_EXIST => [1, 0],
+            NAT_GET_VEHICLE_ENGINE_HEALTH => [ENGINE_H.load(Ordering::SeqCst) as u64, 0],
+            NAT_SET_VEHICLE_ENGINE_HEALTH => {
+                ENGINE_H.store(args[2] as u32, Ordering::SeqCst);
+                [0, 0]
+            }
+            _ => [0, 0],
+        };
+        CALLS.lock().unwrap().push((h, args));
+        let p = core::ptr::addr_of_mut!(RET);
+        *p = ret;
+        p.cast()
+    }
+    unsafe extern "C-unwind" fn f_exists(h: u64) -> u8 {
+        u8::from(h != MISSING.load(Ordering::SeqCst) as u64)
+    }
+
+    struct Fake(#[allow(dead_code)] std::sync::MutexGuard<'static, ()>);
+    impl Fake {
+        fn new(caps: u32) -> Self {
+            let g = TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+            NAT_INIT.store(f_init as *const () as usize, Ordering::SeqCst);
+            NAT_PUSH.store(f_push as *const () as usize, Ordering::SeqCst);
+            NAT_CALL.store(f_call as *const () as usize, Ordering::SeqCst);
+            NAT_EXISTS.store(f_exists as *const () as usize, Ordering::SeqCst);
+            CAP_MASK.store(caps, Ordering::SeqCst);
+            SERVICE_OK.store(true, Ordering::SeqCst);
+            ENGINE_H.store(1.0f32.to_bits(), Ordering::SeqCst);
+            VEH.store(7, Ordering::SeqCst);
+            MISSING.store(0, Ordering::SeqCst);
+            CALLS.lock().unwrap().clear();
+            unsafe {
+                *core::ptr::addr_of_mut!(FIBER_STATE) = FiberState {
+                    saved: Protection { damage: None, burst: None },
+                    last_repair: None,
+                    last_engine_log: None,
+                    toggles: [ToggleSlot::new(); TOGGLE_COUNT],
+                };
+            }
+            Fake(g)
+        }
+        fn tick(&self, mask: u32) {
+            unsafe { tick_toggles(mask) }
+        }
+        fn take(&self) -> Vec<(u64, Vec<u64>)> {
+            std::mem::take(&mut *CALLS.lock().unwrap())
+        }
+    }
+    impl Drop for Fake {
+        fn drop(&mut self) {
+            SERVICE_OK.store(false, Ordering::SeqCst);
+            CAP_MASK.store(0, Ordering::SeqCst);
+            for a in [&NAT_INIT, &NAT_PUSH, &NAT_CALL, &NAT_EXISTS] {
+                a.store(0, Ordering::SeqCst);
+            }
+        }
+    }
+
+    const ALL_CAPS: u32 = u32::MAX;
+    const NVD: u32 = 1 << Toggle::NoVehicleDamage as usize;
+    const IE: u32 = 1 << Toggle::InvincibleEngine as usize;
+    fn fires(calls: &[(u64, Vec<u64>)]) -> Vec<u64> {
+        calls.iter().filter(|c| c.0 == NAT_SET_DISABLE_VEHICLE_ENGINE_FIRES).map(|c| c.1[2]).collect()
+    }
+
+    #[test]
+    fn invincible_engine_availability_follows_probed_natives() {
+        let _f = Fake::new(CAP_BASE | CAP_INV_ENGINE);
+        assert!(toggle_supported(Toggle::InvincibleEngine), "degrade native is optional");
+        for missing in [CAP_BASE, CAP_INV_ENGINE] {
+            CAP_MASK.store((CAP_BASE | CAP_INV_ENGINE) & !missing, Ordering::SeqCst);
+            assert!(!toggle_supported(Toggle::InvincibleEngine));
+        }
+    }
+
+    #[test]
+    fn invincible_engine_tops_up_only_engine_and_never_touches_body() {
+        let f = Fake::new(ALL_CAPS);
+        ENGINE_H.store(0.2f32.to_bits(), Ordering::SeqCst);
+        f.tick(IE);
+        assert_eq!(f32::from_bits(ENGINE_H.load(Ordering::SeqCst)), 1.0, "restored on switch-on");
+        let first = f.take();
+        // Later frames: full health -> read only, no write.
+        f.tick(IE);
+        f.tick(IE);
+        let idle = f.take();
+        assert!(idle.iter().all(|c| c.0 != NAT_SET_VEHICLE_ENGINE_HEALTH), "{idle:?}");
+        // Heavy hit between two ticks -> refilled on the next tick.
+        ENGINE_H.store(0.0f32.to_bits(), Ordering::SeqCst);
+        f.tick(IE);
+        assert_eq!(f32::from_bits(ENGINE_H.load(Ordering::SeqCst)), 1.0);
+        // Higher than full is never lowered.
+        ENGINE_H.store(1000.0f32.to_bits(), Ordering::SeqCst);
+        f.tick(IE);
+        assert_eq!(f32::from_bits(ENGINE_H.load(Ordering::SeqCst)), 1000.0);
+        let all: Vec<_> = first.into_iter().chain(idle).chain(f.take()).collect();
+        let forbidden = [
+            NAT_SET_VEHICLE_FIXED, NAT_SET_VEHICLE_TYRE_FIXED, NAT_SET_ENTITY_CAN_BE_DAMAGED,
+            NAT_SET_VEHICLE_TYRES_CAN_BURST, NAT_SET_VEHICLE_BODY_HEALTH, NAT_SET_VEHICLE_PETROL_TANK_HEALTH,
+            NAT_SET_VEHICLE_STRONG, NAT_SET_VEHICLE_CAN_BE_VISIBLY_DAMAGED, NAT_SET_VEHICLE_HAS_UNBREAKABLE_LIGHTS,
+            NAT_SET_DISABLE_VEHICLE_PETROL_TANK_FIRES, NAT_SET_VEHICLE_ENGINE_ON,
+        ];
+        assert!(all.iter().all(|c| !forbidden.contains(&c.0)), "{all:?}");
+        assert!(all.iter().any(|c| c.0 == NAT_SET_VEHICLE_ENGINE_CAN_DEGRADE && c.1[2] == 0));
+    }
+
+    #[test]
+    fn invincible_engine_works_without_the_degrade_native() {
+        let f = Fake::new(ALL_CAPS & !CAP_ENGINE_DEGRADE);
+        ENGINE_H.store(0.1f32.to_bits(), Ordering::SeqCst);
+        f.tick(IE);
+        assert_eq!(f32::from_bits(ENGINE_H.load(Ordering::SeqCst)), 1.0);
+        f.tick(0);
+        let calls = f.take();
+        assert!(calls.iter().all(|c| c.0 != NAT_SET_VEHICLE_ENGINE_CAN_DEGRADE), "{calls:?}");
+    }
+
+    #[test]
+    fn switching_off_restores_flags_but_never_lowers_health() {
+        let f = Fake::new(ALL_CAPS);
+        f.tick(IE);
+        f.take();
+        ENGINE_H.store(0.6f32.to_bits(), Ordering::SeqCst);
+        f.tick(0);
+        let off = f.take();
+        assert_eq!(fires(&off), [0]);
+        assert!(off.iter().any(|c| c.0 == NAT_SET_VEHICLE_ENGINE_CAN_DEGRADE && c.1[2] == 1));
+        assert!(off.iter().all(|c| c.0 != NAT_SET_VEHICLE_ENGINE_HEALTH), "{off:?}");
+        // Nothing keeps being written once off.
+        f.tick(0);
+        assert!(f.take().is_empty());
+    }
+
+    #[test]
+    fn leaving_and_changing_vehicle_follow_the_toggle_mechanism() {
+        let f = Fake::new(ALL_CAPS);
+        f.tick(IE);
+        f.take();
+        VEH.store(8, Ordering::SeqCst); // new vehicle: old one released, new one held
+        f.tick(IE);
+        let c = f.take();
+        assert!(c.iter().any(|c| c.0 == NAT_SET_DISABLE_VEHICLE_ENGINE_FIRES && c.1[0] == 7 && c.1[2] == 0));
+        assert!(c.iter().any(|c| c.0 == NAT_SET_DISABLE_VEHICLE_ENGINE_FIRES && c.1[0] == 8 && c.1[2] == 1));
+        VEH.store(0, Ordering::SeqCst); // left the vehicle
+        f.tick(IE);
+        let c = f.take();
+        assert!(c.iter().any(|c| c.0 == NAT_SET_DISABLE_VEHICLE_ENGINE_FIRES && c.1[0] == 8 && c.1[2] == 0));
+    }
+
+    #[test]
+    fn shared_engine_fire_flag_survives_either_switch_off_order() {
+        // Invincible Engine off first, No Vehicle Damage keeps the flag.
+        let f = Fake::new(ALL_CAPS);
+        f.tick(NVD | IE);
+        f.take();
+        f.tick(NVD);
+        assert!(!fires(&f.take()).contains(&0), "flag cancelled while No Vehicle Damage is on");
+        f.tick(0);
+        assert_eq!(fires(&f.take()).last(), Some(&0));
+        drop(f);
+        // No Vehicle Damage off first, Invincible Engine keeps the flag.
+        let f = Fake::new(ALL_CAPS);
+        f.tick(NVD | IE);
+        f.take();
+        f.tick(IE);
+        assert!(!fires(&f.take()).contains(&0), "flag cancelled while Invincible Engine is on");
+        f.tick(0);
+        assert_eq!(fires(&f.take()).last(), Some(&0));
+        drop(f);
+        // Both off in the same tick, and on in either order.
+        let f = Fake::new(ALL_CAPS);
+        f.tick(NVD);
+        f.tick(NVD | IE);
+        f.take();
+        f.tick(0);
+        assert_eq!(fires(&f.take()).last(), Some(&0));
+    }
+
+    #[test]
+    fn fire_flag_sharing_decision() {
+        let v = [7, 1];
+        assert!(fires_kept(Some((Some(v), true)), v));
+        assert!(!fires_kept(Some((Some(v), false)), v));
+        assert!(!fires_kept(Some((Some([8, 1]), true)), v));
+        assert!(!fires_kept(Some((None, true)), v));
+        assert!(!fires_kept(None, v));
     }
 }

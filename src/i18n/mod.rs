@@ -523,6 +523,14 @@ mod tests {
     }
 
     #[test]
+    fn invincible_engine_label_is_translated_in_every_language() {
+        for lang in Language::ALL.into_iter().filter(|l| *l != Language::En) {
+            assert!(lookup(lang, "Invincible Engine").is_some(), "{} misses Invincible Engine", lang.code());
+        }
+        assert_eq!(tr(Language::De, "Invincible Engine"), "Unzerst\u{f6}rbarer Motor");
+    }
+
+    #[test]
     fn settings_translate_centrally_by_english_source() {
         let mut view = RowView::new(
             "Menu Scale",
