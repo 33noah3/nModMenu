@@ -611,6 +611,7 @@ struct Custom {
     store: Option<usize>,
     profile: Profile,
     logged: bool,
+    ready: bool,
 }
 
 impl Custom {
@@ -968,13 +969,14 @@ fn sync(
     let found = store(base, ped, id);
     let mapping = found.and_then(slots);
     if let Some((model, _, _)) = state.custom.ped {
-        if !state.custom.logged {
+        if !state.custom.logged || (mapping.is_ok() && !state.custom.ready) {
             let rows = found.and_then(|s| read::<u32>(s + 80)).unwrap_or(0);
             let controls = mapping.as_ref().map_or(0, |t| enabled_controls(t).iter().filter(|&&b| b).count());
             let status = found.map_or_else(|e| e, |_| "ok");
             let result = mapping.as_ref().err().copied().unwrap_or("ok");
             crate::log(format!("player: Body Shape model={model} ped={id:#x} store={status} rows={rows} controls={controls} result={result}"));
             state.custom.logged = true;
+            state.custom.ready = mapping.is_ok();
         }
         state.custom.bind(found?);
         if command.is_some_and(|c| c.custom_store != state.custom.store) {
@@ -1165,6 +1167,8 @@ pub fn tick(
     let mut used_restore = false;
     let who_result = if custom { Ok(0) } else { identify(me, |h, args| call(h, args)) };
     let mut shape_result: Option<Result<UiSnapshot>> = None;
+    // Stays false: the saved shape must keep reaching both leads until an edit.
+    let restore_applied = false;
     if base != 0 {
         shape_result = Some((|| {
             let (p, id) = ped.ok_or("local ped missing")?;
@@ -1203,7 +1207,7 @@ pub fn tick(
     let report_result = shape_result
         .as_ref()
         .map(|r| r.as_ref().map(|_| ()).map_err(|e| *e));
-    let restore_applied = used_restore && shape_result.as_ref().is_some_and(|r| r.is_ok());
+    let restore_applied = restore_applied && shape_result.as_ref().is_some_and(|r| r.is_ok());
     let mut ui = match shape_result {
         Some(Ok(snapshot)) => snapshot,
         Some(Err(_)) if restore.is_some() => {
