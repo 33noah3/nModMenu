@@ -6,6 +6,7 @@ mod filters;
 pub(crate) mod flood;
 mod game;
 pub(crate) use game::sandbox_guards;
+pub(crate) mod missions;
 mod modes;
 mod weather_catalog;
 use crate::{
@@ -35,6 +36,14 @@ const PAGES: &[PageDef] = &[
     PageDef::new("Sky", "WORLD / WEATHER / SKY", false),
     PageDef::new("Effects", "WORLD / WEATHER / EFFECTS", false),
     PageDef::new("Filters", "WORLD / FILTERS", false),
+    PageDef::new("Missions", "WORLD / MISSIONS", false),
+    PageDef::new("Chapter 1", "WORLD / MISSIONS / CHAPTER 1", false),
+    PageDef::new("Chapter 2", "WORLD / MISSIONS / CHAPTER 2", false),
+    PageDef::new("Chapter 3", "WORLD / MISSIONS / CHAPTER 3", false),
+    PageDef::new("Chapter 4", "WORLD / MISSIONS / CHAPTER 4", false),
+    PageDef::new("Chapter 5", "WORLD / MISSIONS / CHAPTER 5", false),
+    PageDef::new("Other Missions", "WORLD / MISSIONS / OTHER MISSIONS", false),
+    PageDef::new("Mission", "WORLD / MISSIONS / MISSION", false),
 ];
 pub const PAGE_COUNT: usize = PAGES.len();
 const WEATHER_PAGE: usize = 2;
@@ -46,7 +55,7 @@ const EFFECTS_PAGE: usize = 10;
 const FILTERS_PAGE: usize = 11;
 const FILTER_LINK_ROW: usize = 7;
 // NPCs page (Model + Spawn NPC) hidden for now, user 2026-12-18; the Spawner covers it.
-const LINKS: [&str; 9] = [
+const LINKS: [&str; 10] = [
     "Time",
     "Weather",
     "Bodyguards",
@@ -55,9 +64,10 @@ const LINKS: [&str; 9] = [
     "ESP",
     "Clean Up",
     "Filters",
+    "Missions",
     "Spawner",
 ];
-const LINK_PAGES: [usize; 8] = [1, 2, 4, 5, 6, 7, 8, FILTERS_PAGE];
+const LINK_PAGES: [usize; 9] = [1, 2, 4, 5, 6, 7, 8, FILTERS_PAGE, missions::ROOT];
 const WEATHER_LINKS: [&str; 2] = ["Sky", "Effects"];
 const WEATHER_LINK_PAGES: [usize; 2] = [SKY_PAGE, EFFECTS_PAGE];
 fn page_links(p: usize) -> Option<&'static [&'static str]> {
@@ -78,7 +88,7 @@ fn link_target(p: usize, r: usize) -> Option<usize> {
 // Section headers per page: (title, first row). Rows keep their order.
 fn section_starts(p: usize) -> &'static [(&'static str, usize)] {
     match p {
-        0 => &[("Environment", 0), ("People & Traffic", 2), ("Tools", 4), ("Create", 8)],
+        0 => &[("Environment", 0), ("People & Traffic", 2), ("Tools", 4), ("Create", 9)],
         1 => &[("Clock", 0), ("Time of Day", 2), ("Time Flow", 6)],
         4 => &[("Setup", 0), ("Actions", 4)],
         5 => &[("Density", 0), ("Chaos", 2)],
@@ -273,7 +283,7 @@ const TRAFFIC_ROWS: [Op; 4] = [Traffic, People, FreezeTraffic, RiotMode];
 // Sea Level and Reset World moved here from the hub; Clean Up has its own page.
 const PHYSICS_ROWS: [Op; 4] = [Gravity, Speed, SeaLevel, Reset];
 const CLEANUP_ROWS: [Op; 3] = [ClearRadius, ClearArea, RevealMap];
-const PAGE_ROWS: [&[Op]; PAGE_COUNT] = [
+const PAGE_ROWS: [&[Op]; FILTERS_PAGE + 1] = [
     &[],
     &TIME_ROWS,
     &[],
@@ -591,14 +601,16 @@ impl Tab for WorldTab {
         out
     }
     fn count(&self, _: &Menu, p: usize) -> usize {
-        if let Some(links) = page_links(p) {
+        if missions::owns(p) {
+            missions::count(p)
+        } else if let Some(links) = page_links(p) {
             links.len()
         } else {
             page_ops(p).len()
         }
     }
     fn index(&self, _: &Menu, p: usize, r: usize) -> usize {
-        if page_links(p).is_some() {
+        if page_links(p).is_some() || missions::owns(p) {
             usize::MAX
         } else {
             page_ops(p)
@@ -608,6 +620,9 @@ impl Tab for WorldTab {
         }
     }
     fn row_view(&self, m: &Menu, p: usize, r: usize) -> RowView {
+        if missions::owns(p) {
+            return missions::row_view(p, r);
+        }
         if let Some(links) = page_links(p) {
             return RowView::new(links.get(r).copied().unwrap_or(""), Widget::Link, true);
         }
@@ -646,7 +661,13 @@ impl Tab for WorldTab {
             )
         )
     }
+    fn favoritable(&self, _: &Menu, p: usize, r: usize) -> bool {
+        !missions::owns(p) || missions::favoritable(p, r)
+    }
     fn fav_target(&self, m: &Menu, p: usize, r: usize) -> Option<Fav> {
+        if missions::owns(p) {
+            return missions::fav_target(p, r);
+        }
         if let Some(global) = link_target(p, r) {
             Some(Fav::Page(global))
         } else {
@@ -689,6 +710,7 @@ impl Tab for WorldTab {
     fn parent(&self, _: &Menu, p: usize) -> Parent {
         match p {
             0 => Parent::Home,
+            _ if missions::owns(p) => missions::parent(p),
             WEATHER_PAGE => Parent::Local { page: 0, row: 1 },
             SKY_PAGE => Parent::Local {
                 page: WEATHER_PAGE,
@@ -709,6 +731,9 @@ impl Tab for WorldTab {
         }
     }
     fn press(&self, m: &mut Menu, _tab: usize, p: usize, key: u32) {
+        if missions::owns(p) {
+            return missions::press(m, p, key);
+        }
         if page_links(p).is_some() {
             if key == ENTER
                 && let Some(target) = link_target(p, m.row)
@@ -846,6 +871,7 @@ impl Tab for WorldTab {
         }
     }
     fn refresh(&self, m: &mut Menu) {
+        missions::refresh(m);
         if !QUEUE.lock().unwrap().is_empty() {
             return;
         }
@@ -867,6 +893,7 @@ impl Tab for WorldTab {
         flood::init(base, size);
         clear::init(vh, base, size);
         esp::set_base(base);
+        missions::set_base(base);
     }
     fn tick(&self, _: usize) {
         flood::tick();
@@ -1062,6 +1089,33 @@ impl Tab for WorldTab {
                     m.language = crate::i18n::Language::De;
                     m.tabs.world[ThermalVision] = 1;
                     m.tabs.world[ScreenFilter] = 1;
+                    m.row = 2;
+                },
+            },
+            Shot {
+                name: "world-missions",
+                setup: |m| setup(m, missions::ROOT),
+            },
+            Shot {
+                name: "world-missions-de",
+                setup: |m| {
+                    setup(m, missions::ROOT);
+                    m.language = crate::i18n::Language::De;
+                    m.row = 2;
+                },
+            },
+            Shot {
+                name: "world-missions-chapter",
+                setup: |m| {
+                    setup(m, missions::ROOT + 2);
+                    m.row = 3;
+                },
+            },
+            Shot {
+                name: "world-missions-mission",
+                setup: |m| {
+                    setup(m, missions::ROOT + 7);
+                    missions::preview_select(3);
                     m.row = 2;
                 },
             },
@@ -1786,8 +1840,20 @@ mod tests {
                 "Sky",
                 "Effects",
                 "Filters",
+                "Missions",
+                "Chapter 1",
+                "Chapter 2",
+                "Chapter 3",
+                "Chapter 4",
+                "Chapter 5",
+                "Other Missions",
+                "Mission",
             ]
         );
+        assert_eq!(missions::ROOT, PAGES.iter().position(|p| p.name == "Missions").unwrap());
+        assert_eq!(missions::PAGE_COUNT, PAGE_COUNT - missions::ROOT);
+        assert_eq!(LINKS[missions::HUB_ROW], "Missions");
+        assert_eq!(LINK_PAGES[missions::HUB_ROW], missions::ROOT);
         assert_eq!(PAGES[FILTERS_PAGE].name, "Filters");
         assert_eq!(PAGES[FILTERS_PAGE].heading, "WORLD / FILTERS");
         assert_eq!(PAGE_COUNT, PAGES.len());

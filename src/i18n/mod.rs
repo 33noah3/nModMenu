@@ -769,6 +769,8 @@ mod tests {
                 proper.insert(fields[1].trim().to_string());
             }
         }
+        // Mission titles are the game's own proper names.
+        proper.extend(crate::tabs::world::missions::titles().map(str::to_string));
         // Teleport place names/districts are proper data; region/category
         // headers and status flag words remain translateable.
         for place in &crate::tabs::teleport::locations::catalog().places {

@@ -2043,6 +2043,7 @@ fn world_hub_has_only_links_and_moved_rows_live_on_their_new_pages() {
             "ESP",
             "Clean Up",
             "Filters",
+            "Missions",
             "Spawner",
         ]
     );
@@ -2052,7 +2053,7 @@ fn world_hub_has_only_links_and_moved_rows_live_on_their_new_pages() {
         assert!(!TAB.is_action(&m, TAB.index(&m, 0, r)));
         assert_eq!(
             TAB.fav_target(&m, 0, r),
-            Some(Fav::Page(if r == 8 { crate::tabs::spawner::root() } else { crate::tabs::WORLD_BASE + [1, 2, 4, 5, 6, 7, 8, 11][r] }))
+            Some(Fav::Page(if r == 9 { crate::tabs::spawner::root() } else { crate::tabs::WORLD_BASE + [1, 2, 4, 5, 6, 7, 8, 11, 12][r] }))
         );
     }
     let page = |name: &str| {
