@@ -1583,10 +1583,12 @@ unsafe fn ground_z_at(x: f32, y: f32) -> Option<f32> {
     }
 }
 
+pub(crate) static JUMP_PROTECTED: AtomicBool = AtomicBool::new(false);
+
 unsafe fn jump_protect_on(me: [u64; 2]) {
     let _ = call_native(NAT_SET_ENTITY_INVINCIBLE, &[me[0], me[1], 1]);
     let _ = call_native(NAT_SET_ENTITY_CAN_BE_DAMAGED, &[me[0], me[1], 0]);
-    let _ = call_native(NAT_SET_PED_CAN_RAGDOLL, &[me[0], me[1], 0]);
+    JUMP_PROTECTED.store(true, Ordering::Release);
     let _ = call_native(
         NAT_SET_PED_CAN_RAGDOLL_FROM_PLAYER_IMPACT,
         &[me[0], me[1], 0],
@@ -1599,17 +1601,16 @@ unsafe fn jump_protect_off(me: [u64; 2]) {
         let _ = call_native(NAT_SET_ENTITY_INVINCIBLE, &[me[0], me[1], 0]);
         let _ = call_native(NAT_SET_ENTITY_CAN_BE_DAMAGED, &[me[0], me[1], 1]);
     }
-    if !crate::player::never_ragdoll() {
-        let _ = call_native(NAT_SET_PED_CAN_RAGDOLL, &[me[0], me[1], 1]);
-        let _ = call_native(
-            NAT_SET_PED_CAN_RAGDOLL_FROM_PLAYER_IMPACT,
-            &[me[0], me[1], 1],
-        );
-        let _ = call_native(
-            NAT_CLEAR_RAGDOLL_BLOCKING_FLAGS,
-            &[me[0], me[1], RAGDOLL_BLOCK],
-        );
-    }
+    JUMP_PROTECTED.store(false, Ordering::Release);
+    // Only Super Jump owns the impact override and blocking mask.
+    let _ = call_native(
+        NAT_SET_PED_CAN_RAGDOLL_FROM_PLAYER_IMPACT,
+        &[me[0], me[1], 1],
+    );
+    let _ = call_native(
+        NAT_CLEAR_RAGDOLL_BLOCKING_FLAGS,
+        &[me[0], me[1], RAGDOLL_BLOCK],
+    );
 }
 
 unsafe fn jump_end(j: &mut Jump) {

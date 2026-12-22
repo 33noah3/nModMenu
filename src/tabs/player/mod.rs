@@ -463,7 +463,8 @@ pub const RANDOM_FACE: usize = 235;
 pub const RESET_FACE: usize = 236;
 pub const RESET_CLOTHES_FIT: usize = 237;
 pub const BOUNCE_OFF: usize = 238;
-pub const ROW_COUNT: usize = 245;
+pub const STAY_ON_VEHICLES: usize = 245;
+pub const ROW_COUNT: usize = 246;
 pub(crate) const FACE_ROWS: [usize; crate::body_pose::FACE_COUNT] = [
     191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208,
     209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220,
@@ -786,6 +787,7 @@ pub const ROWS: [(&str, &str); ROW_COUNT] = [
     ("VestsClothing", "Vests & Gilets"),
     ("BodyArmorClothing", "Body Armor"),
     ("HeadphonesClothing", "Headphones"),
+    ("StayOnVehicles", "Stay on Vehicles"),
 ];
 
 const HEALTH_ROWS: [usize; 13] = [
@@ -809,6 +811,7 @@ const FOOT_ROWS: &[usize] = &[
     JUMP_HEIGHT,
     EXPLOSIVE_LANDING,
     NEVER_RAGDOLL,
+    STAY_ON_VEHICLES,
     UNLIMITED_STAMINA,
     STANCE,
 ];
@@ -1297,6 +1300,7 @@ pub fn default_values() -> [Option<f64>; ROW_COUNT] {
     v[RUN_SPEED] = Some(1.);
     v[SUPER_JUMP] = Some(0.);
     v[NEVER_RAGDOLL] = Some(0.);
+    v[STAY_ON_VEHICLES] = Some(0.);
     v[UNLIMITED_STAMINA] = Some(0.);
     v[FAST_SWIM] = None;
     v[UNLIMITED_BREATH] = Some(0.);
@@ -1651,6 +1655,7 @@ pub fn is_switch(i: usize) -> bool {
             | KEEP_VITALS
             | SUPER_JUMP
             | NEVER_RAGDOLL
+            | STAY_ON_VEHICLES
             | UNLIMITED_STAMINA
             | FAST_SWIM
             | UNLIMITED_BREATH
@@ -1727,6 +1732,7 @@ pub fn player_saved(i: usize) -> bool {
                 | RUN_SPEED
                 | SUPER_JUMP
                 | NEVER_RAGDOLL
+                | STAY_ON_VEHICLES
                 | UNLIMITED_STAMINA
                 | UNLIMITED_BREATH
                 | NO_GRAVITY
@@ -2028,6 +2034,7 @@ pub fn is_resettable_row(i: usize) -> bool {
                 | RUN_SPEED
                 | SUPER_JUMP
                 | NEVER_RAGDOLL
+                | STAY_ON_VEHICLES
                 | UNLIMITED_STAMINA
                 | UNLIMITED_BREATH
                 | NO_GRAVITY
@@ -2114,7 +2121,7 @@ fn row_owner_token(index: usize) -> Option<&'static str> {
         | ARMOUR_VEST..=BANK_SET
         | CLEAR_WANTED..=CRIMES_NO_STARS
         | PROTAGONIST_CURRENT..=RELATIONSHIP_LOCK => Some("Player"),
-        18..NOCLIP_BASE_SPEED => Some("Player"),
+        18..NOCLIP_BASE_SPEED | STAY_ON_VEHICLES => Some("Player"),
         i if noclip_row(i) => Some("NoClip"),
         i if first_person_row(i) => Some("FirstPerson"),
         _ => None,
@@ -2561,6 +2568,10 @@ fn load_player_setting(i: usize, v: f64) -> Option<f64> {
             engine::set_never_ragdoll(on);
             Some(if on { 1. } else { 0. })
         }
+        STAY_ON_VEHICLES => {
+            engine::set_stay_on_vehicles(on);
+            Some(if on { 1. } else { 0. })
+        }
         UNLIMITED_STAMINA => {
             engine::set_unlimited_stamina(on);
             Some(if on { 1. } else { 0. })
@@ -2721,6 +2732,14 @@ fn apply(m: &mut Menu, i: usize, v: f64) -> bool {
                 return false;
             }
             engine::set_never_ragdoll(on);
+            m.tabs.player.dirty[i] = Some(v);
+            return true;
+        }
+        STAY_ON_VEHICLES => {
+            if !engine::can_stay_on_vehicles() {
+                return false;
+            }
+            engine::set_stay_on_vehicles(on);
             m.tabs.player.dirty[i] = Some(v);
             return true;
         }
@@ -4140,6 +4159,8 @@ impl Tab for PlayerTab {
         v[SUPER_JUMP] = engine::can_super_jump().then(|| sw(engine::super_jump())).flatten();
         v[NEVER_RAGDOLL] =
             engine::can_never_ragdoll().then(|| sw(engine::never_ragdoll())).flatten();
+        v[STAY_ON_VEHICLES] =
+            engine::can_stay_on_vehicles().then(|| sw(engine::stay_on_vehicles())).flatten();
         v[UNLIMITED_STAMINA] =
             engine::can_stamina().then(|| sw(engine::unlimited_stamina())).flatten();
         v[FAST_SWIM] = None;
@@ -4547,6 +4568,7 @@ impl Tab for PlayerTab {
             engine::set_run_speed((defaults[RUN_SPEED].unwrap_or(1.) * 1000.) as u32);
             engine::set_super_jump(false);
             engine::set_never_ragdoll(false);
+            engine::set_stay_on_vehicles(false);
             engine::set_unlimited_stamina(false);
             engine::set_unlimited_breath(false);
             engine::set_no_gravity(false);
@@ -6787,7 +6809,7 @@ mod tests {
     #[test]
     fn removed_health_rows_are_gone_and_health_page_stays_consistent() {
         let d = default_values();
-        assert_eq!(ROW_COUNT, 245);
+        assert_eq!(ROW_COUNT, 246);
         assert_eq!(HEALTH_ROWS.len(), 13);
         assert!(!ROWS.iter().any(|(key, _)| {
             key.eq_ignore_ascii_case("MaxHealth") || key.eq_ignore_ascii_case("FastRegeneration")
@@ -6944,12 +6966,35 @@ mod tests {
     }
 
     #[test]
+    fn vehicle_surf_row() {
+        let i = STAY_ON_VEHICLES;
+        assert_eq!(i, 245);
+        assert!(FOOT_ROWS.windows(2).any(|w| w == [NEVER_RAGDOLL, i]));
+        assert!(is_switch(i) && is_resettable_row(i) && player_saved(i));
+        assert_eq!(TAB.decode_row("Player", "StayOnVehicles"), Some(i));
+        let mut m = Menu::fake();
+        m.tabs.player.values[i] = Some(1.);
+        TAB.reset_defaults(&mut m);
+        assert_eq!(m.tabs.player.values[i], Some(0.));
+        use crate::i18n::{Language, tr};
+        for lang in Language::ALL {
+            let label = tr(lang, ROWS[i].1);
+            match lang {
+                Language::En => assert_eq!(label, "Stay on Vehicles"),
+                Language::De => assert_eq!(label, "Auf Fahrzeugen stehen bleiben"),
+                _ => assert!(!label.is_empty() && label != ROWS[i].1),
+            }
+        }
+    }
+
+    #[test]
     fn new_saved_rows_roundtrip_ini() {
         let mut m = Menu::fake();
         for (i, v) in [
             (EVERYONE_IGNORES, 1.),
             (JUMP_HEIGHT, 12.),
             (EXPLOSIVE_LANDING, 1.),
+            (STAY_ON_VEHICLES, 1.),
         ] {
             m.tabs.player.values[i] = Some(v);
             m.tabs.player.dirty[i] = Some(v);
@@ -6973,6 +7018,8 @@ mod tests {
         assert_eq!(loaded.tabs.player.values[EVERYONE_IGNORES], Some(1.));
         assert_eq!(loaded.tabs.player.values[JUMP_HEIGHT], Some(12.));
         assert_eq!(loaded.tabs.player.values[EXPLOSIVE_LANDING], Some(1.));
+        assert_eq!(loaded.tabs.player.values[STAY_ON_VEHICLES], Some(1.));
+        engine::set_stay_on_vehicles(false);
         // Restore the process-wide engine state the loader touched.
         crate::player_plus::set_everyone_ignores(false);
         crate::player_plus::set_jump_height(5);
@@ -7258,7 +7305,7 @@ mod tests {
 
     #[test]
     fn body_shape_control_table_legacy_aliases_and_metadata() {
-        assert_eq!(ROW_COUNT, 245);
+        assert_eq!(ROW_COUNT, 246);
         assert_eq!(SHAPE_CONTROLS.len(), 36);
         let mut unique = std::collections::BTreeSet::new();
         assert!(SHAPE_CONTROLS.iter().all(|&id| unique.insert(id)));

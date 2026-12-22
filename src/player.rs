@@ -563,7 +563,9 @@ static LOG_STAMINA: AtomicU64 = AtomicU64::new(0);
 
 // Fiber-side bookkeeping of what was applied last.
 static APPLIED_PROOFS: AtomicI32 = AtomicI32::new(-1);
-static APPLIED_RAGDOLL: AtomicBool = AtomicBool::new(false);
+#[path = "surf.rs"]
+mod surf;
+pub use surf::{can_stay_on_vehicles, set_stay_on_vehicles, stay_on_vehicles};
 static APPLIED_BREATH: AtomicBool = AtomicBool::new(false);
 static APPLIED_GRAVITY: AtomicBool = AtomicBool::new(false);
 static APPLIED_COLLISION: AtomicBool = AtomicBool::new(false);
@@ -1826,6 +1828,7 @@ unsafe fn probe_natives() {
     CAP_PROOFS.store(has_proofs, Ordering::Release);
     CAP_MOVE_RATE.store(has_rate, Ordering::Release);
     CAP_CLEAR_MOVE_RATE.store(native_exists(NAT_CLEAR_MOVE_RATE_OVERRIDE), Ordering::Release);
+    surf::probe();
     CAP_RAGDOLL.store(has_ragdoll, Ordering::Release);
     CAP_STAMINA.store(has_stamina, Ordering::Release);
     CAP_BREATH.store(has_breath, Ordering::Release);
@@ -8485,6 +8488,7 @@ unsafe fn size_cam_tick(me: Option<[u64; 2]>, base: usize, _frame: u32) {
 /// DllMain process detach: release any Body Size scripted camera so the game's
 /// own gameplay camera renders again if the module is unloaded while active.
 pub unsafe fn shutdown() {
+    surf::tick(None, 0);
     let mut rt = SIZE_CAM_RT.lock().unwrap_or_else(|e| e.into_inner());
     if rt.active || rt.cam >= 0 || rt.log.is_active() {
         size_cam_release(&mut rt);
@@ -8561,25 +8565,6 @@ unsafe fn held_features_tick(me: [u64; 2], frame: u32, base: usize) {
             }
             if milli > 1000 {
                 run_speed_diag(me, milli, now, native_ok, before, after);
-            }
-        }
-    }
-
-    // Never ragdoll.
-    if CAP_RAGDOLL.load(Ordering::Acquire) {
-        let desired = NEVER_RAGDOLL.load(Ordering::Acquire);
-        let prev = APPLIED_RAGDOLL.load(Ordering::Acquire);
-        if desired != prev || (desired && refresh) {
-            let v = if desired { 0u64 } else { 1u64 };
-            let ok = call_native(NAT_SET_PED_CAN_RAGDOLL, &[me[0], me[1], v]).is_some();
-            if ok {
-                APPLIED_RAGDOLL.store(desired, Ordering::Release);
-            }
-            if desired != prev {
-                crate::log_tagged(
-                    "player",
-                    &format!("Never Ragdoll applied: on={desired} native_ok={ok}"),
-                );
             }
         }
     }
@@ -8823,5 +8808,6 @@ pub unsafe fn tick(base: usize) {
         crate::player_plus::idle_tick();
         look_clear_ped();
     }
+    surf::tick(me, frame);
     size_cam_tick(me, base, frame);
 }
