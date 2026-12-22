@@ -49,7 +49,7 @@ pub fn set_stay_on_vehicles(on: bool) {
         crate::log_tagged(
             "player",
             &format!(
-                "No Ragdoll on Vehicles on={on} available={}",
+                "No Ragdoll on Top of Vehicles on={on} available={}",
                 can_stay_on_vehicles()
             ),
         );
@@ -97,7 +97,7 @@ impl Ride {
         crate::log_tagged(
             "player",
             &format!(
-                "No Ragdoll on Vehicles {event} vehicle_speed={speed:?} elapsed_ms={} IS_PED_RAGDOLL={:?} SET_PED_CAN_RAGDOLL_ok={result:?}",
+                "No Ragdoll on Top of Vehicles {event} vehicle_speed={speed:?} elapsed_ms={} IS_PED_RAGDOLL={:?} SET_PED_CAN_RAGDOLL_ok={result:?}",
                 self.start.elapsed().as_millis(),
                 self.ragdoll
             ),
