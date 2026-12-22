@@ -61,12 +61,23 @@ const PANEL_SIGS: &[(usize, &[u8])] = &[
             0x89, 0xd7, 0xc4, 0xe2, 0x78, 0xf2, 0xca,
         ],
     ),
+    (0x102d630, BOUNDS),
+    (0x5a28739, &[0x48, 0x89, 0x86, 0xc8, 2, 0, 0]),
+    (0x5a28773, &[0x48, 0x89, 0x86, 0xd0, 2, 0, 0]),
+    (0x5a287ad, &[0x48, 0x89, 0x86, 0xd8, 2, 0, 0]),
+    (0x530d6f9, &[0x48, 0x8b, 0x49, 8]),
+    (
+        0x530d77d,
+        &[
+            0x48, 0x8b, 0x41, 0x40, 0x48, 0x85, 0xc0, 0x74, 0x13, 0x83, 0x78, 8, 0, 0x7e, 0xd,
+            0xf0, 0xff, 0x40, 8, 0xc5, 0xf8, 0x10, 0x41, 0x38,
+        ],
+    ),
     (
         0x10da4a9,
         &[
             0x8b, 0xb9, 0x6c, 1, 0, 0, 0x48, 0x89, 0xce, 0x48, 0x85, 0xff, 0x74, 0x35, 0x48, 0x8b,
-            0x9e, 0x70, 1, 0, 0, 0x48, 0xc1, 0xe7, 3, 0x45, 0x31, 0xf6, 0x4a, 0x8b, 0xc, 0x33,
-            0x48, 0x85, 0xc9, 0x74, 0x15, 0x48, 0x83, 0x79, 0x70, 0, 0x74, 0xe,
+            0x9e, 0x70, 1, 0, 0,
         ],
     ),
 ];
@@ -175,6 +186,9 @@ fn applied_state(hidden: bool) -> u8 {
 
 /// Requests the combined HUD/minimap hidden state from the UI thread.
 pub(crate) fn request_state(hide_game_hud: bool, hide_minimap: bool) {
+    if !SWITCH.swap(hide_minimap, Ordering::AcqRel) && hide_minimap {
+        REQUEST.store(true, Ordering::Release);
+    }
     DESIRED.store(
         desired_flags(hide_game_hud, hide_minimap),
         Ordering::Release,
@@ -313,26 +327,41 @@ fn gameplay_guards(c: &mut Code, base: usize, flag_addr: usize, orig: usize) {
     c.bind(after_modal);
 }
 
-// Run the displaced sync first. Only override a visible radar child with a
+// Run the displaced sync first. Only override a selected radar widget with a
 // live proxy. Leave local/effective state alone. Re-arm visibility dirty so
 // the stock loop keeps this widget scheduled and restores it on the first
-// unfiltered sync, including after detach. No widget addresses are cached.
+// unfiltered sync, including after detach. Cached identities are comparison keys only.
 fn panel_relay(base: usize, flag: usize) -> Vec<u8> {
     let mut c = Code::new();
     let done = c.label();
     c.bytes.extend([0x48, 0x89, 0xf1]);
     emit_mov_rax_imm64(&mut c.bytes, (base + PANEL_SYNC) as u64);
     c.bytes.extend([0xff, 0xd0]);
-    c.bytes.extend([0x48, 0x8b, 0x56, 0x70, 0x48, 0x85, 0xd2]); // parent
+    let again = c.label();
+    let next = c.label();
+    let matched = c.label();
+    emit_mov_rax_imm64(&mut c.bytes, flag as u64);
+    c.bytes.extend([0x0f, 0xb6, 0x48, 2, 0x48, 0x83, 0xc0, 16]); // count and triples
+    c.bind(again);
+    c.bytes.extend([0x85, 0xc9]);
     c.je(done);
-    emit_mov_rax_imm64(&mut c.bytes, (base + MAP_WIDGET) as u64);
-    c.bytes.extend([0x48, 0x39, 2]);
-    c.jne(done);
-    c.bytes.extend([0x48, 0x39, 0xb2, 0xe0, 1, 0, 0]); // image has its own setter
+    c.bytes.extend([0x48, 0x39, 0x30]);
+    c.jne(next);
+    c.bytes.extend([0x48, 0x8b, 0x16, 0x48, 0x39, 0x50, 8]);
+    c.jne(next);
+    c.bytes
+        .extend([0x48, 0x8b, 0x56, 0x70, 0x48, 0x39, 0x50, 16]);
+    c.je(matched);
+    c.bind(next);
+    c.bytes.extend([0x48, 0x83, 0xc0, 32, 0xff, 0xc9]);
+    c.jne(again);
     c.je(done);
+    c.bind(matched);
+    c.bytes.extend([0x49, 0x89, 0xc2]); // preserve matched slot in r10 through guards
     c.bytes.extend([0x80, 0xbe, 0x55, 1, 0, 0, 1]);
     c.jne(done);
     gameplay_guards(&mut c, base, flag, done);
+    c.bytes.extend([0x41, 0xc6, 0x42, 24, 1]); // sync reached for this identity
     c.bytes
         .extend([0x48, 0x8d, 0x8e, 0xc8, 0, 0, 0, 0x31, 0xd2]);
     emit_mov_rax_imm64(&mut c.bytes, (base + SET_PROXY) as u64);
@@ -345,47 +374,321 @@ fn panel_relay(base: usize, flag: usize) -> Vec<u8> {
     c.finish()
 }
 
-// Mirror the game's child traversal at 0x10DA4A9. Schedule even static
-// decorations which otherwise have no reason to sync on a toggle.
-fn queue_children(c: &mut Code, base: usize, flag: usize) {
-    let done = c.label();
-    let next = c.label();
-    let again = c.label();
-    c.bytes.extend([0x53, 0x57, 0x48, 0x83, 0xec, 0x20]); // save rbx/rdi, shadow space
-    c.bytes.extend([0x8b, 0xbe, 0x6c, 1, 0, 0]);
+const LIMIT: usize = 96;
+const LINKS: [usize; 4] = [0x1e0, 0x2c8, 0x2d0, 0x2d8];
+const BOUNDS: &[u8] = &[
+    0xc5, 0xfb, 0x10, 0x81, 0x20, 1, 0, 0, 0xc5, 0xfb, 0x11, 2, 0xc5, 0xfb, 0x10, 0x81, 0x18, 1, 0,
+    0, 0xc4, 0xc1, 0x7b, 0x11, 0, 0xc3,
+];
+
+#[derive(Default, Copy, Clone)]
+struct Widget {
+    addr: usize,
+    vt: usize,
+    parent: usize,
+    depth: i8,
+    via: usize,
+    local: u8,
+    effective: u8,
+    rect: [f32; 4],
+    count: u32,
+    list: usize,
+    proxy: bool,
+    flags: u32,
+    link: u8,
+    target: bool,
+    synced: bool,
+}
+
+fn field<T: Copy>(p: usize, offset: usize) -> Option<T> {
+    if !crate::player::plausible_ptr(p) {
+        return None;
+    }
+    unsafe { crate::player::safe_read(p.checked_add(offset)?) }
+}
+
+fn widget(addr: usize, base: usize, depth: i8, via: usize) -> Option<Widget> {
+    // Read one coherent copy of the common layout. Only follow child slots
+    // whose reverse link also points at this exact object.
+    let bytes = field::<[u8; 0x178]>(addr, 0)?;
+    let q = |i: usize| usize::from_le_bytes(bytes[i..i + 8].try_into().unwrap());
+    let vt = q(0);
+    if !(0x5f41000..0x67e2000).contains(&vt.checked_sub(base)?)
+        || bytes[0x154] > 1
+        || bytes[0x155] > 1
+    {
+        return None;
+    }
+    let proxy = q(0xd0);
+    let handle = field::<usize>(proxy, 0x40).unwrap_or_default();
+    let pair = |i| {
+        let a = q(i);
+        [f32::from_bits(a as u32), f32::from_bits((a >> 32) as u32)]
+    };
+    let [x, y] = pair(0x120);
+    let [w, h] = pair(0x118);
+    Some(Widget {
+        addr,
+        vt,
+        parent: q(0x70),
+        depth,
+        via,
+        local: bytes[0x154],
+        effective: bytes[0x155],
+        rect: [x, y, w, h],
+        count: (q(0x168) >> 32) as u32,
+        list: q(0x170),
+        flags: q(0x148) as u32,
+        proxy: field::<i32>(handle, 8).is_some_and(|n| n > 0)
+            && field::<usize>(proxy, 0x38).is_some_and(|p| p != 0),
+        ..Widget::default()
+    })
+}
+
+// Only allow a separate frame if both its origin and extent track a
+// landscape radar rectangle. Never infer ownership from screen corner alone.
+fn same_frame(a: [f32; 4], b: [f32; 4]) -> bool {
+    let [x, y, w, h] = a;
+    let [u, v, s, t] = b;
+    w > 0.
+        && h > 0.
+        && (1.45..=2.05).contains(&(w / h))
+        && (x - u).abs() <= w * 0.06
+        && (y - v).abs() <= h * 0.06
+        && (w - s).abs() <= w * 0.10
+        && (h - t).abs() <= h * 0.10
+}
+
+fn snapshot(root: usize, base: usize, rows: &mut [Widget; LIMIT]) -> usize {
+    let Some(controller) = widget(root, base, 0, 0) else {
+        return 0;
+    };
+    if controller.vt != base + MAP_WIDGET {
+        return 0;
+    }
+    let links = LINKS.map(|offset| field::<usize>(root, offset).unwrap_or_default());
+    rows[0] = controller;
+    let mut n = 1;
+    for level in 1..=4 {
+        let p = rows[n - 1].parent;
+        if rows[..n].iter().any(|r| r.addr == p) {
+            break;
+        }
+        let Some(row) = widget(p, base, -level, n - 1) else {
+            break;
+        };
+        rows[n] = row;
+        n += 1;
+    }
+    let ancestors = n;
+    // Require a substantially larger enclosing layout before considering
+    // external frames. This excludes matching full-screen HUD layers.
+    let small = rows[1..n]
+        .iter()
+        .any(|a| a.rect[2] > controller.rect[2] * 2. && a.rect[3] > controller.rect[3] * 2.);
+
+    // Breadth first from the controller and each ancestor, depth three
+    // below each branch. A second budget bounds corrupt or sparse arrays.
+    let mut budget = LIMIT * 4;
+    for i in 0..LIMIT {
+        if i >= n || n == LIMIT {
+            break;
+        }
+        let r = rows[i];
+        if r.depth >= 3 || r.count > 4096 || r.list == 0 {
+            continue;
+        }
+        for j in 0..r.count as usize {
+            if n == LIMIT || budget == 0 {
+                break;
+            }
+            budget -= 1;
+            let Some(p) = field::<usize>(r.list, j * 8) else {
+                break;
+            };
+            if p == 0 || rows[..n].iter().any(|v| v.addr == p) {
+                continue;
+            }
+            let Some(row) = widget(p, base, r.depth.max(0) + 1, i) else {
+                continue;
+            };
+            if row.parent == r.addr {
+                rows[n] = row;
+                n += 1;
+            }
+        }
+    }
+    for i in 0..n {
+        let r = rows[i];
+        let mut branch = i;
+        while branch >= ancestors {
+            branch = rows[branch].via;
+        }
+        let link = links
+            .iter()
+            .enumerate()
+            .fold(0, |bits, (j, p)| bits | (u8::from(*p == r.addr) << j));
+        rows[i].link = link;
+        // The image has a dedicated setter. Limit frame matching to
+        // immediate siblings and the immediate parent, never a HUD root.
+        rows[i].target = link & 1 == 0
+            && r.parent != 0
+            && r.flags & 1 == 0
+            && (branch == 0
+                || link != 0
+                || (small
+                    && branch == 1
+                    && r.depth <= 1
+                    && same_frame(controller.rect, r.rect)
+                    && (r.depth == 1 || r.count == 1)));
+    }
+    n
+}
+
+struct Report {
+    rows: [Widget; LIMIT],
+    count: usize,
+    base: usize,
+}
+static REPORT: Mutex<Option<Report>> = Mutex::new(None);
+static SWITCH: AtomicBool = AtomicBool::new(false);
+static REQUEST: AtomicBool = AtomicBool::new(false);
+
+fn log_report() {
+    let Some(report) = REPORT.lock().unwrap_or_else(|e| e.into_inner()).take() else {
+        return;
+    };
+    let rows = &report.rows[..report.count];
+    for (i, r) in rows.iter().enumerate() {
+        let relation = match r.depth {
+            0 => "controller",
+            ..=-1 => "parent",
+            1 if r.via != 0 => "sibling",
+            _ => "child",
+        };
+        let parent = rows
+            .iter()
+            .position(|v| v.addr == r.parent)
+            .map_or(-1, |i| i as i32);
+        log(format!(
+            "hud: radar_widget id={i} rel={relation} depth={} parent={parent} via={} vt=0x{:08X} local={} effective={} xywh={:.2?} children={} proxy={} flags={:x} links={:x} target={} synced={}",
+            r.depth,
+            r.via,
+            r.vt - report.base,
+            r.local,
+            r.effective,
+            r.rect,
+            r.count,
+            r.proxy,
+            r.flags,
+            r.link,
+            r.target,
+            r.synced
+        ));
+    }
+}
+
+// UI thread only. The panel relay compares identity triples, never
+// dereferences an address saved on an earlier frame. Rebuild on replacement
+// and periodically for late layout changes. Logging runs on the tick thread.
+unsafe extern "system" fn refresh(root: usize, base: usize, panel: usize, flag: usize) {
+    unsafe {
+        let last = (flag + 16) as *mut usize;
+        let age = (flag + 24) as *mut u8;
+        let delay = (flag + 25) as *mut u8;
+        if !SWITCH.load(Ordering::Acquire) {
+            *delay = 0;
+        } else if REQUEST.swap(false, Ordering::AcqRel) {
+            *delay = 4;
+        }
+        let report = *delay == 1;
+        *delay = (*delay).saturating_sub(1);
+        if *last == root && *age > 0 && !report {
+            *age -= 1;
+            return;
+        }
+        let mut rows = [Widget::default(); LIMIT];
+        let n = snapshot(root, base, &mut rows);
+        if n == 0 {
+            if report {
+                *delay = 1;
+            }
+            return;
+        }
+        let count = AtomicU8::from_ptr((panel + 2) as *mut u8);
+        if report {
+            for j in 0..count.load(Ordering::Acquire) as usize {
+                let key = panel + 16 + j * 32;
+                if read_flag(key + 24) != 0 {
+                    let id = (key as *const [usize; 3]).read();
+                    if let Some(row) = rows[..n]
+                        .iter_mut()
+                        .find(|r| [r.addr, r.vt, r.parent] == id)
+                    {
+                        row.synced = true;
+                    }
+                }
+            }
+            if let Ok(mut out) = REPORT.try_lock() {
+                *out = Some(Report {
+                    rows,
+                    count: n,
+                    base,
+                })
+            } else {
+                *delay = 1;
+            }
+            // The diagnostic never schedules a visibility change.
+            if *last == root && *age > 0 {
+                return;
+            }
+        }
+        *last = root;
+        *age = 59;
+        let dirty: unsafe extern "system" fn(usize, u32) = std::mem::transmute(base + DIRTY);
+        count.store(0, Ordering::Release);
+        let mut k = 0;
+        for r in rows[..n].iter().filter(|r| r.target) {
+            let slot = (panel + 16 + k * 32) as *mut usize;
+            for (j, key) in [r.addr, r.vt, r.parent].into_iter().enumerate() {
+                std::sync::atomic::AtomicUsize::from_ptr(slot.add(j)).store(key, Ordering::Relaxed);
+            }
+            write_flag(slot as usize + 24, 0);
+            k += 1;
+        }
+        count.store(k as u8, Ordering::Release);
+        for r in rows[..n].iter().filter(|r| r.target && r.effective == 1) {
+            dirty(r.addr, 1);
+        }
+    }
+}
+
+// Gate lives in the permanent relay. Disarm waits for the callback to
+// return into relay memory before allowing DLL unload.
+fn emit_refresh(c: &mut Code, base: usize, flag: usize, panel: usize) {
+    let skip = c.label();
     emit_mov_rax_imm64(&mut c.bytes, flag as u64);
-    c.bytes.extend([0x40, 0x88, 0x78, 6]); // child count low byte
-    c.bytes.extend([0x85, 0xff]);
-    c.je(done);
-    c.bytes.extend([0x83, 0xff, 64]);
-    c.jcc([0xf, 0x87], done);
+    c.bytes.extend([
+        0x49, 0x89, 0xc1, 0xb0, 1, 0xb2, 2, 0xf0, 0x41, 0x0f, 0xb0, 0x51, 8,
+    ]); // r9=flag, cmpxchg [r9+8],dl
+    c.jne(skip);
+    c.bytes.extend([0x48, 0x89, 0xf1, 0x48, 0xba]);
+    c.bytes.extend(base.to_le_bytes());
+    c.bytes.extend([0x49, 0xb8]);
+    c.bytes.extend(panel.to_le_bytes());
+    emit_mov_rax_imm64(&mut c.bytes, refresh as *const () as u64);
     c.bytes
-        .extend([0x48, 0x8b, 0x9e, 0x70, 1, 0, 0, 0x48, 0x85, 0xdb]);
-    c.je(done);
-    c.bind(again);
-    c.bytes.extend([0x48, 0x8b, 0x0b, 0x48, 0x85, 0xc9]);
-    c.je(next);
-    c.bytes.extend([0x48, 0x39, 0x71, 0x70]);
-    c.jne(next);
-    c.bytes.extend([0x48, 0x3b, 0x8e, 0xe0, 1, 0, 0]);
-    c.je(next);
-    c.bytes.extend([0x80, 0xb9, 0x55, 1, 0, 0, 1]);
-    c.jne(next);
-    c.bytes.extend([0xba, 1, 0, 0, 0]);
-    emit_mov_rax_imm64(&mut c.bytes, (base + DIRTY) as u64);
-    c.bytes.extend([0xff, 0xd0]);
-    c.bind(next);
-    c.bytes.extend([0x48, 0x83, 0xc3, 8, 0xff, 0xcf]);
-    c.jne(again);
-    c.bind(done);
-    c.bytes.extend([0x48, 0x83, 0xc4, 0x20, 0x5f, 0x5b]);
+        .extend([0x48, 0x83, 0xec, 0x20, 0xff, 0xd0, 0x48, 0x83, 0xc4, 0x20]); // Win64 home space
+    emit_mov_rax_imm64(&mut c.bytes, flag as u64);
+    c.bytes.extend([0xc6, 0x40, 8, 1]);
+    c.bind(skip);
     c.bytes.extend_from_slice(&MAP_SITE[2..9]);
 }
 
 // Re-enter the game's existing setter call with DL=false. It updates the
 // image's local visibility, propagates effective visibility to children and
-// schedules UI sync. No foreign call frame, retained pointers or DLL callbacks.
-fn map_relay(base: usize, flag: usize) -> Vec<u8> {
+// schedules UI sync. No foreign call frame, retained pointers on the setter path.
+fn map_relay(base: usize, flag: usize, panel: usize) -> Vec<u8> {
     let mut c = Code::new();
     let stock = c.label();
     let done = c.label();
@@ -395,7 +698,7 @@ fn map_relay(base: usize, flag: usize) -> Vec<u8> {
     c.bytes.extend([0x48, 0x39, 0x06]); // cmp [rsi],rax (controller vtable)
     c.jne(stock);
     gameplay_guards(&mut c, base, flag, stock);
-    queue_children(&mut c, base, flag);
+    emit_refresh(&mut c, base, flag, panel);
     // The title checks for a bound image before entering this block.
     // Read the two live booleans separately from our own request flag.
     emit_mov_rax_imm64(&mut c.bytes, flag as u64);
@@ -679,6 +982,7 @@ fn install_slot(state: &mut State, rva: usize) -> Result<(), &'static str> {
             }
         }
     }
+    let panel_flag = state.panel.flag;
     let slot = if rva == HUD_RVA {
         &mut state.hud
     } else if rva == PANEL_WORD {
@@ -692,14 +996,22 @@ fn install_slot(state: &mut State, rva: usize) -> Result<(), &'static str> {
     if read8(site) != slot.original {
         return Err("runtime_mismatch");
     }
-    let relay = alloc_near(base, RELAY_PAGE)?;
+    // The second panel page holds at most 96 32-byte identity records.
+    let relay = alloc_near(
+        base,
+        if rva == PANEL_WORD {
+            RELAY_PAGE * 2
+        } else {
+            RELAY_PAGE
+        },
+    )?;
     let flag = relay + RELAY_FLAG_OFFSET;
     let code = if rva == HUD_RVA {
         build_hud_relay(base, site, HUD_STOLEN, flag)
     } else if rva == PANEL_WORD {
         panel_relay(base, flag)
     } else {
-        map_relay(base, flag)
+        map_relay(base, flag, panel_flag)
     };
     if code.len() >= RELAY_FLAG_OFFSET {
         return Err("relay_too_large");
@@ -739,6 +1051,12 @@ fn restore_slot(base: usize, rva: usize, slot: &mut HookSlot) -> Result<bool, &'
         return Ok(false);
     }
     write_flag(slot.flag, 0);
+    if rva == IMAGE_WORD {
+        let gate = unsafe { AtomicU8::from_ptr((slot.flag + 8) as *mut u8) };
+        while gate.compare_exchange(1, 0, Ordering::AcqRel, Ordering::Acquire) == Err(2) {
+            std::hint::spin_loop();
+        }
+    }
     let site = base + rva;
     if read8(site) != slot.patch {
         return Err("runtime_changed");
@@ -847,6 +1165,7 @@ fn process_minimap_want(state: &mut State, want_hidden: bool) {
             install_slot(state, PANEL_WORD).and_then(|_| install_slot(state, IMAGE_WORD));
         if installed.is_ok() {
             write_flag(state.panel.flag, 1);
+            write_flag(state.map.flag + 8, 1);
             write_flag(state.map.flag, 1);
         } else {
             restore_slot(state.base, IMAGE_WORD, &mut state.map)
@@ -874,12 +1193,12 @@ fn process_minimap_want(state: &mut State, want_hidden: bool) {
             " image_seen=false".to_owned()
         } else {
             format!(
-                " image_seen=true hide_requested={} hidden_readback={} last_local={} last_effective={} children={} panel_proxy_hide={}",
+                " image_seen=true hide_requested={} hidden_readback={} last_local={} last_effective={} targets={} panel_proxy_hide={}",
                 read_flag(f + 2) != 0,
                 read_flag(f + 3) != 0,
                 read_flag(f + 4),
                 read_flag(f + 5),
-                read_flag(f + 6),
+                read_flag(state.panel.flag + 2),
                 read_flag(state.panel.flag + 1) != 0
             )
         }
@@ -895,6 +1214,7 @@ pub(crate) fn tick(base: usize) {
     if base == 0 {
         return;
     }
+    log_report();
     let desired = DESIRED.load(Ordering::Acquire);
     with_state(|state| {
         if state.base == 0 {
@@ -942,6 +1262,8 @@ pub(crate) fn tick(base: usize) {
 }
 
 pub(crate) fn shutdown() {
+    SWITCH.store(false, Ordering::Release);
+    REQUEST.store(false, Ordering::Release);
     DESIRED.store(0, Ordering::Release);
     with_state(|state| {
         if state.base == 0 {
@@ -1024,6 +1346,51 @@ mod tests {
     }
 
     #[test]
+    fn radar_layout_signatures_match_field_offsets() {
+        assert_eq!(BOUNDS[4..8], 0x120u32.to_le_bytes());
+        assert_eq!(BOUNDS[16..20], 0x118u32.to_le_bytes());
+        for (i, offset) in LINKS[1..].iter().enumerate() {
+            assert_eq!(PANEL_SIGS[5 + i].1[3..], (*offset as u32).to_le_bytes());
+        }
+    }
+
+    #[test]
+    fn snapshot_checks_reverse_links_caps_depth_and_tags_image() {
+        let base = 0x140000000usize;
+        let mut nodes = [[0usize; 96]; 6];
+        let ptrs = nodes.each_ref().map(|r| r.as_ptr() as usize);
+        let edges = [[ptrs[1], ptrs[5]], [ptrs[2], 0], [ptrs[3], 0], [ptrs[4], 0]];
+        for (i, node) in nodes.iter_mut().enumerate() {
+            node[0] = base + MAP_WIDGET;
+            if i > 0 {
+                node[0x70 / 8] = ptrs[i - 1];
+            }
+            if i < 4 {
+                node[0x168 / 8] = 2 << 32;
+                node[0x170 / 8] = edges[i].as_ptr() as usize;
+            }
+        }
+        nodes[0][0x1e0 / 8] = ptrs[1];
+        std::hint::black_box(&nodes);
+        let mut rows = [Widget::default(); LIMIT];
+        assert_eq!(snapshot(ptrs[0], base, &mut rows), 4);
+        assert_eq!(rows[1].link, 1);
+        assert!(!rows[1].target);
+        assert!(rows[3].target);
+        assert_eq!(rows[3].depth, 3);
+        assert_eq!(field::<usize>(usize::MAX, 8), None);
+    }
+
+    #[test]
+    fn frame_requires_matching_radar_bounds() {
+        let a = [32., 880., 300., 170.];
+        assert!(same_frame(a, [28., 876., 310., 176.]));
+        assert!(!same_frame(a, [32., 700., 300., 170.]));
+        assert!(!same_frame(a, [32., 880., 24., 24.]));
+        assert!(!same_frame([0.; 4], [0.; 4]));
+    }
+
+    #[test]
     fn panel_patch_replaces_exactly_the_stock_sync_call_and_argument() {
         assert_eq!(PANEL_WORD % 8, 0);
         assert_eq!(PANEL_SIGS[0].0, PANEL_WORD);
@@ -1045,11 +1412,18 @@ mod tests {
             fn VirtualFree(addr: *mut c_void, len: usize, ty: u32) -> i32;
         }
         let base = 0x140000000usize;
-        let mut flags = [1u8, 0, 0, 0, 0, 0, 0];
+        let mut storage = [0usize; 4];
+        let flags =
+            unsafe { std::slice::from_raw_parts_mut(storage.as_mut_ptr().cast::<u8>(), 32) };
+        flags[0] = 1;
+        flags[8] = 1;
+        // First call exercises the callback gate and fast path with no game calls.
+        flags[24] = 20;
         let mut pause = 0u8;
         let zero = 0u64;
         let mut node = [0usize; 64];
         node[0] = base + MAP_WIDGET;
+        flags[16..24].copy_from_slice(&(node.as_ptr() as usize).to_le_bytes());
         let mut sibling = [0usize; 64];
         sibling[0x70 / 8] = node.as_ptr() as usize;
         sibling[0x150 / 8] = 1 << 40;
@@ -1061,9 +1435,18 @@ mod tests {
         let page = unsafe { VirtualAlloc(std::ptr::null_mut(), RELAY_PAGE, 0x3000, 0x40) } as usize;
         assert_ne!(page, 0);
         let mut code = vec![0x56, 0x48, 0x89, 0xce]; // push rsi; mov rsi,rcx
-        let mut relay = map_relay(base, flags.as_mut_ptr() as usize);
+        let mut panel_flags = [0u8; 48];
+        panel_flags[0] = 1;
+        panel_flags[2] = 1;
+        panel_flags[16..24].copy_from_slice(&(sibling.as_ptr() as usize).to_le_bytes());
+        panel_flags[32..40].copy_from_slice(&(node.as_ptr() as usize).to_le_bytes());
+        let mut relay = map_relay(
+            base,
+            flags.as_mut_ptr() as usize,
+            panel_flags.as_ptr() as usize,
+        );
         let split = relay.len();
-        let mut panel_flags = [1u8, 0];
+
         relay.extend([0x56, 0x48, 0x89, 0xce, 0x48, 0x83, 0xec, 0x20]);
         relay.extend(panel_relay(base, panel_flags.as_mut_ptr() as usize));
         let mut redirect = |rva: usize, to: usize| {
@@ -1089,7 +1472,7 @@ mod tests {
             redirect(rva, &zero as *const u64 as usize);
         }
         redirect(RVA_MENU_PAUSE, &mut pause as *mut u8 as usize);
-        redirect(DIRTY, page + 1152);
+
         redirect(PANEL_SYNC, page + 1160);
         redirect(SET_PROXY, page + 1184);
         redirect(PANEL_WORD + 8, page + 1200);
@@ -1115,8 +1498,6 @@ mod tests {
         ]);
         code.resize(1088, 0xcc);
         code.extend([0x5e, 0xc3]);
-        code.resize(1152, 0xcc);
-        code.extend([0x89, 0x11, 0xc3]); // mock dirty stores mask
         code.resize(1160, 0xcc);
         // Stock sync shows proxy and clears dirty.
         code.extend([
@@ -1137,13 +1518,14 @@ mod tests {
             let run: unsafe extern "system" fn(*const usize) = std::mem::transmute(page);
             let visible = 0x154..0x156;
             run(node.as_ptr());
-            assert_eq!(sibling[0], 1);
-            assert_eq!(flags[6], 3);
+            assert_eq!(flags[8], 1);
+            assert_eq!(flags[24], 19);
             let sync: unsafe extern "system" fn(*mut usize) = std::mem::transmute(page + 1280);
             sync(sibling.as_mut_ptr());
             assert_eq!(sibling[0xc8 / 8], 0);
             assert_eq!(sibling[0x148 / 8] >> 32, 1);
             assert_eq!(panel_flags[1], 1);
+            assert_eq!(panel_flags[40], 1);
             assert_eq!(flags[..6], [1, 1, 0, 0, 0, 0]); // no false success on an initially hidden image
             image[visible.clone()].fill(1);
             // Change the test to xor eax,eax; nop so JE is taken, then
@@ -1176,6 +1558,7 @@ mod tests {
             assert_eq!(sibling[0xc8 / 8], 1);
             std::ptr::write_volatile(&mut panel_flags[0], 1);
             node[0] = base + 0x0619_e740;
+            sibling[0] = 42; // reused address, different vtable
             sync(sibling.as_mut_ptr());
             assert_eq!(sibling[0xc8 / 8], 1);
             run(node.as_ptr());
