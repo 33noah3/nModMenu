@@ -45,7 +45,7 @@ impl From<Vec3> for NativeVector {
 
 // GET_GROUND_Z_AND_NORMAL_FOR_3D_COORD takes two vector cells then two pointers.
 // Probe near the player first to avoid a roof or a bridge above the character.
-fn probe([x, y, z]: Vec3, native: &impl Fn(u64, &[u64]) -> Option<Cells>) -> Option<f32> {
+pub(crate) fn probe([x, y, z]: Vec3, native: &impl Fn(u64, &[u64]) -> Option<Cells>) -> Option<f32> {
     for above in [0.75, 4.] {
         let mut ground = f32::NAN;
         let mut normal = NativeVector([0.; 4]);
@@ -109,13 +109,37 @@ pub(crate) fn query(
     })
 }
 
+pub(crate) fn ped_bottom(
+    model: u64,
+    native: impl Fn(u64, &[u64]) -> Option<Cells>,
+) -> Option<f32> {
+    let mut min = NativeVector([f32::NAN; 4]);
+    let mut max = NativeVector([f32::NAN; 4]);
+    native(
+        0x2FAB_5818_2347_222A,
+        &[
+            model,
+            std::ptr::addr_of_mut!(min) as u64,
+            std::ptr::addr_of_mut!(max) as u64,
+        ],
+    )?;
+    let xyz = |v: NativeVector| [v.0[0], v.0[1], v.0[2]];
+    let dims = (xyz(min), xyz(max));
+    crate::tabs::world::esp::ped_dims_plausible(dims.0, dims.1)
+        .then(|| bottom_extent(dims.0))
+}
+
+fn bottom_extent(min: Vec3) -> f32 {
+    (-min[2]).max(0.)
+}
+
 pub(crate) fn vehicle_offsets(dims: Option<(Vec3, Vec3)>) -> (f32, f32) {
     let Some((min, max)) = dims else {
         return (7., 0.45);
     };
     // Use the full extent from the model origin, including asymmetric trailers.
     let reach = min[1].abs().max(max[1].abs());
-    ((reach + 3.5).max(5.), (-min[2]).max(0.))
+    ((reach + 3.5).max(5.), bottom_extent(min))
 }
 
 fn xyz([x, y, z]: Vec3) -> String {
@@ -154,6 +178,24 @@ mod tests {
     fn vector(x: f32, y: f32) -> Cells {
         [float(x)[0] | (float(y)[0] << 32), 0]
     }
+    #[test]
+    fn ped_bottom_requires_root_relative_human_bounds() {
+        let measure = |z: f32| {
+            ped_bottom(42, |_, args| {
+                assert_eq!(args[0], 42);
+                unsafe {
+                    *(args[1] as *mut NativeVector) = [-0.3, -0.2, z].into();
+                    *(args[2] as *mut NativeVector) = [0.3, 0.2, 0.9].into();
+                }
+                Some([0; 2])
+            })
+        };
+        assert_eq!(measure(-0.85), Some(0.85));
+        assert_eq!(measure(0.), None);
+        assert_eq!(measure(f32::NAN), None);
+        assert_eq!(ped_bottom(42, |_, _| None), None);
+    }
+
     #[test]
     fn vehicle_origin_sits_one_bottom_extent_above_ground() {
         let (distance, lift) = vehicle_offsets(Some(([-1., -3., -0.8], [1., 2., 1.])));

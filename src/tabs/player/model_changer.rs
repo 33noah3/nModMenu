@@ -920,20 +920,6 @@ pub(crate) fn format_restore_cleanup_log(
     )
 }
 
-fn heading_radians(degrees: f32) -> f32 {
-    if !degrees.is_finite() {
-        return 0.0;
-    }
-    let mut rad = degrees.to_radians();
-    while rad > std::f32::consts::PI {
-        rad -= std::f32::consts::TAU;
-    }
-    while rad <= -std::f32::consts::PI {
-        rad += std::f32::consts::TAU;
-    }
-    rad
-}
-
 fn unpack_f32(word: u64, hi: bool) -> f32 {
     f32::from_bits(if hi {
         (word >> 32) as u32
@@ -1067,7 +1053,7 @@ unsafe fn entity_coords(handle: [u64; 2]) -> Option<[f32; 3]> {
     pos.iter().all(|n| n.is_finite()).then_some(pos)
 }
 
-unsafe fn entity_heading_degrees(handle: [u64; 2]) -> f32 {
+unsafe fn entity_heading_rad(handle: [u64; 2]) -> f32 {
     call_native(NAT_GET_ENTITY_HEADING, &[handle[0], handle[1]])
         .map(|v| f32::from_bits(v[0] as u32))
         .filter(|h| h.is_finite())
@@ -1161,10 +1147,23 @@ unsafe fn unpark_ped(ped: [u64; 2]) {
     let _ = call_native(NAT_SET_ENTITY_ALPHA, &[ped[0], ped[1], 255, 0]);
 }
 
-/// Move the original protagonist to where the player currently stands and turn
-/// them the same way, as ViceMenu's "back to own character" does.
-unsafe fn relocate_ped(ped: [u64; 2], pos: [f32; 3], heading_degrees: f32) {
-    let z = if pos[2].is_finite() { pos[2] + 0.05 } else { pos[2] };
+// Model bounds approximate standing feet. Only accept a probe within 8 cm
+// of that estimate, so another deck or the seabed cannot pull us away.
+fn swap_position(
+    mut old: [f32; 3],
+    from: Option<f32>,
+    to: Option<f32>,
+    ground: Option<f32>,
+) -> [f32; 3] {
+    if let (Some(a), Some(b)) = (from, to) {
+        let feet = old[2] - a;
+        let surface = ground.filter(|g| (g - feet).abs() <= 0.08).unwrap_or(feet);
+        old[2] = surface + b;
+    }
+    old
+}
+
+unsafe fn relocate_ped(ped: [u64; 2], pos: [f32; 3], heading: f32) {
     let _ = call_native(NAT_CLEAR_PED_TASKS_IMMEDIATELY, &[ped[0], ped[1], 1, 0]);
     let _ = call_native(
         NAT_SET_ENTITY_COORDS_NO_OFFSET,
@@ -1172,22 +1171,63 @@ unsafe fn relocate_ped(ped: [u64; 2], pos: [f32; 3], heading_degrees: f32) {
             ped[0],
             ped[1],
             pack_f32(pos[0], pos[1]),
-            u64::from(z.to_bits()),
+            u64::from(pos[2].to_bits()),
             0,
             0,
             0,
             0,
         ],
     );
-    let heading = if heading_degrees.is_finite() {
-        heading_degrees
-    } else {
-        0.0
-    };
     let _ = call_native(
         NAT_SET_ENTITY_HEADING,
         &[ped[0], ped[1], u64::from(heading.to_bits())],
     );
+}
+
+unsafe fn place_and_swap(
+    me: [u64; 2],
+    target: [u64; 2],
+    old: [f32; 3],
+    request: Option<[f32; 3]>,
+) -> bool {
+    use crate::spawn_placement::{ped_bottom, probe};
+    let native = |hash, args: &[u64]| {
+        native_exists(hash).then(|| call_native(hash, args)).flatten()
+    };
+    let extent = |ped| ped_bottom(entity_model(ped)?, native);
+    let from = extent(me);
+    let to = extent(target);
+    let heading = entity_heading_rad(me);
+    let created = entity_coords(target);
+    let ground = from.and_then(|h| probe([old[0], old[1], old[2] - h], &native));
+    let pos = swap_position(old, from, to, ground);
+
+    // Keep both bodies non-solid during relocation, including custom-to-custom.
+    park_ped(me);
+    // A replacement protagonist found by lookup might not have been parked.
+    let _ = call_native(NAT_SET_ENTITY_COLLISION, &[target[0], target[1], 0, 0, 1]);
+    relocate_ped(target, pos, heading);
+    if request.is_some() {
+        let _ = call_native(NAT_SET_ENTITY_COLLISION, &[target[0], target[1], 1, 1, 0]);
+        let _ = call_native(NAT_SET_ENTITY_VISIBLE, &[target[0], target[1], 1]);
+        let _ = call_native(NAT_SET_ENTITY_ALPHA, &[target[0], target[1], 255, 0]);
+    } else {
+        unpark_ped(target);
+    }
+    let placed = entity_coords(target);
+    let swapped = call_native(NAT_CHANGE_PLAYER_TO_PED, &swap_cells(target))
+        .is_some_and(|v| v[0] & 0xFF != 0);
+    let action = if request.is_some() { "apply" } else { "restore" };
+    let requested = request.unwrap_or(old);
+    let final_pos = entity_coords(target);
+    crate::log(format!(
+        "player: model_changer placement={action} old={old:.3?} requested={requested:.3?} created={created:.3?} ground_z={ground:.3?} extents={from:.3?}/{to:.3?} target={pos:.3?} placed={placed:.3?} final={final_pos:.3?} heading_rad={heading:.3} swapped={swapped}"
+    ));
+    if !swapped {
+        park_ped(target);
+        unpark_ped(me);
+    }
+    swapped
 }
 
 /// Runs on the first readback tick after the restore switch (not on the
@@ -1724,7 +1764,7 @@ unsafe fn prepare_apply(st: &mut Runtime, base: usize, index: usize) -> bool {
         }
         return false;
     };
-    let heading_rad = heading_radians(entity_heading_degrees(me));
+    let heading_rad = entity_heading_rad(me);
     clear_spawn_meta(st);
     st.before_id = before;
     st.verify_target = None;
@@ -1963,29 +2003,33 @@ unsafe fn finish_spawn(
         st.flow = Flow::Idle;
         return;
     }
-    // The created ped arrives hidden; show it and keep it as a mission entity.
-    let _ = call_native(NAT_SET_ENTITY_VISIBLE, &[out[0], out[1], 1]);
-    let _ = call_native(NAT_SET_ENTITY_ALPHA, &[out[0], out[1], 255, 0]);
-    if let Some(reason) = refusal_reason(read_safety(base)) {
-        queue_cleanup(st, out, 0);
-        crate::log(format_apply_log_with(
-            model.id,
-            model.hash,
-            job.before_id,
-            "aborted",
-            Some(reason),
-            None,
-            None,
-            note,
-        ));
-        if st.current.is_none() && st.original.is_some_and(|o| !o.parked) {
-            st.original = None;
+    let expected = st.custom_ped.or_else(|| st.original.map(|o| o.ped));
+    let live = player_now.filter(|&ped| Some(ped) == expected)
+        .and_then(|ped| entity_coords(ped).map(|pos| (ped, pos)));
+    let (me, old) = match (refusal_reason(read_safety(base)), live) {
+        (None, Some(snapshot)) => snapshot,
+        (reason, _) => {
+            let reason = reason.unwrap_or("player_changed_or_missing_coords");
+            queue_cleanup(st, out, 0);
+            crate::log(format_apply_log_with(
+                model.id,
+                model.hash,
+                job.before_id,
+                "aborted",
+                Some(reason),
+                None,
+                None,
+                note,
+            ));
+            if st.current.is_none() && st.original.is_some_and(|o| !o.parked) {
+                st.original = None;
+            }
+            st.verify_target = None;
+            clear_spawn_meta(st);
+            st.flow = Flow::Idle;
+            return;
         }
-        st.verify_target = None;
-        clear_spawn_meta(st);
-        st.flow = Flow::Idle;
-        return;
-    }
+    };
     let first_change = st.current.is_none();
     if first_change {
         let Some(original) = st.original else {
@@ -2023,21 +2067,12 @@ unsafe fn finish_spawn(
             st.flow = Flow::Idle;
             return;
         }
-        park_ped(original.ped);
         if let Some(o) = st.original.as_mut() {
             o.parked = true;
         }
     }
-    let swap = swap_cells(out);
-    let swapped = call_native(NAT_CHANGE_PLAYER_TO_PED, &swap)
-        .is_some_and(|v| v[0] & 0xFF != 0);
-    if !swapped {
+    if !place_and_swap(me, out, old, Some(job.pos)) {
         if first_change {
-            if let Some(original) = st.original {
-                if original.parked {
-                    unpark_ped(original.ped);
-                }
-            }
             st.original = None;
         }
         queue_cleanup(st, out, 0);
@@ -2063,7 +2098,6 @@ unsafe fn finish_spawn(
     if let Some(previous) = previous
         && previous != out
     {
-        park_ped(previous);
         queue_cleanup(st, previous, CLEANUP_DELAY_TICKS);
     }
     ACTIVE_INDEX.store(job.index as i32, Ordering::Release);
@@ -2206,21 +2240,8 @@ unsafe fn begin_restore(st: &mut Runtime, base: usize) {
         ));
         return;
     };
-    let heading = entity_heading_degrees(me);
-    // Park the current model ped, move/unpark the original protagonist to the
-    // player's spot, then switch back synchronously.
-    park_ped(me);
-    unpark_ped(target);
-    relocate_ped(target, pos, heading);
-    original.parked = false;
-    st.original = Some(original);
     st.before_id = before;
-    let swap = swap_cells(target);
-    let swapped = call_native(NAT_CHANGE_PLAYER_TO_PED, &swap)
-        .is_some_and(|v| v[0] & 0xFF != 0);
-    if !swapped {
-        unpark_ped(me);
-        park_ped(target);
+    if !place_and_swap(me, target, pos, None) {
         if let Some(o) = st.original.as_mut() {
             o.parked = true;
         }
@@ -2235,6 +2256,8 @@ unsafe fn begin_restore(st: &mut Runtime, base: usize) {
         ));
         return;
     }
+    original.parked = false;
+    st.original = Some(original);
     st.flow = Flow::ConfirmingRestore { ticks: 0 };
 }
 
@@ -3305,14 +3328,26 @@ mod tests {
     }
 
     #[test]
-    fn heading_is_converted_to_wrapped_radians() {
-        assert!((heading_radians(0.0) - 0.0).abs() < 1e-6);
-        assert!((heading_radians(90.0) - std::f32::consts::FRAC_PI_2).abs() < 1e-5);
-        assert!((heading_radians(450.0) - std::f32::consts::FRAC_PI_2).abs() < 1e-5);
-        assert!((heading_radians(-90.0) + std::f32::consts::FRAC_PI_2).abs() < 1e-5);
-        assert_eq!(heading_radians(f32::NAN), 0.0);
-        assert!(heading_radians(180.0) > 0.0);
-        assert!(heading_radians(180.0) <= std::f32::consts::PI);
+    fn swap_preserves_live_xy_and_feet_in_both_directions() {
+        let old = [7., -4., 11.];
+        let small = swap_position(old, Some(1.), Some(0.75), Some(10.));
+        assert_eq!(small, [7., -4., 10.75]);
+        assert_eq!(swap_position(small, Some(0.75), Some(1.), None), old);
+    }
+
+    #[test]
+    fn swap_ignores_other_floors_steps_and_missing_ground() {
+        for z in [None, Some(-30.), Some(10.16), Some(9.84), Some(f32::NAN)] {
+            assert_eq!(swap_position([0., 0., 11.], Some(1.), Some(1.25), z)[2], 11.25);
+        }
+    }
+
+    #[test]
+    fn swap_uses_nearby_surface_only_with_known_extents() {
+        let old = [1., 2., 11.04];
+        assert_eq!(swap_position(old, Some(1.), Some(1.25), Some(10.))[2], 11.25);
+        assert_eq!(swap_position(old, None, Some(1.), Some(10.)), old);
+        assert_eq!(swap_position(old, Some(1.), None, Some(10.)), old);
     }
 
     #[test]
