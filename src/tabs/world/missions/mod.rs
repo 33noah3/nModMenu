@@ -1,17 +1,17 @@
 //! Missions pages (World > Missions): browse the story missions by chapter.
-//! Browsing never changes game state. Starting a mission (confirm, guard,
-//! automatic save backup, guard again, jump) is built but switched off
-//! (`START_ENABLED`): the story-flow jump itself is not verified yet (see
-//! `jump`), and nothing is written to story state.
+//! Browsing never changes game state. Starting a mission (confirm, guard, hold
+//! saves, automatic save backup, guard again, jump) needs ViceHook's story-flow
+//! exports (`vh`); without them (older ViceHook, unknown game build) the Start
+//! row stays greyed and only reports why.
 mod backup;
 mod catalogue;
 mod confirm;
 mod facts;
 mod guard;
-mod jump;
 mod live;
 mod probe;
 mod start;
+mod vh;
 
 use crate::{
     core::tab::*,
@@ -20,14 +20,12 @@ use crate::{
     tabs,
 };
 use catalogue::{MISSIONS, Mission};
+use start::Env;
 use std::sync::{
     Mutex,
-    atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering},
+    atomic::{AtomicBool, AtomicU8, AtomicU64, AtomicUsize, Ordering},
 };
-
-/// Start switch. Keep off until an in-game run proves the story-flow jump and
-/// that the save is intact (see `jump`).
-pub const START_ENABLED: bool = false;
+use vh::{Api, Avail};
 
 /// First local page of this module inside the World tab.
 pub const ROOT: usize = 12;
@@ -107,8 +105,37 @@ static ON_PAGE: AtomicBool = AtomicBool::new(false);
 static OPEN: AtomicBool = AtomicBool::new(false);
 static FACTS_LOGGED: AtomicBool = AtomicBool::new(false);
 static LAST_SAMPLE: AtomicU64 = AtomicU64::new(0);
-/// Guard facts are read at most this often (never per frame).
+/// Guard facts and ViceHook availability are read at most this often (never per frame).
 const SAMPLE_MS: u64 = 500;
+/// Active story nodes (a heap search in ViceHook) are read this often while a page is open.
+const ACTIVE_MS: u64 = 4000;
+/// Older node lists are not shown.
+const ACTIVE_STALE_MS: u64 = 10_000;
+/// 0 not checked yet, 1 ready, 2 ViceHook too old, 3 unsupported here.
+static AVAIL: AtomicU8 = AtomicU8::new(0);
+static LAST_ACTIVE: AtomicU64 = AtomicU64::new(0);
+static ACTIVE: Mutex<Option<(u64, Vec<u32>)>> = Mutex::new(None);
+
+fn check_avail() -> Avail {
+    let a = vh::availability(&vh::Real);
+    AVAIL.store(a as u8 + 1, Ordering::Relaxed);
+    a
+}
+
+/// Start is possible: ViceHook exports, a known build, no earlier script fault.
+fn start_ready() -> bool {
+    AVAIL.load(Ordering::Relaxed) == Avail::Ready as u8 + 1 && !starter().faulted()
+}
+
+/// "Active" or "Offered" while the mission's story node is active; nothing otherwise.
+fn story_text(i: usize) -> Option<&'static str> {
+    let g = ACTIVE.lock().unwrap_or_else(|e| e.into_inner());
+    let (at, nodes) = g.as_ref()?;
+    if live::now_ms().saturating_sub(*at) > ACTIVE_STALE_MS || !live::holds_node(nodes, &MISSIONS[i]) {
+        return None;
+    }
+    Some(if probe::live_flag() == Some(1) { "Active" } else { "Offered" })
+}
 
 fn starter() -> std::sync::MutexGuard<'static, start::Starter> {
     STARTER.lock().unwrap_or_else(|e| e.into_inner())
@@ -128,6 +155,7 @@ enum Detail {
     Chapter,
     Start,
     Status,
+    Story,
 }
 
 fn details() -> Vec<Detail> {
@@ -139,6 +167,10 @@ fn details() -> Vec<Detail> {
     rows.push(Detail::Start);
     if status_for(i).is_some() {
         rows.push(Detail::Status);
+    }
+    // Last, so the Start row never moves when it appears.
+    if story_text(i).is_some() {
+        rows.push(Detail::Story);
     }
     rows
 }
@@ -179,8 +211,9 @@ pub fn row_view(p: usize, r: usize) -> RowView {
         return match d {
             Detail::Title => info("Mission", m.map_or("None", |m| m.title)),
             Detail::Chapter => info("Chapter", format!("Chapter {}", m.and_then(|m| m.chapter).unwrap_or(0))),
-            Detail::Start => RowView::new("Start Mission", Widget::Action { verb: "Start" }, START_ENABLED),
+            Detail::Start => RowView::new("Start Mission", Widget::Action { verb: "Start" }, start_ready()),
             Detail::Status => info("Status", selected().and_then(status_for).unwrap_or("")),
+            Detail::Story => info("Story", selected().and_then(story_text).unwrap_or("")),
         };
     }
     match Group::of_page(p).and_then(|g| g.members().get(r).copied()) {
@@ -235,7 +268,7 @@ pub fn press(m: &mut Menu, p: usize, key: u32) {
         if details().get(m.row) == Some(&Detail::Start)
             && let Some(i) = selected()
         {
-            starter().press(&live::Live, i, START_ENABLED);
+            starter().press(&live::Live::real(), i);
         }
     } else if let Some(i) = Group::of_page(p).and_then(|g| g.members().get(m.row).copied()) {
         SELECTED.store(i, Ordering::Relaxed);
@@ -243,21 +276,43 @@ pub fn press(m: &mut Menu, p: usize, key: u32) {
     }
 }
 
-/// Fiber tick: samples the guard facts (throttled) and advances a running start.
+/// Fiber tick: availability, guard facts and active nodes (all throttled, never
+/// per frame) and the running start.
 pub fn tick() {
     let now = live::now_ms();
     let running = starter().running();
     if !(OPEN.load(Ordering::Relaxed) || running) {
         return;
     }
-    if now.saturating_sub(LAST_SAMPLE.load(Ordering::Relaxed)) >= SAMPLE_MS {
+    if now.saturating_sub(LAST_SAMPLE.load(Ordering::Relaxed)) >= SAMPLE_MS && !running {
+        // While a start runs it asks for what it needs itself (fewer heap searches).
         LAST_SAMPLE.store(now, Ordering::Relaxed);
+        let ready = check_avail() == Avail::Ready;
         let snap = facts::sample(now);
         if !FACTS_LOGGED.swap(true, Ordering::Relaxed) {
-            crate::log(format!("missions: guard facts {snap:?}"));
+            crate::log(format!("missions: guard facts {snap:?} vicehook={ready}"));
+        }
+        if ready && now.saturating_sub(LAST_ACTIVE.load(Ordering::Relaxed)) >= ACTIVE_MS {
+            LAST_ACTIVE.store(now, Ordering::Relaxed);
+            let nodes = vh::Real.active_nodes();
+            *ACTIVE.lock().unwrap_or_else(|e| e.into_inner()) = nodes.map(|n| (now, n));
         }
     }
-    starter().tick(&live::Live);
+    starter().tick(&live::Live::real());
+}
+
+/// ViceHook attached: look up its story exports (all optional).
+pub fn init_fiber(vh_module: windows::Win32::Foundation::HMODULE) {
+    vh::init(vh_module);
+}
+
+/// ViceHook unloads this module: let the saves go at once (script thread).
+pub fn unload() {
+    let live = live::Live::real();
+    match STARTER.try_lock() {
+        Ok(mut s) => s.abort(&live),
+        Err(_) => live.release(0),
+    }
 }
 
 /// The World tab needs the script fiber while a Missions page is open or a
@@ -355,20 +410,45 @@ mod tests {
     }
 
     #[test]
-    fn start_is_off_and_the_real_environment_never_jumps() {
+    fn without_vicehook_exports_start_only_reports() {
         let _g = TEST_LOCK.lock().unwrap();
-        assert!(!START_ENABLED);
         *starter() = start::Starter::new();
-        // Pressing with the switch off only reports; no backup thread, no jump.
-        starter().press(&live::Live, 0, START_ENABLED);
-        assert_eq!(starter().status_for(0), Some(start::Status::Disabled));
+        AVAIL.store(0, Ordering::Relaxed);
+        // The test process has no ViceHook (like 0.3.4): nothing is held, backed up or jumped.
+        assert_eq!(check_avail(), Avail::NeedsViceHook);
+        assert!(!start_ready());
+        starter().press(&live::Live::real(), 0);
+        assert_eq!(starter().status_for(0), Some(start::Status::NeedsViceHook));
         assert!(!starter().running());
         assert!(!wants_fiber());
-        // The real jump refuses, the controller is never ready, the guard refuses.
-        assert_eq!(jump::request(&MISSIONS[0]), start::Jump::Unavailable("no verified story-flow jump"));
-        assert_eq!(jump::controller_ready(), Some(false));
         assert!(guard::check(&Snapshot::EMPTY).is_err());
+        // Menu unload with nothing running is harmless.
+        unload();
         *starter() = start::Starter::new();
+        AVAIL.store(0, Ordering::Relaxed);
+    }
+
+    #[test]
+    fn active_story_node_shows_active_or_offered_only() {
+        let _g = TEST_LOCK.lock().unwrap();
+        *starter() = start::Starter::new();
+        SELECTED.store(1, Ordering::Relaxed);
+        let rows = |n| (0..n).map(|r| row_view(MISSION_PAGE, r).label).collect::<Vec<_>>();
+        assert_eq!(rows(count(MISSION_PAGE)), ["Mission", "Chapter", "Start Mission"]);
+        *ACTIVE.lock().unwrap() = Some((live::now_ms(), vec![MISSIONS[1].node]));
+        // No mission flag readable in tests: not "Active", so it is offered.
+        assert_eq!(story_text(1), Some("Offered"));
+        assert_eq!(story_text(2), None);
+        let n = count(MISSION_PAGE);
+        assert_eq!(rows(n), ["Mission", "Chapter", "Start Mission", "Story"]);
+        assert_eq!(row_view(MISSION_PAGE, 3).widget, Widget::Choice { text: "Offered".into() });
+        // Stale lists are not shown.
+        *ACTIVE.lock().unwrap() = Some((live::now_ms().saturating_sub(ACTIVE_STALE_MS + 1), vec![MISSIONS[1].node]));
+        if live::now_ms() > ACTIVE_STALE_MS {
+            assert_eq!(story_text(1), None);
+        }
+        *ACTIVE.lock().unwrap() = None;
+        assert_eq!(story_text(1), None);
     }
 
     #[test]
@@ -401,7 +481,7 @@ mod tests {
         *starter() = start::Starter::new();
         m.press(ENTER);
         assert_eq!(m.row_view(3).label, "Status");
-        assert_eq!(m.row_view(3).widget, Widget::Choice { text: "Starting is not available yet".into() });
+        assert_eq!(m.row_view(3).widget, Widget::Choice { text: "Newer ViceHook required".into() });
         m.press(BACK);
         assert_eq!((m.page, m.row), (tabs::WORLD_BASE + ROOT + 1, 1));
         m.press(BACK);
@@ -468,8 +548,8 @@ mod tests {
         use crate::i18n::{Language, path_is_translated};
         let mut keys: Vec<String> = [
             "Missions", "Mission", "Chapter", "Other Missions", "Active Mission", "Start Mission", "Status",
-            "Active", "None", "Unknown", "Start", "Press Enter again", "Starting is not available yet", "Start failed",
-            "Started", "Story progress will change, press Enter again", "Backing up", "Backup failed", "Queued",
+            "Active", "None", "Unknown", "Start", "Press Enter again", "Story", "Offered", "Start failed",
+            "Started", "Story progress will change, press Enter again", "Backing up", "Backup failed",
             "Jump accepted", "Offered in story", "Not started",
         ]
         .map(String::from)

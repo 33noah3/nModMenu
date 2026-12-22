@@ -99,6 +99,7 @@ extern "C" fn unload() {
     }
     let _ = super::flood::restore("unload");
     density::uninstall();
+    super::missions::unload();
 }
 fn has(h: u64) -> bool {
     unsafe { (api().exists)(h) != 0 }

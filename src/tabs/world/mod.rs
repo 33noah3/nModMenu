@@ -894,6 +894,7 @@ impl Tab for WorldTab {
         clear::init(vh, base, size);
         esp::set_base(base);
         missions::set_base(base);
+        missions::init_fiber(vh);
     }
     fn tick(&self, _: usize) {
         flood::tick();

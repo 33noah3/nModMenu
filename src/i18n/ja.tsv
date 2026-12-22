@@ -1841,3 +1841,10 @@ Offered in story	ストーリーで提示
 Not started	未開始
 Story controller not ready	ストーリー制御の準備未完了
 Wait after the last mission	直前のミッション後は待機
+Newer ViceHook required	新しいViceHookが必要
+Not available on this game build	このゲームビルドでは利用不可
+Story script fault, restart the game	ストーリースクリプトの障害、ゲームを再起動
+Cannot hold saves	セーブを保留できません
+Autosave running	オートセーブ中
+Story	ストーリー
+Offered	提示中

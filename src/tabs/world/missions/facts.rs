@@ -1,7 +1,7 @@
 //! Real values for the start guard. Natives are read on the script fiber only
 //! (see `tick`) and cached with their age; anything that could not be read is
 //! `None`, which refuses. Nothing here writes to the game.
-use super::guard::Snapshot;
+use super::{guard::Snapshot, vh};
 use crate::tabs::world::clear;
 use std::sync::Mutex;
 
@@ -30,6 +30,10 @@ pub trait Natives {
     fn flag(&self, hash: u64, args: &[u64]) -> Option<bool>;
     fn value(&self, hash: u64, args: &[u64]) -> Option<u64>;
     fn player_ped(&self) -> Option<[u64; 2]>;
+    /// ViceHook: story controller running, ticking, not busy.
+    fn controller_ready(&self) -> Option<bool>;
+    /// ViceHook: an autosave is queued or being written.
+    fn autosave_running(&self) -> Option<bool>;
 }
 
 struct Live;
@@ -43,6 +47,12 @@ impl Natives for Live {
     fn player_ped(&self) -> Option<[u64; 2]> {
         let ped = clear::call(clear::PLAYER, &[]).ok().filter(|p| *p != [0; 2])?;
         clear::yes(clear::EXISTS, &ped).ok()?.then_some(ped)
+    }
+    fn controller_ready(&self) -> Option<bool> {
+        vh::controller_ready(&vh::Real)
+    }
+    fn autosave_running(&self) -> Option<bool> {
+        vh::autosave_running(&vh::Real)
     }
 }
 
@@ -131,7 +141,8 @@ pub fn read(
         swapped_model: Some(swapped),
         right_protagonist,
         save_in_progress: n.flag(IS_SAVE_IN_PROGRESS, &[]),
-        controller_ready: super::jump::controller_ready(),
+        autosave_running: n.autosave_running(),
+        controller_ready: n.controller_ready(),
         cooldown: quiet.cooling(now),
     }
 }
@@ -179,6 +190,8 @@ mod tests {
         flags: HashMap<u64, bool>,
         values: HashMap<u64, u64>,
         ped: Option<[u64; 2]>,
+        controller: Option<bool>,
+        autosave: Option<bool>,
     }
     impl Natives for Fake {
         fn flag(&self, h: u64, _: &[u64]) -> Option<bool> {
@@ -190,10 +203,16 @@ mod tests {
         fn player_ped(&self) -> Option<[u64; 2]> {
             self.ped
         }
+        fn controller_ready(&self) -> Option<bool> {
+            self.controller
+        }
+        fn autosave_running(&self) -> Option<bool> {
+            self.autosave
+        }
     }
 
     fn calm() -> Fake {
-        let mut f = Fake { ped: Some([1, 2]), ..Default::default() };
+        let mut f = Fake { ped: Some([1, 2]), controller: Some(true), autosave: Some(false), ..Default::default() };
         for h in [IS_CUTSCENE_PLAYING, IS_SAVE_IN_PROGRESS, LOADING_SCREEN, INITIAL_LOADING_SCREEN, SCREEN_FADED_OUT, IS_PED_DEAD_OR_DYING, IS_PED_BEING_ARRESTED] {
             f.flags.insert(h, false);
         }
@@ -211,16 +230,15 @@ mod tests {
     }
 
     #[test]
-    fn calm_game_gives_real_values_and_only_the_cooldown_or_controller_block() {
+    fn calm_game_gives_real_values_and_a_ready_guard_once_the_cooldown_is_over() {
         let mut q = quiet_for(31_000);
         let s = read(&calm(), Some(true), Some(0), false, &mut q, 31_000);
         assert_eq!(
             (s.mission_active, s.cutscene, s.player_down, s.loading, s.swapped_model, s.right_protagonist, s.save_in_progress, s.cooldown),
             (Some(false), Some(false), Some(false), Some(false), Some(false), Some(true), Some(false), Some(false))
         );
-        // No verified controller lookup exists, so the guard still refuses.
-        assert_eq!(s.controller_ready, Some(false));
-        assert!(super::super::guard::check(&s).is_err());
+        assert_eq!((s.controller_ready, s.autosave_running), (Some(true), Some(false)));
+        assert_eq!(super::super::guard::check(&s), Ok(()));
     }
 
     #[test]
@@ -233,6 +251,16 @@ mod tests {
         let mut f = calm();
         f.flags.insert(IS_SAVE_IN_PROGRESS, true);
         assert_eq!(run(&f).save_in_progress, Some(true));
+        let mut f = calm();
+        f.controller = Some(false);
+        assert_eq!(run(&f).controller_ready, Some(false));
+        f.controller = None;
+        assert_eq!(run(&f).controller_ready, None);
+        let mut f = calm();
+        f.autosave = Some(true);
+        assert_eq!(run(&f).autosave_running, Some(true));
+        f.autosave = None;
+        assert_eq!(run(&f).autosave_running, None);
         let mut f = calm();
         f.flags.insert(IS_PED_BEING_ARRESTED, true);
         assert_eq!(run(&f).player_down, Some(true));

@@ -13,7 +13,9 @@ pub struct Snapshot {
     pub swapped_model: Option<bool>,
     pub right_protagonist: Option<bool>,
     pub save_in_progress: Option<bool>,
-    /// The story flow controller was found and validated.
+    /// ViceHook: an autosave is queued or being written.
+    pub autosave_running: Option<bool>,
+    /// ViceHook: story flow controller running, ticking and not busy.
     pub controller_ready: Option<bool>,
     /// Within the 30 s after a mission or jump ended (or not observed long enough).
     pub cooldown: Option<bool>,
@@ -30,6 +32,7 @@ impl Snapshot {
         swapped_model: None,
         right_protagonist: None,
         save_in_progress: None,
+        autosave_running: None,
         controller_ready: None,
         cooldown: None,
     };
@@ -45,13 +48,14 @@ pub enum Refusal {
     SwappedModel,
     WrongProtagonist,
     SaveInProgress,
+    AutosaveRunning,
     ControllerNotReady,
     Cooldown,
     Unknown,
 }
 
 impl Refusal {
-    pub const ALL: [Refusal; 11] = [
+    pub const ALL: [Refusal; 12] = [
         Self::Layout,
         Self::MissionActive,
         Self::Cutscene,
@@ -60,6 +64,7 @@ impl Refusal {
         Self::SwappedModel,
         Self::WrongProtagonist,
         Self::SaveInProgress,
+        Self::AutosaveRunning,
         Self::ControllerNotReady,
         Self::Cooldown,
         Self::Unknown,
@@ -75,6 +80,7 @@ impl Refusal {
             Self::SwappedModel => "Swapped model is active",
             Self::WrongProtagonist => "Wrong protagonist",
             Self::SaveInProgress => "Saving in progress",
+            Self::AutosaveRunning => "Autosave running",
             Self::ControllerNotReady => "Story controller not ready",
             Self::Cooldown => "Wait after the last mission",
             Self::Unknown => "Game state unknown",
@@ -94,6 +100,7 @@ pub fn check(s: &Snapshot) -> Result<(), Refusal> {
         (s.loading, Refusal::Loading),
         (s.swapped_model, Refusal::SwappedModel),
         (s.save_in_progress, Refusal::SaveInProgress),
+        (s.autosave_running, Refusal::AutosaveRunning),
     ];
     // Facts that can only refuse as their own reason; unknown still refuses.
     for (v, ok, why) in [(s.controller_ready, true, Refusal::ControllerNotReady), (s.cooldown, false, Refusal::Cooldown)] {
@@ -128,6 +135,7 @@ mod tests {
             swapped_model: Some(false),
             right_protagonist: Some(true),
             save_in_progress: Some(false),
+            autosave_running: Some(false),
             controller_ready: Some(true),
             cooldown: Some(false),
         }
@@ -139,7 +147,7 @@ mod tests {
     }
     #[test]
     fn every_refusal_reason_is_reachable_and_unknown_fails_closed() {
-        let cases: [(fn(&mut Snapshot), Refusal); 10] = [
+        let cases: [(fn(&mut Snapshot), Refusal); 11] = [
             (|s| s.layout_ok = Some(false), Refusal::Layout),
             (|s| s.mission_active = Some(true), Refusal::MissionActive),
             (|s| s.cutscene = Some(true), Refusal::Cutscene),
@@ -148,6 +156,7 @@ mod tests {
             (|s| s.swapped_model = Some(true), Refusal::SwappedModel),
             (|s| s.right_protagonist = Some(false), Refusal::WrongProtagonist),
             (|s| s.save_in_progress = Some(true), Refusal::SaveInProgress),
+            (|s| s.autosave_running = Some(true), Refusal::AutosaveRunning),
             (|s| s.controller_ready = Some(false), Refusal::ControllerNotReady),
             (|s| s.cooldown = Some(true), Refusal::Cooldown),
         ];
@@ -156,7 +165,7 @@ mod tests {
             set(&mut s);
             assert_eq!(check(&s), Err(want));
         }
-        let unknowns: [fn(&mut Snapshot); 9] = [
+        let unknowns: [fn(&mut Snapshot); 10] = [
             |s| s.mission_active = None,
             |s| s.cutscene = None,
             |s| s.player_down = None,
@@ -164,6 +173,7 @@ mod tests {
             |s| s.swapped_model = None,
             |s| s.right_protagonist = None,
             |s| s.save_in_progress = None,
+            |s| s.autosave_running = None,
             |s| s.controller_ready = None,
             |s| s.cooldown = None,
         ];
