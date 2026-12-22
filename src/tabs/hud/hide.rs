@@ -445,18 +445,15 @@ fn widget(addr: usize, base: usize, depth: i8, via: usize) -> Option<Widget> {
     })
 }
 
-// Only allow a separate frame if both its origin and extent track a
-// landscape radar rectangle. Never infer ownership from screen corner alone.
-fn same_frame(a: [f32; 4], b: [f32; 4]) -> bool {
-    let [x, y, w, h] = a;
-    let [u, v, s, t] = b;
-    w > 0.
-        && h > 0.
-        && (1.45..=2.05).contains(&(w / h))
-        && (x - u).abs() <= w * 0.06
-        && (y - v).abs() <= h * 0.06
-        && (w - s).abs() <= w * 0.10
-        && (h - t).abs() <= h * 0.10
+// The minimap group is the topmost ancestor that still has exactly the
+// controller's bounds. It also owns the blurred panel and the corner icon.
+// The size cap keeps a full-screen HUD layer from ever counting as the group.
+fn group_index(ancestors: &[Widget]) -> usize {
+    let r = ancestors[0].rect;
+    if !(r[2] > 0. && r[2] < 1920. && r[3] > 0. && r[3] < 1080.) {
+        return 0;
+    }
+    ancestors.iter().take_while(|a| a.rect == r).count() - 1
 }
 
 fn snapshot(root: usize, base: usize, rows: &mut [Widget; LIMIT]) -> usize {
@@ -481,11 +478,7 @@ fn snapshot(root: usize, base: usize, rows: &mut [Widget; LIMIT]) -> usize {
         n += 1;
     }
     let ancestors = n;
-    // Require a substantially larger enclosing layout before considering
-    // external frames. This excludes matching full-screen HUD layers.
-    let small = rows[1..n]
-        .iter()
-        .any(|a| a.rect[2] > controller.rect[2] * 2. && a.rect[3] > controller.rect[3] * 2.);
+    let group = group_index(&rows[..n]);
 
     // Breadth first from the controller and each ancestor, depth three
     // below each branch. A second budget bounds corrupt or sparse arrays.
@@ -529,18 +522,8 @@ fn snapshot(root: usize, base: usize, rows: &mut [Widget; LIMIT]) -> usize {
             .enumerate()
             .fold(0, |bits, (j, p)| bits | (u8::from(*p == r.addr) << j));
         rows[i].link = link;
-        // The image has a dedicated setter. Limit frame matching to
-        // immediate siblings and the immediate parent, never a HUD root.
-        rows[i].target = link & 1 == 0
-            && r.parent != 0
-            && r.flags & 1 == 0
-            && (branch == 0
-                || link != 0
-                || (small
-                    && branch == 1
-                    && r.depth <= 1
-                    && same_frame(controller.rect, r.rect)
-                    && (r.depth == 1 || r.count == 1)));
+        // The image has a dedicated setter; the rest of the group goes with it.
+        rows[i].target = link & 1 == 0 && r.parent != 0 && r.flags & 1 == 0 && branch <= group;
     }
     n
 }
@@ -1385,12 +1368,44 @@ mod tests {
     }
 
     #[test]
-    fn frame_requires_matching_radar_bounds() {
-        let a = [32., 880., 300., 170.];
-        assert!(same_frame(a, [28., 876., 310., 176.]));
-        assert!(!same_frame(a, [32., 700., 300., 170.]));
-        assert!(!same_frame(a, [32., 880., 24., 24.]));
-        assert!(!same_frame([0.; 4], [0.; 4]));
+    fn group_stops_at_the_first_ancestor_with_other_bounds() {
+        let row = |rect| Widget { rect, ..Widget::default() };
+        let map = [-16., 1688., 764., 496.];
+        let full = [0., 0., 3840., 2160.];
+        // Layout logged in game: controller, two equal parents, then the HUD corner.
+        assert_eq!(group_index(&[map, map, map, [64., 1752., 684., 352.]].map(row)), 2);
+        assert_eq!(group_index(&[map, full].map(row)), 0);
+        assert_eq!(group_index(&[full, full].map(row)), 0);
+        assert_eq!(group_index(&[[0.; 4], [0.; 4]].map(row)), 0);
+    }
+
+    #[test]
+    fn snapshot_targets_siblings_in_the_group_but_not_beyond_it() {
+        let base = 0x140000000usize;
+        // 0 corner, 1 group, 2 controller, 3 image, 4 panel, 5 other corner item
+        let mut nodes = [[0usize; 96]; 6];
+        let ptrs = nodes.each_ref().map(|r| r.as_ptr() as usize);
+        let edges = [[ptrs[1], ptrs[5]], [ptrs[2], ptrs[4]], [ptrs[3], 0]];
+        let pair = |a: f32, b: f32| a.to_bits() as usize | ((b.to_bits() as usize) << 32);
+        for (i, parent) in [None, Some(0), Some(1), Some(2), Some(1), Some(0)].iter().enumerate() {
+            nodes[i][0] = base + MAP_WIDGET;
+            nodes[i][0x70 / 8] = parent.map_or(0, |p| ptrs[p]);
+            if i < 3 {
+                nodes[i][0x168 / 8] = 2 << 32;
+                nodes[i][0x170 / 8] = edges[i].as_ptr() as usize;
+            }
+            if i == 1 || i == 2 {
+                nodes[i][0x118 / 8] = pair(764., 496.);
+                nodes[i][0x120 / 8] = pair(-16., 1688.);
+            }
+        }
+        nodes[2][0x1e0 / 8] = ptrs[3];
+        std::hint::black_box(&nodes);
+        let mut rows = [Widget::default(); LIMIT];
+        let n = snapshot(ptrs[2], base, &mut rows);
+        let target = |i: usize| rows[..n].iter().find(|r| r.addr == ptrs[i]).unwrap().target;
+        assert!(target(4) && target(1));
+        assert!(!target(0) && !target(3) && !target(5));
     }
 
     #[test]
