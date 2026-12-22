@@ -592,13 +592,13 @@ Armour	Pancerz
 Armour Vest	Kamizelka kuloodporna
 Bank	Bank
 Bank Amount	Kwota banku
-Cash	Got?wka
-Cash Amount	Kwota got?wki
-Everyone Ignores You	Wszyscy ci? ignoruj?
-Explosive Landing	Wybuchowe l?dowanie
+Cash	Gotówka
+Cash Amount	Kwota gotówki
+Everyone Ignores You	Wszyscy cię ignorują
+Explosive Landing	Wybuchowe lądowanie
 Jump	Skok
-Jump Height	Wysoko?? skoku
-Remove Armour Vest	Zdejmij kamizelk? kuloodporn?
+Jump Height	Wysokość skoku
+Remove Armour Vest	Zdejmij kamizelkę kuloodporną
 First Person	Pierwsza osoba
 In Vehicles	W pojazdach
 View	Widok
@@ -1452,7 +1452,7 @@ Speedometer	Prędkościomierz
 Units	Jednostki
 km/h	km/h
 mph	mph
-Remember Options	Zapami?tuj opcje
+Remember Options	Zapamiętuj opcje
 HUD	HUD
 FPS Counter	Licznik FPS
 Position	Pozycja
@@ -1474,11 +1474,11 @@ Kill Cam Cooldown	Odnowienie Kill Cam
 Slow Motion	Zwolnione tempo
 Cinematic	Kinowy
 Hide Minimap	Ukryj minimapę
-Clear Wanted	Wyczy?? poszukiwanie
-Clear Crime Record	Usu? kartotek? karn?
-Clear Heat	Usu? presj? policji
-Clear Witnesses	Wyma? pami?? ?wiadk?w
-Crimes Add No Stars	Przest?pstwa nie dodaj? gwiazdek
+Clear Wanted	Wyczyść poszukiwanie
+Clear Crime Record	Usuń kartotekę karną
+Clear Heat	Usuń presję policji
+Clear Witnesses	Wymaż pamięć świadków
+Crimes Add No Stars	Przestępstwa nie dodają gwiazdek
 Nearest Road	Najbliższa droga
 Teleport Up	Teleportuj w górę
 Nitro	Nitro

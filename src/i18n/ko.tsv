@@ -588,17 +588,17 @@ Clear Nearby Area	주변 영역 정리
 Rain	비
 Vehicle Preview	차량 미리보기
 Sound Test	사운드 테스트
-Armour	???
-Armour Vest	?? ??
-Bank	??
-Bank Amount	?? ??
-Cash	??
-Cash Amount	?? ??
-Everyone Ignores You	??? ??? ???
-Explosive Landing	?? ??
-Jump	??
-Jump Height	?? ??
-Remove Armour Vest	?? ?? ??
+Armour	방어구
+Armour Vest	방탄 조끼
+Bank	은행
+Bank Amount	은행 금액
+Cash	현금
+Cash Amount	현금 금액
+Everyone Ignores You	모두가 나를 무시
+Explosive Landing	폭발 착지
+Jump	점프
+Jump Height	점프 높이
+Remove Armour Vest	방탄 조끼 벗기
 First Person	1인칭
 In Vehicles	차량 내
 View	보기
@@ -1452,7 +1452,7 @@ Speedometer	속도계
 Units	단위
 km/h	km/h
 mph	mph
-Remember Options	?? ??
+Remember Options	옵션 기억
 HUD	HUD
 FPS Counter	FPS 카운터
 Position	위치
@@ -1474,11 +1474,11 @@ Kill Cam Cooldown	킬캠 재사용 대기시간
 Slow Motion	슬로우 모션
 Cinematic	시네마틱
 Hide Minimap	미니맵 숨기기
-Clear Wanted	?? ??
-Clear Crime Record	?? ?? ??
-Clear Heat	?? ??? ???
-Clear Witnesses	??? ?? ???
-Crimes Add No Stars	??? ?? ?? ??
+Clear Wanted	수배 해제
+Clear Crime Record	범죄 기록 삭제
+Clear Heat	경찰 경계도 초기화
+Clear Witnesses	목격자 기억 삭제
+Crimes Add No Stars	범죄 시 별 증가 없음
 Nearest Road	가장 가까운 도로
 Teleport Up	위로 텔레포트
 Nitro	니트로
@@ -1500,9 +1500,9 @@ Warm Sun	웜 선
 Gunshot Chance	총격 확률
 Full Limbs	온전한 사지
 Post-Mortem Cuts	사후 절단
-Add Bank	?? ??
-Maximum $20,000	?? $20,000
-Maximum $2,000,000	?? $2,000,000
+Add Bank	은행 입금
+Maximum $20,000	최대 $20,000
+Maximum $2,000,000	최대 $2,000,000
 Fire while accelerating: Horn (E / L3)	가속 중 발동: 경적 (E / L3)
 Scenarios	시나리오
 Search Scenarios	시나리오 검색

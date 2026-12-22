@@ -562,8 +562,8 @@ Hour	Ora
 Minute	Minuto
 Morning  07:00	Mattina  07:00
 Noon  12:00	Mezzogiorno  12:00
-Evening  18:00	夕方  18:00
-Night  00:00	夜  00:00
+Evening  18:00	Sera  18:00
+Night  00:00	Notte  00:00
 Freeze Time	Congela tempo
 Clock Speed	Velocità orologio
 Weather Type	Tipo di meteo

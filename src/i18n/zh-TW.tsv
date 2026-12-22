@@ -588,17 +588,17 @@ Clear Nearby Area	清除附近區域
 Rain	雨
 Vehicle Preview	載具預覽
 Sound Test	音效測試
-Armour	??
-Armour Vest	????
-Bank	??
-Bank Amount	????
-Cash	??
-Cash Amount	????
-Everyone Ignores You	??????
-Explosive Landing	????
-Jump	??
-Jump Height	????
-Remove Armour Vest	??????
+Armour	護甲
+Armour Vest	防彈衣
+Bank	銀行
+Bank Amount	銀行金額
+Cash	現金
+Cash Amount	現金金額
+Everyone Ignores You	所有人無視你
+Explosive Landing	爆炸落地
+Jump	跳躍
+Jump Height	跳躍高度
+Remove Armour Vest	脫下防彈衣
 First Person	第一人稱
 In Vehicles	車內
 View	檢視
@@ -1452,7 +1452,7 @@ Speedometer	車速表
 Units	單位
 km/h	公里/小時
 mph	英里/小時
-Remember Options	????
+Remember Options	記住選項
 HUD	HUD
 FPS Counter	FPS 計數器
 Position	位置
@@ -1474,11 +1474,11 @@ Kill Cam Cooldown	擊殺鏡頭冷卻
 Slow Motion	慢動作
 Cinematic	電影感
 Hide Minimap	隱藏小地圖
-Clear Wanted	????
-Clear Crime Record	??????
-Clear Heat	??????
-Clear Witnesses	???????
-Crimes Add No Stars	????????
+Clear Wanted	清除通緝
+Clear Crime Record	清除犯罪紀錄
+Clear Heat	清除警方警戒
+Clear Witnesses	清除目擊者記憶
+Crimes Add No Stars	犯罪不增加星級
 Nearest Road	最近的道路
 Teleport Up	向上傳送
 Nitro	氮氣
@@ -1500,9 +1500,9 @@ Warm Sun	暖陽
 Gunshot Chance	槍擊機率
 Full Limbs	完整肢體
 Post-Mortem Cuts	死後切割
-Add Bank	????
-Maximum $20,000	?? $20,000
-Maximum $2,000,000	?? $2,000,000
+Add Bank	新增銀行存款
+Maximum $20,000	最高 $20,000
+Maximum $2,000,000	最高 $2,000,000
 Fire while accelerating: Horn (E / L3)	加速時發射：喇叭（E / L3）
 Scenarios	情境動作
 Search Scenarios	搜尋情境動作

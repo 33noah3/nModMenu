@@ -588,17 +588,17 @@ Clear Nearby Area	近くのエリアを消去
 Rain	雨
 Vehicle Preview	車両プレビュー
 Sound Test	サウンドテスト
-Armour	????
-Armour Vest	???????
-Bank	??
-Bank Amount	?????
-Cash	??
-Cash Amount	?????
-Everyone Ignores You	????????
-Explosive Landing	????
-Jump	????
-Jump Height	???????
-Remove Armour Vest	??????????
+Armour	アーマー
+Armour Vest	防弾チョッキ
+Bank	銀行
+Bank Amount	銀行の金額
+Cash	現金
+Cash Amount	現金の金額
+Everyone Ignores You	全員があなたを無視
+Explosive Landing	爆発着地
+Jump	ジャンプ
+Jump Height	ジャンプの高さ
+Remove Armour Vest	防弾チョッキを外す
 First Person	一人称
 In Vehicles	車両内
 View	表示
@@ -1452,7 +1452,7 @@ Speedometer	スピードメーター
 Units	単位
 km/h	km/h
 mph	mph
-Remember Options	????????
+Remember Options	オプションを記憶
 HUD	HUD
 FPS Counter	FPSカウンター
 Position	位置
@@ -1474,11 +1474,11 @@ Kill Cam Cooldown	キルカメラのクールダウン
 Slow Motion	スローモーション
 Cinematic	シネマティック
 Hide Minimap	ミニマップを非表示
-Clear Wanted	?????
-Clear Crime Record	???????
-Clear Heat	?????????
-Clear Witnesses	????????
-Crimes Add No Stars	?????????
+Clear Wanted	手配度を解除
+Clear Crime Record	犯罪記録を消去
+Clear Heat	警察の警戒を解除
+Clear Witnesses	目撃者の記憶を消去
+Crimes Add No Stars	犯罪で星が増えない
 Nearest Road	最寄りの道路
 Teleport Up	上へテレポート
 Nitro	ニトロ
@@ -1500,9 +1500,9 @@ Warm Sun	ウォームサン
 Gunshot Chance	銃撃確率
 Full Limbs	四肢まるごと
 Post-Mortem Cuts	死後切断
-Add Bank	?????
-Maximum $20,000	?? $20,000
-Maximum $2,000,000	?? $2,000,000
+Add Bank	銀行に入金
+Maximum $20,000	最大 $20,000
+Maximum $2,000,000	最大 $2,000,000
 Fire while accelerating: Horn (E / L3)	加速中に発射：ホーン（E / L3）
 Scenarios	シナリオ
 Search Scenarios	シナリオを検索

@@ -592,8 +592,8 @@ Armour	Blindage
 Armour Vest	Gilet pare-balles
 Bank	Banque
 Bank Amount	Montant de la banque
-Cash	Esp?ces
-Cash Amount	Montant en esp?ces
+Cash	Espèces
+Cash Amount	Montant en espèces
 Everyone Ignores You	Tout le monde t'ignore
 Explosive Landing	Atterrissage explosif
 Jump	Saut
@@ -1452,7 +1452,7 @@ Speedometer	Compteur de vitesse
 Units	Unités
 km/h	km/h
 mph	mph
-Remember Options	M?moriser les options
+Remember Options	Mémoriser les options
 HUD	HUD
 FPS Counter	Compteur FPS
 Position	Position
@@ -1476,9 +1476,9 @@ Cinematic	Cinématique
 Hide Minimap	Masquer la mini-carte
 Clear Wanted	Effacer la recherche
 Clear Crime Record	Effacer le casier judiciaire
-Clear Heat	Effacer la pression polici?re
-Clear Witnesses	Faire oublier les t?moins
-Crimes Add No Stars	Les crimes n'ajoutent pas d'?toiles
+Clear Heat	Effacer la pression policière
+Clear Witnesses	Faire oublier les témoins
+Crimes Add No Stars	Les crimes n'ajoutent pas d'étoiles
 Nearest Road	Route la plus proche
 Teleport Up	Téléportation vers le haut
 Nitro	Nitro
@@ -1500,7 +1500,7 @@ Warm Sun	Soleil chaud
 Gunshot Chance	Chance de tir
 Full Limbs	Membres entiers
 Post-Mortem Cuts	Coupures post-mortem
-Add Bank	Ajouter ? la banque
+Add Bank	Ajouter à la banque
 Maximum $20,000	Maximum $20 000
 Maximum $2,000,000	Maximum $2 000 000
 Fire while accelerating: Horn (E / L3)	Pour déclencher en accélérant : Klaxon (E / L3)

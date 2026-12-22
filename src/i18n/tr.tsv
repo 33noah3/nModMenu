@@ -588,17 +588,17 @@ Clear Nearby Area	Yakındaki alanı temizle
 Rain	Yağmur
 Vehicle Preview	Araç önizlemesi
 Sound Test	Ses testi
-Armour	Z?rh
-Armour Vest	Z?rh yele?i
+Armour	Zırh
+Armour Vest	Zırh yeleği
 Bank	Banka
-Bank Amount	Banka tutar?
+Bank Amount	Banka tutarı
 Cash	Nakit
-Cash Amount	Nakit tutar?
-Everyone Ignores You	Herkes seni g?rmezden geliyor
-Explosive Landing	Patlay?c? ini?
-Jump	Z?plama
-Jump Height	Z?plama y?ksekli?i
-Remove Armour Vest	Z?rh yele?ini ??kar
+Cash Amount	Nakit tutarı
+Everyone Ignores You	Herkes seni görmezden geliyor
+Explosive Landing	Patlayıcı iniş
+Jump	Zıplama
+Jump Height	Zıplama yüksekliği
+Remove Armour Vest	Zırh yeleğini çıkar
 First Person	Birinci şahıs
 In Vehicles	Araçlarda
 View	Görünüm
@@ -1452,7 +1452,7 @@ Speedometer	Hız Göstergesi
 Units	Birimler
 km/h	km/sa
 mph	mil/sa
-Remember Options	Se?enekleri hat?rla
+Remember Options	Seçenekleri hatırla
 HUD	HUD
 FPS Counter	FPS Sayacı
 Position	Konum
@@ -1474,11 +1474,11 @@ Kill Cam Cooldown	Ölüm Kamerası Bekleme Süresi
 Slow Motion	Ağır Çekim
 Cinematic	Sinematik
 Hide Minimap	Mini Haritayı Gizle
-Clear Wanted	Aranmay? temizle
-Clear Crime Record	Su? kayd?n? temizle
-Clear Heat	Polis bask?s?n? temizle
-Clear Witnesses	Tan?k haf?zas?n? temizle
-Crimes Add No Stars	Su?lar y?ld?z eklemez
+Clear Wanted	Aranmayı temizle
+Clear Crime Record	Suç kaydını temizle
+Clear Heat	Polis baskısını temizle
+Clear Witnesses	Tanık hafızasını temizle
+Crimes Add No Stars	Suçlar yıldız eklemez
 Nearest Road	En Yakın Yol
 Teleport Up	Yukarı Işınlan
 Nitro	Nitro

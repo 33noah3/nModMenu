@@ -414,6 +414,30 @@ mod tests {
     use crate::core::tab::Widget;
 
     #[test]
+    fn translations_have_intact_characters() {
+        for lang in Language::ALL {
+            for (key, value) in parse_table(lang.raw()).unwrap() {
+                let questions = |s: &str| s.matches(['?', '？', '؟']).count();
+                // A Latin-1 lead byte followed by a misread UTF-8 continuation.
+                let mojibake = value.chars().zip(value.chars().skip(1)).any(|(a, b)| {
+                    matches!(a, 'Ã' | 'Â') && ('\u{80}'..='\u{bf}').contains(&b)
+                });
+                assert!(
+                    !value.trim().is_empty()
+                        && questions(value) <= questions(key)
+                        && !value.chars().any(char::is_control)
+                        && !mojibake
+                        && !["\u{fffd}", "\u{feff}", "\u{200b}", "â€", "ðŸ", "ï»¿"]
+                            .iter()
+                            .any(|bad| value.contains(bad)),
+                    "{} {key:?}: {value:?}",
+                    lang.code()
+                );
+            }
+        }
+    }
+
+    #[test]
     fn every_table_parses_and_has_no_duplicate_keys() {
         for lang in Language::ALL {
             let entries = parse_table(lang.raw())
