@@ -102,6 +102,41 @@ pub fn fmix32(mut h: u32) -> u32 {
     h ^ (h >> 16)
 }
 
+/// Why the content tag table gave nothing (or that it did).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum TableReason {
+    #[default]
+    NotRun,
+    /// No image base known.
+    NoBase,
+    /// The code bytes that load the table differ in the running image (`live_code` says how).
+    CodeMismatch,
+    /// The code matched but the group count or table pointer could not be read.
+    ReadFailed,
+    /// Group count 0, not a power of two or too large: the table is empty or not built yet.
+    GroupsInvalid,
+    /// The table memory could not be read.
+    TableUnreadable,
+    /// Control bytes disagree with the key hashes: not the layout we expect.
+    KeyMismatch,
+    Ok,
+}
+
+impl TableReason {
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::NotRun => "not_run",
+            Self::NoBase => "no_base",
+            Self::CodeMismatch => "code_mismatch",
+            Self::ReadFailed => "read_failed",
+            Self::GroupsInvalid => "groups_invalid",
+            Self::TableUnreadable => "table_unreadable",
+            Self::KeyMismatch => "key_mismatch",
+            Self::Ok => "ok",
+        }
+    }
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Report {
     pub flag_layout: bool,
@@ -113,13 +148,19 @@ pub struct Report {
     pub mismatches: u32,
     /// Indices into `TAGS` that are set.
     pub tags: Vec<usize>,
+    pub table_reason: TableReason,
+    /// Raw values at the table addresses, read for the log only and never trusted.
+    pub groups_raw: Option<u32>,
+    pub base_raw: Option<u64>,
+    /// The 13 live bytes at the table code when they differ from the expected ones.
+    pub live_code: Option<Vec<u8>>,
 }
 
 impl Report {
     pub fn log_line(&self) -> String {
         let names: Vec<&str> = self.tags.iter().map(|&i| TAGS[i]).collect();
         format!(
-            "missions probe: flag_layout={} flag={:?} table_layout={} groups={} entries={} mismatches={} tags_set={} [{}]",
+            "missions probe: flag_layout={} flag={:?} table_layout={} groups={} entries={} mismatches={} tags_set={} [{}] table_reason={} groups_raw={:?} base_raw={} live_code={}",
             self.flag_layout,
             self.mission_flag,
             self.table_layout,
@@ -127,7 +168,11 @@ impl Report {
             self.entries,
             self.mismatches,
             names.len(),
-            names.join(",")
+            names.join(","),
+            self.table_reason.name(),
+            self.groups_raw,
+            self.base_raw.map_or("none".into(), |b| format!("{b:#x}")),
+            self.live_code.as_ref().map_or("none".into(), |c| c.iter().map(|b| format!("{b:02x}")).collect::<String>())
         )
     }
 }
@@ -149,18 +194,31 @@ pub fn run(m: &dyn Mem, base: usize) -> Report {
     if r.flag_layout {
         r.mission_flag = read_flag(m, base);
     }
-    if base == 0 || !code_matches(m, base + TABLE_CODE_RVA, &TABLE_CODE) {
+    if base == 0 {
+        r.table_reason = TableReason::NoBase;
         return r;
     }
-    let (Some(groups), Some(table)) = (read_u32(m, base + TABLE_GROUPS_RVA), read_u64(m, base + TABLE_BASE_RVA)) else {
+    // Raw values for the log; they are only used once the code bytes matched.
+    r.groups_raw = read_u32(m, base + TABLE_GROUPS_RVA);
+    r.base_raw = read_u64(m, base + TABLE_BASE_RVA);
+    if !code_matches(m, base + TABLE_CODE_RVA, &TABLE_CODE) {
+        r.table_reason = TableReason::CodeMismatch;
+        let mut live = vec![0u8; TABLE_CODE.len()];
+        r.live_code = m.read(base + TABLE_CODE_RVA, &mut live).then_some(live);
+        return r;
+    }
+    let (Some(groups), Some(table)) = (r.groups_raw, r.base_raw) else {
+        r.table_reason = TableReason::ReadFailed;
         return r;
     };
-    r.groups = groups;
     if groups == 0 || groups > MAX_GROUPS || !groups.is_power_of_two() {
+        r.table_reason = TableReason::GroupsInvalid;
         return r;
     }
+    r.groups = groups;
     let mut data = vec![0u8; groups as usize * GROUP_BYTES];
     if !m.read(table as usize, &mut data) {
+        r.table_reason = TableReason::TableUnreadable;
         return r;
     }
     let wanted: Vec<u32> = TAGS.iter().map(|t| joaat(t)).collect();
@@ -184,6 +242,7 @@ pub fn run(m: &dyn Mem, base: usize) -> Report {
     }
     // Control bytes must agree with the key hash everywhere, else the layout is not what we expect.
     r.table_layout = r.mismatches == 0;
+    r.table_reason = if r.table_layout { TableReason::Ok } else { TableReason::KeyMismatch };
     if r.table_layout {
         r.tags = set.iter().enumerate().filter(|(_, s)| **s).map(|(i, _)| i).collect();
     }
@@ -195,6 +254,14 @@ static RUNNING: AtomicBool = AtomicBool::new(false);
 /// 0 = not probed, 1 = flag layout verified, 2 = mismatch.
 static LAYOUT: AtomicU8 = AtomicU8::new(0);
 static LAST: Mutex<Option<Report>> = Mutex::new(None);
+
+/// Clears `RUNNING` when the probe thread ends, also when it panics.
+struct ClearOnDrop;
+impl Drop for ClearOnDrop {
+    fn drop(&mut self) {
+        RUNNING.store(false, Ordering::Release);
+    }
+}
 
 pub fn set_base(base: usize) {
     BASE.store(base, Ordering::Release);
@@ -208,11 +275,11 @@ pub fn start_once() {
         return;
     }
     let spawned = std::thread::Builder::new().name("missions-probe".into()).spawn(move || {
+        let _running = ClearOnDrop;
         let r = run(&Live, base);
         LAYOUT.store(if r.flag_layout { 1 } else { 2 }, Ordering::Release);
         crate::log(r.log_line());
-        *LAST.lock().unwrap() = Some(r);
-        RUNNING.store(false, Ordering::Release);
+        *LAST.lock().unwrap_or_else(|e| e.into_inner()) = Some(r);
     });
     if spawned.is_err() {
         RUNNING.store(false, Ordering::Release);
@@ -323,21 +390,47 @@ pub(super) mod tests {
         f.put(BASE_AT + TABLE_CODE_RVA, &[0x90]);
         let r = run(&f, BASE_AT);
         assert!(r.flag_layout && !r.table_layout && r.groups == 0 && r.tags.is_empty());
+        assert_eq!(r.table_reason, TableReason::CodeMismatch);
+        assert_eq!(r.live_code.as_deref().map(|c| c[0]), Some(0x90));
+        assert_eq!(r.groups_raw, Some(4));
+        assert!(r.log_line().contains("table_reason=code_mismatch groups_raw=Some(4)"));
         // Control bytes disagree with key hashes: layout rejected, no tags reported.
         let r = run(&world(0, 4, &["FlowChapter1"], true), BASE_AT);
         assert!(!r.table_layout && r.tags.is_empty() && r.mismatches == 1);
+        assert_eq!(r.table_reason, TableReason::KeyMismatch);
         // Group count not a power of two / too large / unreadable table.
         for g in [3u32, MAX_GROUPS * 2, 0] {
             let mut f = world(0, 4, &[], false);
             f.put(BASE_AT + TABLE_GROUPS_RVA, &g.to_le_bytes());
             let r = run(&f, BASE_AT);
             assert!(!r.table_layout && r.entries == 0, "groups {g}");
+            assert_eq!(r.table_reason, TableReason::GroupsInvalid, "groups {g}");
+            assert!(r.log_line().contains("groups=0 entries=0"));
         }
         let mut f = world(0, 4, &[], false);
         f.put(BASE_AT + TABLE_BASE_RVA, &0x1234u64.to_le_bytes());
         assert!(!run(&f, BASE_AT).table_layout);
+        assert_eq!(run(&f, BASE_AT).table_reason, TableReason::TableUnreadable);
+        // Group count / pointer unreadable although the code matched.
+        let mut f = world(0, 4, &[], false);
+        f.0.remove(&(BASE_AT + TABLE_BASE_RVA));
+        assert_eq!(run(&f, BASE_AT).table_reason, TableReason::ReadFailed);
         // No image base known: nothing is read.
-        assert_eq!(run(&world(0, 4, &[], false), 0), Report::default());
+        let r = run(&world(0, 4, &[], false), 0);
+        assert_eq!(r, Report { table_reason: TableReason::NoBase, ..Report::default() });
+        assert_eq!(run(&world(0, 4, &["FlowChapter1"], false), BASE_AT).table_reason, TableReason::Ok);
+    }
+
+    #[test]
+    fn running_flag_is_cleared_when_the_thread_panics() {
+        let _g = super::super::TEST_LOCK.lock().unwrap();
+        RUNNING.store(true, Ordering::Release);
+        let h = std::thread::spawn(|| {
+            let _running = ClearOnDrop;
+            panic!("probe failed");
+        });
+        assert!(h.join().is_err());
+        assert!(!RUNNING.load(Ordering::Acquire));
     }
 
     #[test]

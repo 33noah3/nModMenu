@@ -1832,3 +1832,12 @@ Swapped model is active	النموذج المبدّل نشط
 Wrong protagonist	الشخصية الرئيسية غير صحيحة
 Saving in progress	الحفظ قيد التنفيذ
 Game state unknown	حالة اللعبة غير معروفة
+Story progress will change, press Enter again	سيتغير تقدم القصة، اضغط Enter مرة أخرى
+Backing up	جارٍ النسخ الاحتياطي
+Backup failed	فشل النسخ الاحتياطي
+Queued	في قائمة الانتظار
+Jump accepted	تم قبول القفزة
+Offered in story	معروضة في القصة
+Not started	لم تبدأ
+Story controller not ready	وحدة تحكم القصة غير جاهزة
+Wait after the last mission	انتظر بعد آخر مهمة

@@ -898,12 +898,16 @@ impl Tab for WorldTab {
     fn tick(&self, _: usize) {
         flood::tick();
         clear::tick();
+        missions::tick();
         game::tick()
     }
     fn overlay_active(&self, m: &Menu) -> bool {
         m.tabs.world.esp_settings().active()
     }
     fn needs_fiber(&self, m: &Menu) -> bool {
+        if missions::wants_fiber() {
+            return true;
+        }
         if m.tabs.world.esp_settings().active()
             || m.tabs.world[NightVision] != 0
             || m.tabs.world[ThermalVision] != 0

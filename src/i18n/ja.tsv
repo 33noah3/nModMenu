@@ -1832,3 +1832,12 @@ Swapped model is active	入れ替えたモデルが有効です
 Wrong protagonist	主人公が違います
 Saving in progress	セーブ中です
 Game state unknown	ゲームの状態が不明です
+Story progress will change, press Enter again	ストーリーの進行が変わります。もう一度Enterを押してください
+Backing up	バックアップ中
+Backup failed	バックアップに失敗
+Queued	待機中
+Jump accepted	ジャンプを受理
+Offered in story	ストーリーで提示
+Not started	未開始
+Story controller not ready	ストーリー制御の準備未完了
+Wait after the last mission	直前のミッション後は待機

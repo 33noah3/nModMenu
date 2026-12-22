@@ -1,7 +1,8 @@
 //! Two-step confirmation: the second press on the same mission within the
 //! window confirms; anything else (other mission, too late) re-arms.
 
-pub const WINDOW_MS: u64 = 4000;
+/// Long enough to read "Story progress will change, press Enter again".
+pub const WINDOW_MS: u64 = 8000;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Step {
@@ -27,6 +28,10 @@ impl Confirm {
             }
         }
     }
+    /// True when a press is waiting and its window has run out.
+    pub fn expired(&self, now_ms: u64) -> bool {
+        self.armed.is_some_and(|(_, at)| now_ms.saturating_sub(at) > WINDOW_MS)
+    }
     pub fn clear(&mut self) {
         self.armed = None;
     }
@@ -50,5 +55,6 @@ mod tests {
         assert_eq!(c.press(4, WINDOW_MS + 2), Step::Armed);
         c.clear();
         assert_eq!(c.press(4, WINDOW_MS + 3), Step::Armed);
+        assert!(!c.expired(WINDOW_MS + 3 + WINDOW_MS) && c.expired(WINDOW_MS + 4 + WINDOW_MS));
     }
 }

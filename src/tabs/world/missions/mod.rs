@@ -1,11 +1,17 @@
 //! Missions pages (World > Missions): browse the story missions by chapter.
-//! Browsing never changes game state. Starting a mission is compiled but
-//! switched off (`START_ENABLED`): no verified way to start or replay a mission
-//! exists yet, and nothing is written to story state.
+//! Browsing never changes game state. Starting a mission (confirm, guard,
+//! automatic save backup, guard again, jump) is built but switched off
+//! (`START_ENABLED`): the story-flow jump itself is not verified yet (see
+//! `jump`), and nothing is written to story state.
+mod backup;
 mod catalogue;
 mod confirm;
+mod facts;
 mod guard;
+mod jump;
+mod live;
 mod probe;
+mod start;
 
 use crate::{
     core::tab::*,
@@ -14,14 +20,13 @@ use crate::{
     tabs,
 };
 use catalogue::{MISSIONS, Mission};
-use guard::{Refusal, Snapshot};
 use std::sync::{
     Mutex,
-    atomic::{AtomicBool, AtomicUsize, Ordering},
+    atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering},
 };
 
-/// Start/Replay switch. Keep off until an in-game run proves a start
-/// mechanism and that the save is untouched (see the module notes).
+/// Start switch. Keep off until an in-game run proves the story-flow jump and
+/// that the save is intact (see `jump`).
 pub const START_ENABLED: bool = false;
 
 /// First local page of this module inside the World tab.
@@ -96,20 +101,25 @@ fn visible_groups() -> Vec<Group> {
 }
 
 static SELECTED: AtomicUsize = AtomicUsize::new(usize::MAX);
-static STATUS: Mutex<Option<(usize, &'static str)>> = Mutex::new(None);
-static CONFIRM: Mutex<confirm::Confirm> = Mutex::new(confirm::Confirm::new());
+static STARTER: Mutex<start::Starter> = Mutex::new(start::Starter::new());
 static ON_PAGE: AtomicBool = AtomicBool::new(false);
+/// Any Missions page is open: guard facts are sampled on the fiber meanwhile.
+static OPEN: AtomicBool = AtomicBool::new(false);
+static FACTS_LOGGED: AtomicBool = AtomicBool::new(false);
+static LAST_SAMPLE: AtomicU64 = AtomicU64::new(0);
+/// Guard facts are read at most this often (never per frame).
+const SAMPLE_MS: u64 = 500;
+
+fn starter() -> std::sync::MutexGuard<'static, start::Starter> {
+    STARTER.lock().unwrap_or_else(|e| e.into_inner())
+}
 
 fn selected() -> Option<usize> {
     Some(SELECTED.load(Ordering::Relaxed)).filter(|&i| i < MISSIONS.len())
 }
 
 fn status_for(i: usize) -> Option<&'static str> {
-    STATUS.lock().unwrap().filter(|(m, _)| *m == i).map(|(_, s)| s)
-}
-
-fn set_status(i: usize, s: &'static str) {
-    *STATUS.lock().unwrap() = Some((i, s));
+    starter().status_for(i).map(|s| s.text())
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -225,7 +235,7 @@ pub fn press(m: &mut Menu, p: usize, key: u32) {
         if details().get(m.row) == Some(&Detail::Start)
             && let Some(i) = selected()
         {
-            start_pressed(i);
+            starter().press(&live::Live, i, START_ENABLED);
         }
     } else if let Some(i) = Group::of_page(p).and_then(|g| g.members().get(m.row).copied()) {
         SELECTED.store(i, Ordering::Relaxed);
@@ -233,97 +243,35 @@ pub fn press(m: &mut Menu, p: usize, key: u32) {
     }
 }
 
-// ---- Start / Replay (disabled) ------------------------------------------
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Outcome {
-    Disabled,
-    Refused(Refusal),
-    Armed,
-    Started,
-    Failed(&'static str),
-}
-
-impl Outcome {
-    fn status(self) -> &'static str {
-        match self {
-            Outcome::Disabled => "Starting is not available yet",
-            Outcome::Refused(r) => r.text(),
-            Outcome::Armed => "Press Enter again",
-            Outcome::Started => "Started",
-            Outcome::Failed(_) => "Start failed",
+/// Fiber tick: samples the guard facts (throttled) and advances a running start.
+pub fn tick() {
+    let now = live::now_ms();
+    let running = starter().running();
+    if !(OPEN.load(Ordering::Relaxed) || running) {
+        return;
+    }
+    if now.saturating_sub(LAST_SAMPLE.load(Ordering::Relaxed)) >= SAMPLE_MS {
+        LAST_SAMPLE.store(now, Ordering::Relaxed);
+        let snap = facts::sample(now);
+        if !FACTS_LOGGED.swap(true, Ordering::Relaxed) {
+            crate::log(format!("missions: guard facts {snap:?}"));
         }
     }
+    starter().tick(&live::Live);
 }
 
-/// No mechanism to start or replay a story mission is proven, so nothing is
-/// called and nothing is written. Never replace this with a guess.
-fn launch(_mission: &Mission) -> Result<(), &'static str> {
-    Err("no verified start mechanism")
-}
-
-/// Safe-state facts. Only what a guarded read can establish is filled in; the
-/// rest stays unknown, which refuses.
-fn snapshot() -> Snapshot {
-    Snapshot {
-        layout_ok: probe::layout_verified(),
-        mission_active: match probe::live_flag() {
-            Some(0) => Some(false),
-            Some(1) => Some(true),
-            _ => None,
-        },
-        ..Snapshot::default()
-    }
-}
-
-fn activate(
-    mission: usize,
-    enabled: bool,
-    snap: &Snapshot,
-    now_ms: u64,
-    confirm: &mut confirm::Confirm,
-    launch: impl FnOnce(&Mission) -> Result<(), &'static str>,
-) -> Outcome {
-    if !enabled {
-        return Outcome::Disabled;
-    }
-    if let Err(why) = guard::check(snap) {
-        confirm.clear();
-        return Outcome::Refused(why);
-    }
-    match confirm.press(mission, now_ms) {
-        confirm::Step::Armed => Outcome::Armed,
-        confirm::Step::Confirmed => match launch(&MISSIONS[mission]) {
-            Ok(()) => Outcome::Started,
-            Err(e) => Outcome::Failed(e),
-        },
-    }
-}
-
-fn now_ms() -> u64 {
-    static T0: std::sync::OnceLock<std::time::Instant> = std::sync::OnceLock::new();
-    T0.get_or_init(std::time::Instant::now).elapsed().as_millis() as u64
-}
-
-fn start_pressed(i: usize) {
-    let out = activate(i, START_ENABLED, &snapshot(), now_ms(), &mut CONFIRM.lock().unwrap(), launch);
-    set_status(i, out.status());
-    let mission = &MISSIONS[i];
-    let (step, result) = match out {
-        Outcome::Disabled => ("disabled", "none".to_string()),
-        Outcome::Refused(r) => ("refused", format!("{r:?}")),
-        Outcome::Armed => ("armed", "waiting".into()),
-        Outcome::Started => ("launch", "ok".into()),
-        Outcome::Failed(e) => ("launch", format!("failed: {e}")),
-    };
-    crate::log(format!(
-        "missions: start mission={:#010X} node={:#010X} step={step} result={result}",
-        mission.title_key, mission.node
-    ));
+/// The World tab needs the script fiber while a Missions page is open or a
+/// start is running.
+pub fn wants_fiber() -> bool {
+    OPEN.load(Ordering::Relaxed) || starter().running()
 }
 
 /// Called on every menu refresh: one read-only probe per opening of the page.
 pub fn refresh(m: &Menu) {
+    OPEN.store(owns(m.page.wrapping_sub(tabs::WORLD_BASE)), Ordering::Relaxed);
+    if !OPEN.load(Ordering::Relaxed) {
+        FACTS_LOGGED.store(false, Ordering::Relaxed);
+    }
     let on = m.page == tabs::WORLD_BASE + ROOT;
     if on && !ON_PAGE.swap(true, Ordering::Relaxed) {
         probe::start_once();
@@ -342,6 +290,7 @@ pub(super) static TEST_LOCK: Mutex<()> = Mutex::new(());
 #[cfg(test)]
 mod tests {
     use super::*;
+    use guard::{Refusal, Snapshot};
     use std::collections::HashSet;
 
     #[test]
@@ -406,40 +355,20 @@ mod tests {
     }
 
     #[test]
-    fn start_is_disabled_and_confirm_flow_works_when_enabled() {
+    fn start_is_off_and_the_real_environment_never_jumps() {
+        let _g = TEST_LOCK.lock().unwrap();
         assert!(!START_ENABLED);
-        let good = Snapshot {
-            layout_ok: Some(true),
-            mission_active: Some(false),
-            cutscene: Some(false),
-            player_down: Some(false),
-            loading: Some(false),
-            swapped_model: Some(false),
-            right_protagonist: Some(true),
-            save_in_progress: Some(false),
-        };
-        let mut c = confirm::Confirm::new();
-        let no_launch = |_: &Mission| -> Result<(), &'static str> { panic!("must not launch") };
-        assert_eq!(activate(0, false, &good, 0, &mut c, no_launch), Outcome::Disabled);
-        // Enabled in a test only: first press arms, a refusal in between disarms.
-        assert_eq!(activate(0, true, &good, 0, &mut c, no_launch), Outcome::Armed);
-        let mut busy = good;
-        busy.cutscene = Some(true);
-        assert_eq!(activate(0, true, &busy, 1, &mut c, no_launch), Outcome::Refused(Refusal::Cutscene));
-        assert_eq!(activate(0, true, &good, 2, &mut c, no_launch), Outcome::Armed);
-        assert_eq!(activate(0, true, &good, 2 + confirm::WINDOW_MS + 1, &mut c, no_launch), Outcome::Armed);
-        let mut calls = 0;
-        assert_eq!(activate(0, true, &good, 2 + confirm::WINDOW_MS + 2, &mut c, |m| { calls += 1; assert_eq!(m.title, MISSIONS[0].title); Ok(()) }), Outcome::Started);
-        assert_eq!(calls, 1);
-        assert_eq!(activate(0, true, &good, 9999, &mut c, no_launch), Outcome::Armed);
-        assert_eq!(activate(0, true, &good, 10000, &mut c, |_| Err("x")), Outcome::Failed("x"));
-        // The shipped launcher never claims success.
-        assert!(launch(&MISSIONS[0]).is_err());
-        // Without any facts the real snapshot refuses.
-        assert!(guard::check(&snapshot()).is_err());
-        for o in [Outcome::Disabled, Outcome::Armed, Outcome::Started, Outcome::Failed("x")] {
-            assert!(!o.status().is_empty());
-        }
+        *starter() = start::Starter::new();
+        // Pressing with the switch off only reports; no backup thread, no jump.
+        starter().press(&live::Live, 0, START_ENABLED);
+        assert_eq!(starter().status_for(0), Some(start::Status::Disabled));
+        assert!(!starter().running());
+        assert!(!wants_fiber());
+        // The real jump refuses, the controller is never ready, the guard refuses.
+        assert_eq!(jump::request(&MISSIONS[0]), start::Jump::Unavailable("no verified story-flow jump"));
+        assert_eq!(jump::controller_ready(), Some(false));
+        assert!(guard::check(&Snapshot::EMPTY).is_err());
+        *starter() = start::Starter::new();
     }
 
     #[test]
@@ -469,6 +398,7 @@ mod tests {
         let start = m.row_view(2);
         assert_eq!((start.label.as_str(), start.available), ("Start Mission", false));
         m.row = 2;
+        *starter() = start::Starter::new();
         m.press(ENTER);
         assert_eq!(m.row_view(3).label, "Status");
         assert_eq!(m.row_view(3).widget, Widget::Choice { text: "Starting is not available yet".into() });
@@ -539,12 +469,14 @@ mod tests {
         let mut keys: Vec<String> = [
             "Missions", "Mission", "Chapter", "Other Missions", "Active Mission", "Start Mission", "Status",
             "Active", "None", "Unknown", "Start", "Press Enter again", "Starting is not available yet", "Start failed",
-            "Started",
+            "Started", "Story progress will change, press Enter again", "Backing up", "Backup failed", "Queued",
+            "Jump accepted", "Offered in story", "Not started",
         ]
         .map(String::from)
         .into();
         keys.extend((1..=5).map(|n| format!("Chapter {n}")));
         keys.extend(Refusal::ALL.iter().map(|r| r.text().to_string()));
+        keys.extend(start::Status::OTHER.iter().map(|s| s.text().to_string()));
         for lang in Language::ALL.into_iter().filter(|l| *l != Language::En) {
             for k in &keys {
                 assert!(path_is_translated(lang, k), "{} misses {k:?}", lang.code());
