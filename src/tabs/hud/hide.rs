@@ -546,7 +546,7 @@ fn snapshot(root: usize, base: usize, rows: &mut [Widget; LIMIT]) -> usize {
 }
 
 struct Report {
-    rows: [Widget; LIMIT],
+    rows: Box<[Widget; LIMIT]>,
     count: usize,
     base: usize,
 }
@@ -607,7 +607,10 @@ unsafe extern "system" fn refresh(root: usize, base: usize, panel: usize, flag: 
             *age -= 1;
             return;
         }
-        let mut rows = [Widget::default(); LIMIT];
+        // Heap, not stack: this runs on a game thread of unknown stack size.
+        let Ok(mut rows) = Box::<[Widget; LIMIT]>::try_from(vec![Widget::default(); LIMIT]) else {
+            return;
+        };
         let n = snapshot(root, base, &mut rows);
         if n == 0 {
             if report {
@@ -631,7 +634,7 @@ unsafe extern "system" fn refresh(root: usize, base: usize, panel: usize, flag: 
             }
             if let Ok(mut out) = REPORT.try_lock() {
                 *out = Some(Report {
-                    rows,
+                    rows: rows.clone(),
                     count: n,
                     base,
                 })
