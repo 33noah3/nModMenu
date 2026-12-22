@@ -2631,7 +2631,7 @@ fn bind_badges_keep_right_side_values_centred() {
 #[test]
 fn home_update_banner_shows_label_left_and_version_right() {
     let mut m = Menu::fake();
-    m.set_update_notice(Some("v1.0.1".into()));
+    m.set_update_notice(Some("v1.1.1".into()));
     m.row = 0;
     let layers = scene(&m, "F8");
     let light = &layers[2];
@@ -2640,7 +2640,7 @@ fn home_update_banner_shows_label_left_and_version_right() {
         _ => None,
     });
     let version = light.shapes.iter().find_map(|s| match s {
-        Shape::Text(t, Face::Row, x, _, _, _, _, true) if t == "v1.0 → v1.0.1" => Some(*x),
+        Shape::Text(t, Face::Row, x, _, _, _, _, true) if t == "v1.1 → v1.1.1" => Some(*x),
         _ => None,
     });
     let lx = label.expect("banner label");
@@ -2687,7 +2687,7 @@ fn home_update_banner_shows_label_left_and_version_right() {
     // Without an update the Home scene has no banner row/version.
     let mut plain = Menu::fake();
     plain.row = 0;
-    assert!(!plain.set_update_notice(Some("v1.0.0".into())));
+    assert!(!plain.set_update_notice(Some("v1.1.0".into())));
     assert!(!plain.set_update_notice(Some("v0.9.9".into())));
     let layers = scene(&plain, "F8");
     assert!(!layers[2].shapes.iter().any(|s| matches!(s,
