@@ -1222,6 +1222,7 @@ pub struct State {
     /// Hair baseline stamp so a capture repaints the Hair page availability.
     pub(super) hair_stamp: u64,
     rel_lock_arm_until_ms: u64,
+    custom_shape: bool,
     pub values: [Option<f64>; ROW_COUNT],
     pub dirty: [Option<f64>; ROW_COUNT],
 }
@@ -1240,6 +1241,7 @@ impl Default for State {
             wardrobe_pending: None,
             hair_stamp: 0,
             rel_lock_arm_until_ms: 0,
+            custom_shape: false,
             values: default_values(),
             dirty: [None; ROW_COUNT],
         }
@@ -1536,6 +1538,9 @@ fn refresh_shape_values(m: &mut Menu, levels: crate::physique::Levels) {
 
 fn mark_shape_dirty(m: &mut Menu, levels: crate::physique::Levels) {
     refresh_shape_values(m, levels);
+    if m.live && (m.tabs.player.custom_shape || crate::physique::session_only()) {
+        return;
+    }
     for row in shape_rows_all() {
         if let Some(v) = m.tabs.player.values[row] {
             m.tabs.player.dirty[row] = Some(v);
@@ -2165,6 +2170,9 @@ fn row_view_for(m: &Menu, i: usize) -> RowView {
             "View: Off"
         };
         return RowView::new(status, Widget::Plain, available);
+    }
+    if i == PHYSIQUE && !available && m.live && crate::physique::unavailable_notice() {
+        return RowView::new(label, Widget::Choice { text: "Unavailable".into() }, false);
     }
     let widget = if i == ARMOUR_INFO {
         Widget::Choice { text: crate::player_plus::armour_text() }
@@ -3237,6 +3245,14 @@ fn interact_row(m: &mut Menu, i: usize, k: u32) {
         }
         return;
     }
+    if m.live && (shape_row(i).is_some()
+        || matches!(i, APPLY_BUILD | PHYSIQUE_APPLY | PHYSIQUE_RESTORE | RESET_PHYSIQUE
+            | RANDOM_BODY | RESET_BODY | RESET_EVERYTHING)
+        || FINE_TUNE_RESET_ROWS.contains(&i) || REGION_RESET_ROWS.contains(&i))
+        && m.tabs.player.custom_shape != crate::physique::session_only()
+    {
+        return;
+    }
     if let Some(row) = shape_row(i) {
         let Some(v) = m.tabs.player.values[i] else { return };
         if k != RIGHT && k != crate::keys::LEFT {
@@ -3362,6 +3378,9 @@ fn interact_row(m: &mut Menu, i: usize, k: u32) {
             let levels = [0; crate::physique::CONTROL_COUNT];
             if !m.live || crate::physique::request_levels(levels) {
                 mark_shape_dirty(m, levels);
+                if m.live && (m.tabs.player.custom_shape || crate::physique::session_only()) {
+                    return;
+                }
                 if m.live {
                     engine::set_size_pct(100);
                 }
@@ -4136,6 +4155,7 @@ impl Tab for PlayerTab {
         v[BODY_SIZE] = v[SIZE];
         v[STANCE] = engine::can_stance().then(|| engine::stance_idx() as f64);
         let phys = crate::physique::ui_snapshot();
+        m.tabs.player.custom_shape = phys.custom_store.is_some();
         for index in 0..crate::physique::CONTROL_COUNT {
             let row = SHAPE_CONTROLS[index];
             v[row] = phys.enabled[index].then_some(f64::from(phys.levels[index]));
@@ -4175,8 +4195,10 @@ impl Tab for PlayerTab {
         v[RANDOM_BODY] = body_enabled.then_some(0.);
         v[RESET_BODY] = body_enabled.then_some(0.);
         v[RESET_EVERYTHING] = body_enabled.then_some(0.);
-        for row in FINE_TUNE_RESET_ROWS.into_iter().chain(REGION_RESET_ROWS) {
-            v[row] = body_enabled.then_some(0.);
+        for (region, row) in FINE_TUNE_RESET_ROWS.into_iter().enumerate() {
+            v[row] = FINE_TUNE_ROWS[region].iter().any(|&r| v[r].is_some()).then_some(0.);
+            v[REGION_RESET_ROWS[region]] = crate::physique::CONTROLS.iter().enumerate()
+                .any(|(i, c)| c.group == region && phys.enabled[i]).then_some(0.);
         }
         v[APPLY_BUILD] = body_enabled
             .then(|| v[APPLY_BUILD].unwrap_or(0.).round().clamp(0., (BUILDS.len() - 1) as f64));
@@ -4746,7 +4768,7 @@ impl Tab for PlayerTab {
         crate::first_person::fiber_tick(base);
     }
     fn needs_fiber(&self, m: &Menu) -> bool {
-        if model_changer::needs_fiber() {
+        if model_changer::needs_fiber() || crate::physique::session_only() {
             return true;
         }
         let soft_game = crate::soft_body::GAME_LEVEL as f64;

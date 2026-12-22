@@ -8075,13 +8075,23 @@ unsafe fn look_tick(me: [u64; 2], base: usize, frame: u32) {
     // A session-only custom ped model owns its native look; keep the
     // protagonist hair/outfit/body hooks off it so baselines and saved looks
     // stay intact until "Return to My Character".
-    if crate::tabs::player::model_changer::suppress_protagonist_hooks() {
+    use crate::tabs::player::model_changer;
+    if model_changer::changing_model() {
+        crate::physique::suspend();
+        return;
+    }
+    if model_changer::suppress_protagonist_hooks() {
+        if let Some(model) = model_changer::active_model_id(me) {
+            crate::physique::tick(me, local_ped(base), Some(model), |h, args| call_native(h, args));
+        } else {
+            crate::physique::suspend();
+        }
         return;
     }
     size_tick(base);
     stance_tick(me, base);
     let local = local_ped(base);
-    crate::physique::tick(me, local, |h, args| call_native(h, args));
+    crate::physique::tick(me, local, None, |h, args| call_native(h, args));
     crate::body_pose::fiber_tick(local.map(|(ped, _)| ped), crate::physique::story_ped());
     outfit_tick(me, base, frame);
 }

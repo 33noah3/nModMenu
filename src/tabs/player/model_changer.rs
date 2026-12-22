@@ -961,6 +961,15 @@ pub(crate) fn suppress_protagonist_hooks() -> bool {
     ACTIVE_INDEX.load(Ordering::Acquire) >= 0
 }
 
+pub(crate) unsafe fn active_model_id(me: [u64; 2]) -> Option<&'static str> {
+    let model = MODELS.get(ACTIVE_INDEX.load(Ordering::Acquire) as usize)?;
+    (entity_model(me)? == model.hash).then_some(model.id)
+}
+
+pub(crate) fn changing_model() -> bool {
+    FLOW_ACTIVE.load(Ordering::Acquire)
+}
+
 pub(crate) fn needs_fiber() -> bool {
     REQ_ACTION.load(Ordering::Acquire) != REQ_NONE
         || BUSY.load(Ordering::Acquire)

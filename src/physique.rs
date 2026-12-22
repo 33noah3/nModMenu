@@ -1,4 +1,4 @@
-//! Live story-ped shape parameters and attribute ranks.
+//! Live shape parameters and story-only attribute ranks.
 //! Store layout, control IDs and native hashes were verified against the
 //! shipped build; see research/BODYSHAPE.md for provenance and limits.
 use crate::player::{CHAR_HASH_JASON, CHAR_HASH_LUCIA, safe_read, safe_read_bytes};
@@ -606,7 +606,33 @@ struct RankSlot {
 }
 
 #[derive(Default)]
+struct Custom {
+    ped: Option<(&'static str, usize, u32)>,
+    store: Option<usize>,
+    profile: Profile,
+    logged: bool,
+}
+
+impl Custom {
+    fn select(&mut self, ped: Option<(&'static str, usize, u32)>) -> bool {
+        if self.ped == ped {
+            return false;
+        }
+        *self = Self { ped, ..Default::default() };
+        true
+    }
+
+    fn bind(&mut self, store: usize) {
+        if self.store != Some(store) {
+            self.store = Some(store);
+            self.profile = Profile::default();
+        }
+    }
+}
+
+#[derive(Default)]
 struct Runtime {
+    custom: Custom,
     profiles: [Profile; 2],
     ranks: [RankSlot; 2],
     last: Option<(usize, usize, usize)>,
@@ -625,6 +651,7 @@ pub struct UiSnapshot {
     pub ranks_available: bool,
     edited: Option<usize>,
     owner: Option<(usize, u32, u32)>,
+    pub(crate) custom_store: Option<usize>,
 }
 impl Default for UiSnapshot {
     fn default() -> Self {
@@ -636,6 +663,7 @@ impl Default for UiSnapshot {
             ranks_available: false,
             edited: None,
             owner: None,
+            custom_store: None,
         }
     }
 }
@@ -649,6 +677,8 @@ struct RankRequest {
 
 #[derive(Default)]
 struct Shared {
+    custom: bool,
+    unavailable_until: Option<Instant>,
     ui: UiSnapshot,
     pending: Option<&'static str>,
     /// Persisted slider levels waiting for the story ped to be ready; applied
@@ -658,6 +688,8 @@ struct Shared {
     rank_restore: Option<u32>,
 }
 static UI: Mutex<Shared> = Mutex::new(Shared {
+    custom: false,
+    unavailable_until: None,
     ui: UiSnapshot {
         levels: [0; CONTROL_COUNT],
         enabled: [false; CONTROL_COUNT],
@@ -666,6 +698,7 @@ static UI: Mutex<Shared> = Mutex::new(Shared {
         ranks_available: false,
         edited: None,
         owner: None,
+        custom_store: None,
     },
     pending: None,
     restore: None,
@@ -673,6 +706,37 @@ static UI: Mutex<Shared> = Mutex::new(Shared {
     rank_restore: None,
 });
 static STATE: std::sync::LazyLock<Mutex<Runtime>> = std::sync::LazyLock::new(Default::default);
+
+impl Shared {
+    fn cancel_story_restore(&mut self) {
+        if !self.custom {
+            self.restore = None;
+        }
+    }
+
+    fn switch(&mut self, custom: bool) {
+        *self = Self { custom, restore: self.restore, ..Default::default() };
+    }
+}
+
+pub fn session_only() -> bool {
+    crate::tabs::player::model_changer::suppress_protagonist_hooks()
+        || UI.lock().unwrap().custom
+}
+
+pub fn suspend() {
+    STORY_PED.store(0, Ordering::Release);
+    crate::body_pose::clear_ped();
+    let mut state = STATE.lock().unwrap();
+    state.next = None;
+    let mut shared = UI.lock().unwrap();
+    let custom = shared.custom;
+    shared.switch(custom);
+}
+
+pub fn unavailable_notice() -> bool {
+    UI.lock().unwrap().unavailable_until.is_some_and(|t| Instant::now() < t)
+}
 
 pub fn ui_snapshot() -> UiSnapshot {
     UI.lock().unwrap().ui
@@ -684,20 +748,21 @@ pub fn restore_persisted(levels: Levels) -> bool {
     let mut shared = UI.lock().unwrap();
     let clamped = clamp_levels(levels);
     shared.restore = Some(clamped);
+    if shared.custom { return true; }
     shared.ui.levels = clamped;
     shared.ui.edited = None;
     true
 }
 /// Drops a queued persisted restore (Reset to Defaults drives its own restore).
 pub fn clear_persisted_restore() {
-    UI.lock().unwrap().restore = None;
+    UI.lock().unwrap().cancel_story_restore();
 }
 pub fn request_levels(levels: Levels) -> bool {
     let mut shared = UI.lock().unwrap();
     if shared.ui.owner.is_none() {
         return false;
     }
-    shared.restore = None;
+    shared.cancel_story_restore();
     shared.ui.levels = clamp_levels(levels);
     shared.ui.edited = None;
     shared.pending = Some("apply");
@@ -708,7 +773,7 @@ pub fn request_control(index: usize, level: i16) -> bool {
     if shared.ui.owner.is_none() || !shared.ui.enabled.get(index).copied().unwrap_or(false) {
         return false;
     }
-    shared.restore = None;
+    shared.cancel_story_restore();
     shared.ui.levels[index] = bounded(index, level);
     shared.ui.edited = Some(index);
     shared.pending = Some("apply");
@@ -724,7 +789,7 @@ pub fn request_kind(kind: u8, level: i16) -> bool {
     {
         return false;
     }
-    shared.restore = None;
+    shared.cancel_story_restore();
     set_kind(&mut shared.ui.levels, kind, level);
     shared.ui.edited = CONTROLS
         .iter()
@@ -744,7 +809,7 @@ pub fn request_region(region: usize, kind: u8, level: i16) -> bool {
     {
         return false;
     }
-    shared.restore = None;
+    shared.cancel_story_restore();
     set_region(&mut shared.ui.levels, region, kind, level);
     shared.ui.edited = CONTROLS.iter().enumerate().find_map(|(i, c)| {
         (c.group == region && c.kind == kind && shared.ui.enabled[i]).then_some(i)
@@ -757,7 +822,7 @@ pub fn request_build(muscle: i16, fat: i16) -> bool {
     if shared.ui.owner.is_none() {
         return false;
     }
-    shared.restore = None;
+    shared.cancel_story_restore();
     set_kind(&mut shared.ui.levels, KIND_MUSCLE, muscle);
     set_kind(&mut shared.ui.levels, KIND_FAT, fat);
     shared.ui.edited = None;
@@ -769,7 +834,7 @@ pub fn request_apply() -> bool {
     if shared.ui.owner.is_none() {
         return false;
     }
-    shared.restore = None;
+    shared.cancel_story_restore();
     shared.pending = Some("apply");
     true
 }
@@ -778,7 +843,7 @@ pub fn request_restore() -> bool {
     if shared.ui.owner.is_none() {
         return false;
     }
-    shared.restore = None;
+    shared.cancel_story_restore();
     shared.ui.levels = [0; CONTROL_COUNT];
     shared.ui.edited = None;
     shared.pending = Some("restore");
@@ -790,7 +855,7 @@ pub fn request_rank(who: Option<u32>, index: usize, value: i32) -> bool {
     }
     let Some(who) = who else { return false };
     let mut shared = UI.lock().unwrap();
-    if shared.ui.ranks[index].is_none() {
+    if shared.custom || shared.ui.ranks[index].is_none() {
         return false;
     }
     shared.rank_adjust = Some(RankRequest {
@@ -805,7 +870,9 @@ pub fn request_rank_restore(who: Option<u32>) -> bool {
         return false;
     }
     let Some(who) = who else { return false };
-    UI.lock().unwrap().rank_restore = Some(who);
+    let mut shared = UI.lock().unwrap();
+    if shared.custom { return false; }
+    shared.rank_restore = Some(who);
     true
 }
 
@@ -813,6 +880,7 @@ pub fn story_ped() -> usize {
     STORY_PED.load(Ordering::Acquire)
 }
 pub fn clear_ped() {
+    STATE.lock().unwrap().custom = Custom::default();
     STORY_PED.store(0, Ordering::Release);
     crate::body_pose::clear_ped();
     let mut shared = UI.lock().unwrap();
@@ -875,6 +943,10 @@ fn identify(me: [u64; 2], mut call: impl FnMut(u64, &[u64]) -> Option<[u64; 2]>)
     Err("not a story ped")
 }
 
+fn enabled_controls(table: &BTreeMap<u32, usize>) -> [bool; CONTROL_COUNT] {
+    std::array::from_fn(|i| table.contains_key(&CONTROLS[i].more))
+}
+
 fn sync(
     state: &mut Runtime,
     base: usize,
@@ -885,6 +957,7 @@ fn sync(
     restore: Option<Levels>,
     audit: &mut Audit,
 ) -> Result<UiSnapshot> {
+    let custom = state.custom.ped.is_some();
     let owner = Some((ped, id, who));
     if let Some(c) = command
         && c.owner != owner
@@ -892,14 +965,30 @@ fn sync(
         return Err("story ped changed");
     }
     let is_command = command.is_some() || restore.is_some();
-    let s = store(base, ped, id)?;
-    let table = slots(s)?;
+    let found = store(base, ped, id);
+    let mapping = found.and_then(slots);
+    if let Some((model, _, _)) = state.custom.ped {
+        if !state.custom.logged {
+            let rows = found.and_then(|s| read::<u32>(s + 80)).unwrap_or(0);
+            let controls = mapping.as_ref().map_or(0, |t| enabled_controls(t).iter().filter(|&&b| b).count());
+            let status = found.map_or_else(|e| e, |_| "ok");
+            let result = mapping.as_ref().err().copied().unwrap_or("ok");
+            crate::log(format!("player: Body Shape model={model} ped={id:#x} store={status} rows={rows} controls={controls} result={result}"));
+            state.custom.logged = true;
+        }
+        state.custom.bind(found?);
+        if command.is_some_and(|c| c.custom_store != state.custom.store) {
+            return Err("custom store changed");
+        }
+    }
+    let s = found?;
+    let table = mapping?;
     let index = usize::from(who == CHAR_HASH_LUCIA);
     // A story transition can reuse the same ped and parameter store. Release only
     // values that still match our last write before sampling the incoming lead.
     let set: unsafe extern "system" fn(usize, u32, f32) =
         unsafe { std::mem::transmute(base + SET) };
-    if let Some((previous, object, old_store)) = state.last
+    if !custom && let Some((previous, object, old_store)) = state.last
         && previous != index
         && object == ped
         && old_store == s
@@ -920,13 +1009,16 @@ fn sync(
             }
         }
     }
-    state.last = Some((index, ped, s));
-    let profile = &mut state.profiles[index];
+    let profile = if custom {
+        &mut state.custom.profile
+    } else {
+        state.last = Some((index, ped, s));
+        &mut state.profiles[index]
+    };
     let levels = restore
         .or_else(|| command.map(|c| c.levels))
         .unwrap_or(profile.levels);
-    let enabled: [bool; CONTROL_COUNT] =
-        std::array::from_fn(|i| table.contains_key(&CONTROLS[i].more));
+    let enabled = enabled_controls(&table);
     if !enabled.contains(&true) {
         return Err("missing primary controls");
     }
@@ -942,13 +1034,16 @@ fn sync(
         rank_who: None,
         ranks_available: RANKS_AVAILABLE.load(Ordering::Acquire),
         owner,
+        custom_store: custom.then_some(s),
     };
 
     let mut before = Values::new();
     for (&key, &slot) in &table {
         let v = value(s, slot)?;
         before.insert(key, v);
-        if !profile.held.contains_key(&key) {
+        if custom {
+            profile.original.entry(key).or_insert(v);
+        } else if !profile.held.contains_key(&key) {
             profile.original.insert(key, v);
         }
     }
@@ -1030,16 +1125,28 @@ fn sync(
 pub fn tick(
     me: [u64; 2],
     ped: Option<(usize, u32)>,
+    model: Option<&'static str>,
     mut call: impl FnMut(u64, &[u64]) -> Option<[u64; 2]>,
 ) {
     let base = BASE.load(Ordering::Acquire);
-    let ranks_ok = RANKS_AVAILABLE.load(Ordering::Acquire);
+    let custom = model.is_some();
+    let ranks_ok = !custom && RANKS_AVAILABLE.load(Ordering::Acquire);
+    if custom {
+        STORY_PED.store(0, Ordering::Release);
+        crate::body_pose::clear_ped();
+    }
     if base == 0 && !ranks_ok {
+        if custom { suspend(); }
         return;
     }
     let mut state = STATE.lock().unwrap();
     {
-        let shared = UI.lock().unwrap();
+        let mut shared = UI.lock().unwrap();
+        let key = model.zip(ped).map(|(model, (p, id))| (model, p, id));
+        if state.custom.select(key) || shared.custom != custom {
+            shared.switch(custom);
+            state.next = None;
+        }
         let rank_pending = shared.rank_adjust.is_some() || shared.rank_restore.is_some();
         if shared.pending.is_none() && !rank_pending && state.next.is_some_and(|t| Instant::now() < t)
         {
@@ -1048,16 +1155,16 @@ pub fn tick(
     }
     let mut shared = UI.lock().unwrap();
     let action = shared.pending.take();
-    let restore = shared.restore;
+    let restore = if custom { None } else { shared.restore };
     let rank_req = shared.rank_adjust.take();
     let rank_restore = shared.rank_restore.take();
     let old = shared.ui;
     drop(shared);
+    let first_probe = custom && !state.custom.logged;
     let mut audit = Audit::default();
     let mut used_restore = false;
-    let who_result = identify(me, |h, args| call(h, args));
+    let who_result = if custom { Ok(0) } else { identify(me, |h, args| call(h, args)) };
     let mut shape_result: Option<Result<UiSnapshot>> = None;
-    let mut restore_applied = false;
     if base != 0 {
         shape_result = Some((|| {
             let (p, id) = ped.ok_or("local ped missing")?;
@@ -1096,7 +1203,7 @@ pub fn tick(
     let report_result = shape_result
         .as_ref()
         .map(|r| r.as_ref().map(|_| ()).map_err(|e| *e));
-    restore_applied = restore_applied && shape_result.as_ref().is_some_and(|r| r.is_ok());
+    let restore_applied = used_restore && shape_result.as_ref().is_some_and(|r| r.is_ok());
     let mut ui = match shape_result {
         Some(Ok(snapshot)) => snapshot,
         Some(Err(_)) if restore.is_some() => {
@@ -1109,7 +1216,7 @@ pub fn tick(
     };
     if base != 0 {
         let story_ped = match (ped, &who_result) {
-            (Some((p, _)), Ok(_)) if shape_result.as_ref().is_some_and(|r| r.is_ok()) => p,
+            (Some((p, _)), Ok(_)) if !custom && shape_result.as_ref().is_some_and(|r| r.is_ok()) => p,
             _ => 0,
         };
         STORY_PED.store(story_ped, Ordering::Release);
@@ -1198,11 +1305,14 @@ pub fn tick(
     ui.ranks_available = ranks_ok;
 
     let mut shared = UI.lock().unwrap();
+    if first_probe && state.custom.logged && shape_failed {
+        shared.unavailable_until = Some(Instant::now() + Duration::from_secs(3));
+    }
     if shared.pending.is_none() {
         if shape_result.is_some() {
             shared.ui = ui;
             if restore_applied && shared.restore == restore {
-                shared.restore = None;
+                shared.cancel_story_restore();
             }
         } else {
             shared.ui.ranks = ui.ranks;
@@ -1247,11 +1357,11 @@ pub fn tick(
             };
             if let Some(name) = action {
                 let line = report(name, old.levels, report_result.unwrap_or(Err("unknown")), &audit);
-                if state.reports.should_emit(&line, Instant::now()) {
+                if custom || state.reports.should_emit(&line, Instant::now()) {
                     crate::log(line)
                 }
                 state.throttled = false;
-            } else if state.status != status {
+            } else if !custom && state.status != status {
                 let detail = if shape_failed {
                     report("maintenance", old.levels, report_result.unwrap_or(Err("unknown")), &audit)
                 } else {
@@ -1272,6 +1382,48 @@ pub fn tick(
 mod tests {
     use super::*;
     use std::cell::RefCell;
+
+    #[test]
+    fn custom_profile_is_scoped_to_model_ped_and_store() {
+        let mut state = Runtime::default();
+        state.profiles[0].levels[0] = 45;
+        state.profiles[1].levels[0] = 35;
+        for (model, ped, store) in [("a", 1, 3), ("a", 1, 4), ("a", 2, 4), ("b", 2, 4)] {
+            state.custom.select(Some((model, ped, 10)));
+            state.custom.bind(store);
+            assert!(state.custom.profile.original.is_empty());
+            assert_eq!(state.custom.profile.levels[0], 0);
+            state.custom.profile.original.insert(1, 0.3);
+            state.custom.profile.levels[0] = 20;
+            state.custom.bind(store);
+            assert_eq!(state.custom.profile.levels[0], 20);
+        }
+        assert_eq!(state.profiles[0].levels[0], 45);
+        assert_eq!(state.profiles[1].levels[0], 35);
+        assert!(state.ranks.iter().all(|slot| slot.owner.is_none()));
+    }
+
+    #[test]
+    fn custom_edits_preserve_story_restore_and_hide_ranks() {
+        let mut shared = Shared::default();
+        shared.restore = Some([15; CONTROL_COUNT]);
+        shared.ui.rank_who = Some(CHAR_HASH_JASON);
+        shared.ui.ranks = [Some(5); RANK_COUNT];
+        shared.switch(true);
+        shared.cancel_story_restore();
+        assert_eq!(shared.ui.rank_who, None);
+        assert_eq!(shared.ui.ranks, [None; RANK_COUNT]);
+        assert!(!shared.ui.ranks_available);
+        shared.switch(false);
+        assert_eq!(shared.restore, Some([15; CONTROL_COUNT]));
+    }
+
+    #[test]
+    fn partial_model_only_enables_matching_controls() {
+        let table = BTreeMap::from([(CONTROLS[0].more, 1)]);
+        assert_eq!(enabled_controls(&table), std::array::from_fn(|i| i == 0));
+        assert_eq!(enabled_controls(&BTreeMap::new()), [false; CONTROL_COUNT]);
+    }
 
     #[test]
     fn control_table_counts_ids_and_groups() {
