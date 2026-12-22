@@ -27,6 +27,49 @@ unsafe extern "system" {
 pub(crate) const HUD_RVA: usize = 0x0538_A130;
 // Shared UI sync is a build signature only. Never patch the UI list loop.
 pub(crate) const MINIMAP_RVA: usize = 0x0530_D618;
+const PANEL_WORD: usize = 0x0530_D680;
+const PANEL_SYNC: usize = 0x0530_D7A0;
+const SET_PROXY: usize = 0x0059_15B0;
+const DIRTY: usize = 0x0076_C100;
+const PANEL_ORIGINAL: [u8; 8] = [0x48, 0x89, 0xf1, 0xe8, 0x18, 1, 0, 0];
+const PANEL_SIGS: &[(usize, &[u8])] = &[
+    (
+        PANEL_WORD,
+        &[
+            0x48, 0x89, 0xf1, 0xe8, 0x18, 1, 0, 0, 0x80, 0xbe, 0x55, 1, 0, 0, 1, 0x75, 0x2e, 0x81,
+            0xbe, 0x4c, 1, 0, 0, 0x80, 0, 0, 0, 0xf, 0x95, 0xc0,
+        ],
+    ),
+    (
+        PANEL_SYNC,
+        &[
+            0x56, 0x57, 0x53, 0x48, 0x83, 0xec, 0x30, 0x48, 0x8b, 1, 0x48, 0x8d, 0xb1, 0xc8, 0, 0,
+            0,
+        ],
+    ),
+    (
+        SET_PROXY,
+        &[
+            0x56, 0x53, 0x48, 0x83, 0xec, 0x28, 0x89, 0xd3, 0x48, 0x89, 0xce, 0xe8, 0x30, 0xc1,
+            0xd7, 4, 0x84, 0xc0, 0x74, 0x11,
+        ],
+    ),
+    (
+        DIRTY,
+        &[
+            0x56, 0x57, 0x53, 0x48, 0x83, 0xec, 0x20, 0x8b, 0x81, 0x4c, 1, 0, 0, 0x48, 0x89, 0xce,
+            0x89, 0xd7, 0xc4, 0xe2, 0x78, 0xf2, 0xca,
+        ],
+    ),
+    (
+        0x10da4a9,
+        &[
+            0x8b, 0xb9, 0x6c, 1, 0, 0, 0x48, 0x89, 0xce, 0x48, 0x85, 0xff, 0x74, 0x35, 0x48, 0x8b,
+            0x9e, 0x70, 1, 0, 0, 0x48, 0xc1, 0xe7, 3, 0x45, 0x31, 0xf6, 0x4a, 0x8b, 0xc, 0x33,
+            0x48, 0x85, 0xc9, 0x74, 0x15, 0x48, 0x83, 0x79, 0x70, 0, 0x74, 0xe,
+        ],
+    ),
+];
 const MAP_WIDGET: usize = 0x0619_EBA0;
 // The aligned word includes the preceding JE. Both the fall-through and
 // the texture rebind jump (0xB85846) enter the MOV at word+2.
@@ -69,8 +112,10 @@ const HUD_ORIGINAL8: [u8; 8] = [0x56, 0x57, 0x53, 0x48, 0x83, 0xEC, 0x20, 0x48];
 /// Whole instructions stolen by the HUD patch: 3 pushes + `sub rsp, 0x20`.
 const HUD_STOLEN: usize = 7;
 
-pub(crate) const PATH: &str = "hook:HUD.DRAW@0x0538A130+map-image@0x00B857A2+ui-check@0x0530D618";
-pub(crate) const MINIMAP_PATH: &str = "hook:map-image@0x00B857A2+ui-check@0x0530D618";
+pub(crate) const PATH: &str =
+    "hook:HUD.DRAW@0x0538A130+map-image@0x00B857A2+panel@0x0530D680+ui-check@0x0530D618";
+pub(crate) const MINIMAP_PATH: &str =
+    "hook:map-image@0x00B857A2+panel@0x0530D680+ui-check@0x0530D618";
 
 /// Desired-state bit: Hide Game HUD switch on (global HUD hidden).
 pub(crate) const HUD_HIDDEN_BIT: u8 = 1;
@@ -268,6 +313,75 @@ fn gameplay_guards(c: &mut Code, base: usize, flag_addr: usize, orig: usize) {
     c.bind(after_modal);
 }
 
+// Run the displaced sync first. Only override a visible radar child with a
+// live proxy. Leave local/effective state alone. Re-arm visibility dirty so
+// the stock loop keeps this widget scheduled and restores it on the first
+// unfiltered sync, including after detach. No widget addresses are cached.
+fn panel_relay(base: usize, flag: usize) -> Vec<u8> {
+    let mut c = Code::new();
+    let done = c.label();
+    c.bytes.extend([0x48, 0x89, 0xf1]);
+    emit_mov_rax_imm64(&mut c.bytes, (base + PANEL_SYNC) as u64);
+    c.bytes.extend([0xff, 0xd0]);
+    c.bytes.extend([0x48, 0x8b, 0x56, 0x70, 0x48, 0x85, 0xd2]); // parent
+    c.je(done);
+    emit_mov_rax_imm64(&mut c.bytes, (base + MAP_WIDGET) as u64);
+    c.bytes.extend([0x48, 0x39, 2]);
+    c.jne(done);
+    c.bytes.extend([0x48, 0x39, 0xb2, 0xe0, 1, 0, 0]); // image has its own setter
+    c.je(done);
+    c.bytes.extend([0x80, 0xbe, 0x55, 1, 0, 0, 1]);
+    c.jne(done);
+    gameplay_guards(&mut c, base, flag, done);
+    c.bytes
+        .extend([0x48, 0x8d, 0x8e, 0xc8, 0, 0, 0, 0x31, 0xd2]);
+    emit_mov_rax_imm64(&mut c.bytes, (base + SET_PROXY) as u64);
+    c.bytes.extend([0xff, 0xd0, 0x83, 0x8e, 0x4c, 1, 0, 0, 1]); // dirty |= 1
+    emit_mov_rax_imm64(&mut c.bytes, flag as u64);
+    c.bytes.extend([0xc6, 0x40, 1, 1]);
+    c.bind(done);
+    emit_mov_rax_imm64(&mut c.bytes, (base + PANEL_WORD + 8) as u64);
+    emit_jmp_rax(&mut c.bytes);
+    c.finish()
+}
+
+// Mirror the game's child traversal at 0x10DA4A9. Schedule even static
+// decorations which otherwise have no reason to sync on a toggle.
+fn queue_children(c: &mut Code, base: usize, flag: usize) {
+    let done = c.label();
+    let next = c.label();
+    let again = c.label();
+    c.bytes.extend([0x53, 0x57, 0x48, 0x83, 0xec, 0x20]); // save rbx/rdi, shadow space
+    c.bytes.extend([0x8b, 0xbe, 0x6c, 1, 0, 0]);
+    emit_mov_rax_imm64(&mut c.bytes, flag as u64);
+    c.bytes.extend([0x40, 0x88, 0x78, 6]); // child count low byte
+    c.bytes.extend([0x85, 0xff]);
+    c.je(done);
+    c.bytes.extend([0x83, 0xff, 64]);
+    c.jcc([0xf, 0x87], done);
+    c.bytes
+        .extend([0x48, 0x8b, 0x9e, 0x70, 1, 0, 0, 0x48, 0x85, 0xdb]);
+    c.je(done);
+    c.bind(again);
+    c.bytes.extend([0x48, 0x8b, 0x0b, 0x48, 0x85, 0xc9]);
+    c.je(next);
+    c.bytes.extend([0x48, 0x39, 0x71, 0x70]);
+    c.jne(next);
+    c.bytes.extend([0x48, 0x3b, 0x8e, 0xe0, 1, 0, 0]);
+    c.je(next);
+    c.bytes.extend([0x80, 0xb9, 0x55, 1, 0, 0, 1]);
+    c.jne(next);
+    c.bytes.extend([0xba, 1, 0, 0, 0]);
+    emit_mov_rax_imm64(&mut c.bytes, (base + DIRTY) as u64);
+    c.bytes.extend([0xff, 0xd0]);
+    c.bind(next);
+    c.bytes.extend([0x48, 0x83, 0xc3, 8, 0xff, 0xcf]);
+    c.jne(again);
+    c.bind(done);
+    c.bytes.extend([0x48, 0x83, 0xc4, 0x20, 0x5f, 0x5b]);
+    c.bytes.extend_from_slice(&MAP_SITE[2..9]);
+}
+
 // Re-enter the game's existing setter call with DL=false. It updates the
 // image's local visibility, propagates effective visibility to children and
 // schedules UI sync. No foreign call frame, retained pointers or DLL callbacks.
@@ -281,6 +395,7 @@ fn map_relay(base: usize, flag: usize) -> Vec<u8> {
     c.bytes.extend([0x48, 0x39, 0x06]); // cmp [rsi],rax (controller vtable)
     c.jne(stock);
     gameplay_guards(&mut c, base, flag, stock);
+    queue_children(&mut c, base, flag);
     // The title checks for a bound image before entering this block.
     // Read the two live booleans separately from our own request flag.
     emit_mov_rax_imm64(&mut c.bytes, flag as u64);
@@ -360,6 +475,7 @@ struct State {
     image_size: usize,
     hud: HookSlot,
     map: HookSlot,
+    panel: HookSlot,
 }
 
 impl State {
@@ -369,6 +485,7 @@ impl State {
             image_size: 0,
             hud: HookSlot::new(HUD_ORIGINAL8),
             map: HookSlot::new(MAP_ORIGINAL8),
+            panel: HookSlot::new(PANEL_ORIGINAL),
         }
     }
 }
@@ -500,6 +617,14 @@ fn install_slot(state: &mut State, rva: usize) -> Result<(), &'static str> {
     if rva == HUD_RVA {
         verify_file_sig(base, state.image_size, rva, &HUD_PROLOGUE)?;
     }
+    if rva == PANEL_WORD {
+        for &(addr, sig) in PANEL_SIGS {
+            verify_file_sig(base, state.image_size, addr, sig)?;
+            if unsafe { std::slice::from_raw_parts((base + addr) as *const u8, sig.len()) } != sig {
+                return Err("panel_runtime_mismatch");
+            }
+        }
+    }
     let site = base + rva;
     if rva == IMAGE_WORD {
         verify_file_sig(base, state.image_size, MINIMAP_RVA, UI_SYNC)?;
@@ -556,6 +681,8 @@ fn install_slot(state: &mut State, rva: usize) -> Result<(), &'static str> {
     }
     let slot = if rva == HUD_RVA {
         &mut state.hud
+    } else if rva == PANEL_WORD {
+        &mut state.panel
     } else {
         &mut state.map
     };
@@ -569,6 +696,8 @@ fn install_slot(state: &mut State, rva: usize) -> Result<(), &'static str> {
     let flag = relay + RELAY_FLAG_OFFSET;
     let code = if rva == HUD_RVA {
         build_hud_relay(base, site, HUD_STOLEN, flag)
+    } else if rva == PANEL_WORD {
+        panel_relay(base, flag)
     } else {
         map_relay(base, flag)
     };
@@ -585,7 +714,12 @@ fn install_slot(state: &mut State, rva: usize) -> Result<(), &'static str> {
     let patch = if rva == IMAGE_WORD {
         image_patch(site, relay)?
     } else {
-        make_patch(&slot.original, HUD_STOLEN, site, relay)?
+        make_patch(
+            &slot.original,
+            if rva == PANEL_WORD { 8 } else { HUD_STOLEN },
+            site,
+            relay,
+        )?
     };
     let published = write8(site, patch);
     // Flush/protection restoration can fail after publication. Retain the
@@ -709,9 +843,24 @@ fn process_hud_want(state: &mut State, want_hidden: bool) {
 fn process_minimap_want(state: &mut State, want_hidden: bool) {
     let was_installed = state.map.installed;
     let result = if want_hidden {
-        install_slot(state, IMAGE_WORD).map(|_| write_flag(state.map.flag, 1))
+        let installed =
+            install_slot(state, PANEL_WORD).and_then(|_| install_slot(state, IMAGE_WORD));
+        if installed.is_ok() {
+            write_flag(state.panel.flag, 1);
+            write_flag(state.map.flag, 1);
+        } else {
+            restore_slot(state.base, IMAGE_WORD, &mut state.map)
+                .and(restore_slot(state.base, PANEL_WORD, &mut state.panel))
+                .unwrap_or_else(|e| {
+                    log(format!("hud: minimap rollback failed {e}"));
+                    false
+                });
+        }
+        installed
     } else {
-        restore_slot(state.base, IMAGE_WORD, &mut state.map).map(|_| ())
+        restore_slot(state.base, IMAGE_WORD, &mut state.map)
+            .and(restore_slot(state.base, PANEL_WORD, &mut state.panel))
+            .map(|_| ())
     };
     APPLIED_MINIMAP.store(applied_state(want_hidden), Ordering::Release);
     let status = if want_hidden { "on" } else { "off" };
@@ -725,11 +874,13 @@ fn process_minimap_want(state: &mut State, want_hidden: bool) {
             " image_seen=false".to_owned()
         } else {
             format!(
-                " image_seen=true hide_requested={} hidden_readback={} last_local={} last_effective={}",
+                " image_seen=true hide_requested={} hidden_readback={} last_local={} last_effective={} children={} panel_proxy_hide={}",
                 read_flag(f + 2) != 0,
                 read_flag(f + 3) != 0,
                 read_flag(f + 4),
-                read_flag(f + 5)
+                read_flag(f + 5),
+                read_flag(f + 6),
+                read_flag(state.panel.flag + 1) != 0
             )
         }
     } else {
@@ -814,7 +965,7 @@ pub(crate) fn shutdown() {
                 ));
             }
         }
-        if state.map.installed {
+        if state.map.installed || state.panel.installed {
             process_minimap_want(state, false);
         }
         APPLIED_HUD.store(APPLIED_SHOWN, Ordering::Release);
@@ -872,6 +1023,19 @@ mod tests {
         assert!(image_patch(word, word + 0x90000000).is_err());
     }
 
+    #[test]
+    fn panel_patch_replaces_exactly_the_stock_sync_call_and_argument() {
+        assert_eq!(PANEL_WORD % 8, 0);
+        assert_eq!(PANEL_SIGS[0].0, PANEL_WORD);
+        assert_eq!(PANEL_SIGS[0].1[..8], PANEL_ORIGINAL);
+        assert_eq!(
+            PANEL_WORD + 8 + u32::from_le_bytes(PANEL_ORIGINAL[4..].try_into().unwrap()) as usize,
+            PANEL_SYNC
+        );
+        let patch = make_patch(&PANEL_ORIGINAL, 8, PANEL_WORD, PANEL_WORD + 0x100).unwrap();
+        assert_eq!(patch, [0xe9, 0xfb, 0, 0, 0, 0x90, 0x90, 0x90]);
+    }
+
     // Exercise the emitted relay with the title's RSI controller input,
     // a separate texture node and mock stock/check/set continuations.
     #[test]
@@ -881,17 +1045,27 @@ mod tests {
             fn VirtualFree(addr: *mut c_void, len: usize, ty: u32) -> i32;
         }
         let base = 0x140000000usize;
-        let mut flags = [1u8, 0, 0, 0, 0, 0];
+        let mut flags = [1u8, 0, 0, 0, 0, 0, 0];
         let mut pause = 0u8;
         let zero = 0u64;
         let mut node = [0usize; 64];
         node[0] = base + MAP_WIDGET;
+        let mut sibling = [0usize; 64];
+        sibling[0x70 / 8] = node.as_ptr() as usize;
+        sibling[0x150 / 8] = 1 << 40;
         let mut image = [0u8; 0x160];
+        let children = [0, sibling.as_ptr() as usize, image.as_ptr() as usize];
+        node[0x168 / 8] = 3 << 32;
+        node[0x170 / 8] = children.as_ptr() as usize;
         node[0x1e0 / 8] = image.as_mut_ptr() as usize;
         let page = unsafe { VirtualAlloc(std::ptr::null_mut(), RELAY_PAGE, 0x3000, 0x40) } as usize;
         assert_ne!(page, 0);
         let mut code = vec![0x56, 0x48, 0x89, 0xce]; // push rsi; mov rsi,rcx
         let mut relay = map_relay(base, flags.as_mut_ptr() as usize);
+        let split = relay.len();
+        let mut panel_flags = [1u8, 0];
+        relay.extend([0x56, 0x48, 0x89, 0xce, 0x48, 0x83, 0xec, 0x20]);
+        relay.extend(panel_relay(base, panel_flags.as_mut_ptr() as usize));
         let mut redirect = |rva: usize, to: usize| {
             let mut found = false;
             for i in 0..=relay.len() - 8 {
@@ -915,9 +1089,14 @@ mod tests {
             redirect(rva, &zero as *const u64 as usize);
         }
         redirect(RVA_MENU_PAUSE, &mut pause as *mut u8 as usize);
-        redirect(IMAGE_CHECK, page + 512);
-        redirect(IMAGE_SET, page + 544);
-        redirect(IMAGE_DONE, page + 576);
+        redirect(DIRTY, page + 1152);
+        redirect(PANEL_SYNC, page + 1160);
+        redirect(SET_PROXY, page + 1184);
+        redirect(PANEL_WORD + 8, page + 1200);
+        redirect(IMAGE_CHECK, page + 1024);
+        redirect(IMAGE_SET, page + 1056);
+        redirect(IMAGE_DONE, page + 1088);
+        let panel = relay.split_off(split);
         // Fall through the original JE, then exercise the taken JE on the
         // alternative entry below. Both paths lead to the same patched MOV.
         code.extend([0x48, 0x85, 0xc9, 0x90]); // test rcx,rcx (non-null)
@@ -926,16 +1105,29 @@ mod tests {
         code.extend([0xeb, 0xb5]); // back to word+2
         code.resize(96, 0xcc);
         code.extend(relay);
-        assert!(code.len() < 512);
-        code.resize(512, 0xcc);
+        assert!(code.len() < 1024);
+        code.resize(1024, 0xcc);
         // Original show decision. If effective=0, set DL=1 and enter setter.
         code.extend([0x80, 0xb9, 0x55, 1, 0, 0, 0, 0x75, 55, 0xb2, 1, 0xeb, 19]);
-        code.resize(544, 0xcc);
+        code.resize(1056, 0xcc);
         code.extend([
             0x88, 0x91, 0x54, 1, 0, 0, 0x88, 0x91, 0x55, 1, 0, 0, 0x5e, 0xc3,
         ]);
-        code.resize(576, 0xcc);
+        code.resize(1088, 0xcc);
         code.extend([0x5e, 0xc3]);
+        code.resize(1152, 0xcc);
+        code.extend([0x89, 0x11, 0xc3]); // mock dirty stores mask
+        code.resize(1160, 0xcc);
+        // Stock sync shows proxy and clears dirty.
+        code.extend([
+            0xc6, 0x81, 0xc8, 0, 0, 0, 1, 0xc6, 0x81, 0x4c, 1, 0, 0, 0, 0xc3,
+        ]);
+        code.resize(1184, 0xcc);
+        code.extend([0x88, 0x11, 0xc3]);
+        code.resize(1200, 0xcc);
+        code.extend([0x48, 0x83, 0xc4, 0x20, 0x5e, 0xc3]);
+        code.resize(1280, 0xcc);
+        code.extend(panel);
         unsafe {
             std::ptr::copy_nonoverlapping(code.as_ptr(), page as *mut u8, code.len());
             assert_ne!(
@@ -945,7 +1137,14 @@ mod tests {
             let run: unsafe extern "system" fn(*const usize) = std::mem::transmute(page);
             let visible = 0x154..0x156;
             run(node.as_ptr());
-            assert_eq!(flags, [1, 1, 0, 0, 0, 0]); // no false success on an initially hidden image
+            assert_eq!(sibling[0], 1);
+            assert_eq!(flags[6], 3);
+            let sync: unsafe extern "system" fn(*mut usize) = std::mem::transmute(page + 1280);
+            sync(sibling.as_mut_ptr());
+            assert_eq!(sibling[0xc8 / 8], 0);
+            assert_eq!(sibling[0x148 / 8] >> 32, 1);
+            assert_eq!(panel_flags[1], 1);
+            assert_eq!(flags[..6], [1, 1, 0, 0, 0, 0]); // no false success on an initially hidden image
             image[visible.clone()].fill(1);
             // Change the test to xor eax,eax; nop so JE is taken, then
             // re-enter at the same address as the game's rebind edge.
@@ -955,11 +1154,14 @@ mod tests {
                 0
             );
             run(node.as_ptr());
-            assert_eq!(flags, [1, 1, 1, 0, 1, 1]);
+            assert_eq!(flags[..6], [1, 1, 1, 0, 1, 1]);
             assert_eq!(image[visible.clone()], [0, 0]);
             run(node.as_ptr());
-            assert_eq!(flags, [1, 1, 1, 1, 0, 0]);
+            assert_eq!(flags[..6], [1, 1, 1, 1, 0, 0]);
             std::ptr::write_volatile(&mut pause, 1);
+            sync(sibling.as_mut_ptr());
+            assert_eq!(sibling[0xc8 / 8], 1);
+            assert_eq!(sibling[0x148 / 8] >> 32, 0);
             run(node.as_ptr());
             assert_eq!(image[visible.clone()], [1, 1]);
             std::ptr::write_volatile(&mut pause, 0);
@@ -969,7 +1171,13 @@ mod tests {
             run(node.as_ptr());
             assert_eq!(image[visible.clone()], [1, 1]);
             std::ptr::write_volatile(&mut flags[0], 1);
+            std::ptr::write_volatile(&mut panel_flags[0], 0);
+            sync(sibling.as_mut_ptr());
+            assert_eq!(sibling[0xc8 / 8], 1);
+            std::ptr::write_volatile(&mut panel_flags[0], 1);
             node[0] = base + 0x0619_e740;
+            sync(sibling.as_mut_ptr());
+            assert_eq!(sibling[0xc8 / 8], 1);
             run(node.as_ptr());
             assert_eq!(image[visible], [1, 1]);
             assert_ne!(VirtualFree(page as *mut _, 0, 0x8000), 0);
