@@ -1162,7 +1162,7 @@ impl Tab for VehiclesTab {
             0
         };
         crate::log(format!(
-            "ui: reset tab=vehicles keys=SpawnInside,NoVehicleDamage,AutoRepair,KeepClean,KeepEngineRunning,NoVehicleGravity,Nitro,BulletproofTyres,InvincibleEngine values=default spawn_inside={} toggles=off held_tools_stops_queued={stops_queued} spawn_max=off saved_vehicles=kept live={} not_ready=none result=ok",
+            "ui: reset tab=vehicles keys=SpawnInside,NoVehicleDamage,AutoRepair,KeepClean,KeepEngineRunning,NoVehicleGravity,Nitro,BulletproofTyres,InvincibleEngine values=default spawn_inside={} toggles=off held_tools_stops_queued={stops_queued} saved_vehicles=kept live={} not_ready=none result=ok",
             m.tabs.vehicles.inside,
             if m.live { "applied" } else { "static" }
         ));
