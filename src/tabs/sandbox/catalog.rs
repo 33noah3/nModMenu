@@ -148,6 +148,27 @@ mod tests {
     use super::*;
 
     #[test]
+    fn ped_pools_preserve_source_order() {
+        let mut people = Vec::new();
+        let mut animals = Vec::new();
+        for line in include_str!("../spawner/models.tsv").lines() {
+            let mut fields = line.split('\t');
+            let (kind, group, id) = (fields.next().unwrap(), fields.next().unwrap(), fields.next().unwrap());
+            match kind {
+                "People" if !matches!(group, "Named cast" | "Supporting roles" | "Encounters" | "Missions") => {
+                    people.push(model_hash(id));
+                }
+                "Animals" if group != "Fish" => animals.push(model_hash(id)),
+                _ => {}
+            }
+        }
+        assert_eq!(people.len(), 1041);
+        assert_eq!(animals.len(), 254);
+        assert_eq!(POOLS.people, people);
+        assert_eq!(POOLS.animals, animals);
+    }
+
+    #[test]
     fn catalogs_are_populated() {
         for i in 0..VEHICLE_CLASSES.len() {
             assert!(

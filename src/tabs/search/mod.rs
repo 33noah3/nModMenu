@@ -136,6 +136,11 @@ fn results(m: &Menu, query: &str) -> Vec<Hit> {
             ranked.push((rank, hit));
         });
     }
+    // The Spawner is a projection, so visit() skips its generated pages.
+    for (id, label, parent) in tabs::spawner::search(&query) {
+        let rank = if label.to_ascii_lowercase().starts_with(&query) { 0 } else { 2 };
+        ranked.push((rank, Hit { target: Fav::Row(id), label, parent }));
+    }
     ranked.sort_by_key(|x| x.0);
     ranked.into_iter().map(|(_, h)| h).collect()
 }
@@ -242,7 +247,7 @@ fn edit(m: &mut Menu, c: u8) {
     let mut q = input(m).query.clone();
     if c == b'<' {
         q.pop();
-    } else if q.len() < 48 {
+    } else if q.len() < 48 || (matches!(m.page, MODELS | tabs::SEARCH_BASE) && q.len() < 64) {
         q.push(c.to_ascii_lowercase() as char);
     }
     update(m, q);
@@ -287,6 +292,8 @@ impl Tab for Search {
             BACK if m.row == 0 && !input(m).query.is_empty() => edit(m, b'<'),
             // F is text in the editor and the favorite shortcut on a selected hit.
             FAV | BIND if m.row != 0 => return false,
+            // Model IDs use underscores. Accept the OEM minus key on both search pages.
+            0xbd if m.page == MODELS || m.page == tabs::SEARCH_BASE => edit(m, b'_'),
             32 | 48..=57 | 65..=90 => edit(m, k as u8),
             96..=105 => edit(m, (k - 96) as u8 + b'0'),
             _ => return false,
@@ -488,6 +495,15 @@ impl Tab for Search {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn global_spawner_search() {
+        let m = Menu::fake();
+        for q in ["RULES BEACH SIGN", "PROP_AM_SIGN_BEACH_RULES_02A"] {
+            assert!(results(&m, q).iter().any(|h| h.label == "Beach Rules Sign"
+                && h.target.encode().as_deref() == Some("row:Spawner.prop_am_sign_beach_rules_02a")));
+        }
+    }
+
     #[test]
     fn stolen_vehicle_search_keeps_the_existing_action_identity() {
         let m = Menu::fake();

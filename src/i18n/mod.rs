@@ -390,6 +390,7 @@ pub fn path_is_translated(lang: Language, source: &str) -> bool {
 /// boundary, leaving the tab's source data untouched for favourites/search.
 pub fn translate_row_view(lang: Language, view: &mut RowView) {
     view.label = match view.i18n_key {
+        Some(crate::tabs::spawner::MODEL_KEY) => std::mem::take(&mut view.label),
         Some(key) => lookup(lang, key).map(str::to_string).unwrap_or_else(|| tr_text(lang, &view.label)),
         None => tr_text(lang, &view.label),
     };

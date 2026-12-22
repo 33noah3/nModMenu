@@ -9,7 +9,7 @@ use crate::core::tab::{
 pub mod clothing_data;
 pub mod clothing_names;
 pub mod story_outfit;
-mod model_catalog;
+pub(super) mod model_catalog;
 pub(crate) mod model_changer;
 mod wardrobe;
 mod crime;
