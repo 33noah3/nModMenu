@@ -6,7 +6,7 @@ use std::{
     ffi::{CString, c_char, c_int},
     sync::{
         OnceLock,
-        atomic::{AtomicU8, Ordering},
+        atomic::{AtomicU8, AtomicUsize, Ordering},
     },
 };
 use windows::{
@@ -188,9 +188,7 @@ impl Api for Real {
     }
     fn active_nodes(&self) -> Option<Vec<u32>> {
         let t = table()?;
-        let mut buf = [0u32; 256];
-        let n = unsafe { (t.active_nodes)(buf.as_mut_ptr(), buf.len() as c_int) };
-        (n >= 0).then(|| buf[..(n as usize).min(buf.len())].to_vec())
+        read_nodes(&LAST_NODES, |buf| unsafe { (t.active_nodes)(buf.as_mut_ptr(), buf.len() as c_int) })
     }
     fn flow_run(&self, line: &str) -> (bool, String) {
         let (Some(t), Ok(l)) = (table(), CString::new(line)) else { return (false, String::new()) };
@@ -210,6 +208,36 @@ impl Api for Real {
     fn autosave_running(&self) -> i32 {
         table().map_or(-1, |t| unsafe { (t.autosave)() })
     }
+}
+
+/// First buffer for the active node list (grows to the last seen count).
+const NODES_FIRST: usize = 256;
+/// More active nodes than this are not read: the list counts as unknown.
+const NODES_MAX: usize = 8192;
+/// Tries per read: the count may grow between the call that learns it and the next.
+const NODES_TRIES: usize = 3;
+static LAST_NODES: AtomicUsize = AtomicUsize::new(0);
+
+/// Reads the whole active node list. `call` fills the buffer and returns how many
+/// nodes are active in total (negative = cannot read), which may exceed the
+/// buffer. A list that does not fit the bound or keeps growing is `None`, never
+/// a partial list taken for a complete one.
+fn read_nodes(last: &AtomicUsize, mut call: impl FnMut(&mut [u32]) -> i32) -> Option<Vec<u32>> {
+    let known = last.load(Ordering::Relaxed);
+    let mut buf = vec![0u32; (known + known / 4 + 16).clamp(NODES_FIRST, NODES_MAX)];
+    for _ in 0..NODES_TRIES {
+        let n = usize::try_from(call(&mut buf)).ok()?;
+        if n <= buf.len() {
+            last.store(n, Ordering::Relaxed);
+            buf.truncate(n);
+            return Some(buf);
+        }
+        if n > NODES_MAX {
+            return None;
+        }
+        buf = vec![0u32; (n + n / 4 + 16).min(NODES_MAX)];
+    }
+    None
 }
 
 /// One log line from ViceHook's output: lines joined, file paths dropped, capped.
@@ -233,6 +261,59 @@ pub fn is_fault(out: &str) -> bool {
 pub(super) mod tests {
     use super::*;
     use std::cell::{Cell, RefCell};
+
+    /// A ViceHook list of `total()` nodes (ids 1..): fills what fits, returns the total.
+    fn list(total: impl Fn(u32) -> i32 + 'static, calls: &Cell<u32>) -> impl FnMut(&mut [u32]) -> i32 + '_ {
+        move |buf: &mut [u32]| {
+            calls.set(calls.get() + 1);
+            let n = total(calls.get());
+            for (i, slot) in buf.iter_mut().enumerate().take(n.max(0) as usize) {
+                *slot = i as u32 + 1;
+            }
+            n
+        }
+    }
+
+    #[test]
+    fn node_list_is_complete_below_at_and_above_the_first_buffer() {
+        for (total, want_calls) in [(0, 1), (3, 1), (255, 1), (256, 1), (257, 2), (861, 2), (NODES_MAX as i32, 2)] {
+            let (calls, last) = (Cell::new(0), AtomicUsize::new(0));
+            let got = read_nodes(&last, list(move |_| total, &calls)).unwrap();
+            assert_eq!(got.len(), total as usize, "{total}");
+            assert!(got.iter().enumerate().all(|(i, id)| *id == i as u32 + 1), "{total}");
+            assert_eq!(calls.get(), want_calls, "{total}");
+        }
+    }
+
+    #[test]
+    fn a_known_count_needs_one_call_next_time_and_growth_between_calls_is_followed() {
+        let (calls, last) = (Cell::new(0), AtomicUsize::new(0));
+        assert_eq!(read_nodes(&last, list(|_| 861, &calls)).unwrap().len(), 861);
+        assert_eq!(calls.get(), 2);
+        // Same size again, a little larger, a little smaller: one call each.
+        for total in [861, 900, 800] {
+            calls.set(0);
+            assert_eq!(read_nodes(&last, list(move |_| total, &calls)).unwrap().len(), total as usize);
+            assert_eq!(calls.get(), 1, "{total}");
+        }
+        // It grows after the count was learned: tried again with the new size.
+        let (calls, last) = (Cell::new(0), AtomicUsize::new(0));
+        let got = read_nodes(&last, list(|c| 300 + 180 * c as i32, &calls)).unwrap();
+        assert_eq!((got.len(), calls.get()), (840, 3));
+        // Never fits within the tries: unknown, not a partial list.
+        let (calls, last) = (Cell::new(0), AtomicUsize::new(0));
+        assert_eq!(read_nodes(&last, list(|c| 300 + 1000 * c as i32, &calls)), None);
+        assert_eq!(calls.get(), NODES_TRIES as u32);
+    }
+
+    #[test]
+    fn a_list_over_the_bound_or_unreadable_is_unknown() {
+        let (calls, last) = (Cell::new(0), AtomicUsize::new(0));
+        assert_eq!(read_nodes(&last, list(|_| NODES_MAX as i32 + 1, &calls)), None);
+        assert_eq!(calls.get(), 1, "no retry for a count over the bound");
+        assert_eq!(read_nodes(&last, list(|_| -1, &calls)), None);
+        assert_eq!(read_nodes(&last, list(|_| i32::MAX, &calls)), None);
+    }
 
     /// Scriptable ViceHook for tests.
     pub struct Fake {

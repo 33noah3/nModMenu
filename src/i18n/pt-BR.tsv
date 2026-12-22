@@ -1832,7 +1832,7 @@ Swapped model is active	Modelo trocado ativo
 Wrong protagonist	Protagonista errado
 Saving in progress	Salvamento em andamento
 Game state unknown	Estado do jogo desconhecido
-Story progress will change, press Enter again	O progresso da história vai mudar, pressione Enter novamente
+Story progress will change, press Enter again	O progresso vai mudar, pressione Enter de novo
 Backing up	Fazendo backup
 Backup failed	Falha no backup
 Jump accepted	Salto aceito
@@ -1847,3 +1847,4 @@ Cannot hold saves	Não é possível reter os salvamentos
 Autosave running	Salvamento automático em andamento
 Story	História
 Offered	Oferecida
+Characters may be missing, press Enter again	Podem faltar personagens, pressione Enter de novo

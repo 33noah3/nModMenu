@@ -3400,6 +3400,35 @@ fn embedded_fonts_resolve_each_face() {
 }
 
 #[test]
+fn mission_status_texts_fit_their_row_in_every_language() {
+    use crate::i18n::{Language, tr, tr_text};
+    let dw = factory();
+    let fonts = unsafe { Fonts::load(&dw) };
+    let width = |s: &str| unsafe { measure_text(&dw, &fonts, s, Face::Row, 18.3) }.unwrap();
+    let mut texts = crate::tabs::world::missions::longest_status_texts();
+    texts.push("Ready in 30 s");
+    let mut worst = (0f32, String::new());
+    let mut over = Vec::new();
+    for lang in Language::ALL {
+        // The value is right-aligned at R - 24; the row label sits at L + 12. Keep a gap between them.
+        let label = width(tr(lang, "Status"));
+        let room = (R - 24.) - (L + 12.) - label - 8.;
+        for t in &texts {
+            let text = tr_text(lang, t);
+            let w = width(&text);
+            if w > worst.0 {
+                worst = (w, format!("{} {text}", lang.code()));
+            }
+            if w > room {
+                over.push(format!("{} {t:?} is {w:.0} wide, room {room:.0}: {text}", lang.code()));
+            }
+        }
+    }
+    println!("widest mission status: {:.0} ({})", worst.0, worst.1);
+    assert!(over.is_empty(), "{}", over.join("\n"));
+}
+
+#[test]
 fn regular_has_the_needed_glyphs() {
     let dw = factory();
     let inner = unsafe { build(&dw) }.unwrap();

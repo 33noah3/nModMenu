@@ -58,12 +58,16 @@ pub trait Env {
     fn jump(&self, mission: &Mission) -> Jump;
     fn poll(&self, mission: &Mission) -> Poll;
     fn log(&self, line: String);
+    /// The mission may lie before the current story position (only a warning).
+    fn may_miss_characters(&self, mission: usize) -> bool;
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Status {
     Refused(Refusal),
     Armed,
+    /// Armed, and the mission may lie before the current story position.
+    ArmedMissing,
     BackingUp,
     BackupFailed,
     HoldFailed,
@@ -83,6 +87,7 @@ impl Status {
         match self {
             Status::Refused(r) => r.text(),
             Status::Armed => "Story progress will change, press Enter again",
+            Status::ArmedMissing => "Characters may be missing, press Enter again",
             Status::BackingUp => "Backing up",
             Status::BackupFailed => "Backup failed",
             Status::HoldFailed => "Cannot hold saves",
@@ -96,8 +101,9 @@ impl Status {
             Status::VmFaulted => "Story script fault, restart the game",
         }
     }
-    pub const OTHER: [Status; 12] = [
+    pub const OTHER: [Status; 13] = [
         Status::Armed,
+        Status::ArmedMissing,
         Status::BackingUp,
         Status::BackupFailed,
         Status::HoldFailed,
@@ -208,7 +214,10 @@ impl Starter {
             return;
         }
         match self.confirm.press(mission, env.now_ms()) {
-            Step::Armed => self.set(env, Status::Armed, "confirm", "armed", "press Enter again"),
+            Step::Armed if env.may_miss_characters(mission) => {
+                self.set(env, Status::ArmedMissing, "confirm", "armed", "press Enter again, warning=characters_may_be_missing")
+            }
+            Step::Armed => self.set(env, Status::Armed, "confirm", "armed", "press Enter again, warning=none"),
             Step::Confirmed => {
                 self.held = 0;
                 self.phase = Phase::Holding { since: env.now_ms(), checked: None };
@@ -224,7 +233,7 @@ impl Starter {
             Phase::Idle => {
                 if self.confirm.expired(now) {
                     self.confirm.clear();
-                    if self.status_for(self.mission) == Some(Status::Armed) {
+                    if matches!(self.status_for(self.mission), Some(Status::Armed | Status::ArmedMissing)) {
                         self.status = None;
                     }
                 }
@@ -370,6 +379,7 @@ mod tests {
         poll: Cell<Poll>,
         log: RefCell<Vec<String>>,
         order: RefCell<Vec<&'static str>>,
+        warn: Cell<bool>,
     }
 
     fn good() -> Snapshot {
@@ -412,6 +422,7 @@ mod tests {
                 poll: Cell::new(poll(Some(BUSY), None, Some(false))),
                 log: RefCell::new(Vec::new()),
                 order: RefCell::new(Vec::new()),
+                warn: Cell::new(false),
             }
         }
         fn at(&self, ms: u64) {
@@ -464,6 +475,9 @@ mod tests {
         }
         fn log(&self, line: String) {
             self.log.borrow_mut().push(line);
+        }
+        fn may_miss_characters(&self, _m: usize) -> bool {
+            self.warn.get()
         }
     }
 
@@ -818,6 +832,42 @@ mod tests {
         f.snap.set(good());
         s.press(&f, 1);
         assert_eq!((s.status_for(1), f.holds.get()), (Some(Status::Armed), 0));
+    }
+
+    #[test]
+    fn a_mission_that_may_lie_behind_the_story_warns_but_starts_on_the_second_enter() {
+        for (warn, status, tag) in [
+            (true, Status::ArmedMissing, "warning=characters_may_be_missing"),
+            (false, Status::Armed, "warning=none"),
+        ] {
+            let (mut s, f) = (Starter::new(), Fake::new());
+            f.warn.set(warn);
+            s.press(&f, 0);
+            assert_eq!(s.status_for(0), Some(status));
+            assert!(!s.running());
+            assert!(f.log.borrow().last().unwrap().contains(&format!("step=confirm result=armed reason=press Enter again, {tag}")));
+            // Nothing else changed: the second Enter holds, backs up and jumps as always.
+            jumping_from_armed(&mut s, &f);
+            assert_eq!((f.backups.get(), f.jumps.get()), (1, 1));
+            assert_eq!(*f.order.borrow(), ["guard1", "guard1", "hold", "guard2", "backup", "guard2", "jump"]);
+        }
+        // A warning that was not acted on goes away with the confirm window.
+        let (mut s, f) = (Starter::new(), Fake::new());
+        f.warn.set(true);
+        s.press(&f, 0);
+        f.at(super::super::confirm::WINDOW_MS + 1);
+        s.tick(&f);
+        assert_eq!(s.status_for(0), None);
+    }
+
+    /// Second Enter after an armed first one, then the backup result and the jump.
+    fn jumping_from_armed(s: &mut Starter, f: &Fake) {
+        s.press(f, 0);
+        assert_eq!(s.status_for(0), Some(Status::BackingUp));
+        s.tick(f);
+        *f.backup.borrow_mut() = Some(Ok("nModMenu/story-backups/story-1".into()));
+        s.tick(f);
+        assert_eq!(s.status_for(0), Some(Status::Accepted));
     }
 
     #[test]

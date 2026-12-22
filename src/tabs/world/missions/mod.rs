@@ -41,6 +41,12 @@ pub(crate) fn titles() -> impl Iterator<Item = &'static str> {
     MISSIONS.iter().map(|m| m.title)
 }
 
+/// The longest Status texts the page shows, for the row-width test in `ui`.
+#[cfg(test)]
+pub(crate) fn longest_status_texts() -> Vec<&'static str> {
+    start::Status::OTHER.iter().map(|s| s.text()).chain(guard::Refusal::ALL.iter().map(|r| r.text())).collect()
+}
+
 /// Preview/test hook: selects a mission without navigating.
 pub(super) fn preview_select(i: usize) {
     SELECTED.store(i, Ordering::Relaxed);
@@ -138,6 +144,34 @@ fn story_text(i: usize) -> Option<&'static str> {
         return None;
     }
     Some(if probe::live_flag() == Some(1) { "Active" } else { "Offered" })
+}
+
+/// Story nodes seen active recently by the page's own sampling; `None` when
+/// unknown (never read, or too old).
+fn fresh_active_nodes() -> Option<Vec<u32>> {
+    let g = ACTIVE.lock().unwrap_or_else(|e| e.into_inner());
+    let (at, nodes) = g.as_ref()?;
+    (live::now_ms().saturating_sub(*at) <= ACTIVE_STALE_MS).then(|| nodes.clone())
+}
+
+/// Warning rule for the first Enter: starting this mission may leave characters
+/// missing. No warning only when the story offers this very mission, or it is a
+/// chapter mission later in story order than every offered chapter mission.
+/// Everything else warns: earlier or in between (parallel offers), Other Missions
+/// (no story order), nothing offered, or active nodes unknown. Wrong when the
+/// story offers missions out of catalogue order, or the node list lags behind.
+fn warn_missing(i: usize, active: Option<&[u32]>) -> bool {
+    let Some(nodes) = active else { return true };
+    let offered = |k: usize| live::holds_node(nodes, &MISSIONS[k]);
+    if offered(i) {
+        return false;
+    }
+    let latest = (0..MISSIONS.len()).filter(|&k| MISSIONS[k].chapter.is_some() && offered(k)).max();
+    !(MISSIONS[i].chapter.is_some() && latest.is_some_and(|l| i > l))
+}
+
+pub(super) fn may_miss_characters(i: usize) -> bool {
+    warn_missing(i, fresh_active_nodes().as_deref())
 }
 
 fn starter() -> std::sync::MutexGuard<'static, start::Starter> {
@@ -533,6 +567,43 @@ mod tests {
         AVAIL.store(0, Ordering::Relaxed);
         assert_eq!(status_for(1), None);
         facts::reset_for_test();
+    }
+
+    #[test]
+    fn warning_rule_offered_later_earlier_and_unknown() {
+        let node = |i: usize| MISSIONS[i].node;
+        let nodes = [node(10)];
+        // Offered in the story: the old text.
+        assert!(!warn_missing(10, Some(&nodes)));
+        // Later than everything offered: no warning. Earlier: warning.
+        assert!(!warn_missing(11, Some(&nodes)) && !warn_missing(40, Some(&nodes)));
+        assert!(warn_missing(1, Some(&nodes)) && warn_missing(9, Some(&nodes)));
+        // Two offered at once: between them is ambiguous, so it warns.
+        let two = [node(10), node(15)];
+        assert!(!warn_missing(15, Some(&two)) && !warn_missing(10, Some(&two)));
+        assert!(warn_missing(12, Some(&two)) && warn_missing(3, Some(&two)));
+        assert!(!warn_missing(16, Some(&two)));
+        // A second node of the mission counts as offered too.
+        let also = MISSIONS.iter().position(|m| !m.also.is_empty()).unwrap();
+        assert!(!warn_missing(also, Some(&[MISSIONS[also].also[0]])));
+        // Nothing offered or no list at all: unknown position, so it warns.
+        assert!(warn_missing(10, Some(&[])) && warn_missing(10, None));
+        assert!(warn_missing(10, Some(&[0xDEAD_BEEF])));
+    }
+
+    #[test]
+    fn the_warning_reads_the_menus_own_fresh_node_list_only() {
+        let _g = TEST_LOCK.lock().unwrap();
+        *ACTIVE.lock().unwrap() = None;
+        assert!(may_miss_characters(5));
+        *ACTIVE.lock().unwrap() = Some((live::now_ms(), vec![MISSIONS[5].node]));
+        assert!(!may_miss_characters(5) && !may_miss_characters(6) && may_miss_characters(4));
+        // An old list is unknown again.
+        if live::now_ms() > ACTIVE_STALE_MS {
+            *ACTIVE.lock().unwrap() = Some((live::now_ms() - ACTIVE_STALE_MS - 1, vec![MISSIONS[5].node]));
+            assert!(may_miss_characters(5));
+        }
+        *ACTIVE.lock().unwrap() = None;
     }
 
     #[test]

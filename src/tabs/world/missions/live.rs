@@ -129,6 +129,9 @@ impl Env for Live<'_> {
     fn log(&self, line: String) {
         crate::log(line);
     }
+    fn may_miss_characters(&self, mission: usize) -> bool {
+        super::may_miss_characters(mission)
+    }
 }
 
 #[cfg(test)]
