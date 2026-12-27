@@ -67,7 +67,8 @@ const fn hex<const N: usize>(s: &str) -> [u8; N] {
 ///                     confirmation screen that has no content;
 /// `install(a, b, c)`  the original call, then `new` the replay service into the
 ///                     story's empty slot and `new` its event receiver;
-/// `mark(a, b)`        sets an unused bit on the activity, then the original call;
+/// `mark(service, id)` sets an unused bit on that mission's activity. Only a replay gets
+///                     there, so for every other start the next two do what the game does;
 /// `ready(a)`          the original check, or the activity carries that bit;
 /// `withdraw(a, b)`    nothing if the activity carries that bit, else the original call.
 const SITES: [Site; 6] = [
@@ -82,30 +83,31 @@ const SITES: [Site; 6] = [
              e05e7be130a087d5dc32306767857be1fa"),
         new: &hex::<209>("37abd5038bad7a080616850af122c17393855eb1b3111a3c97c1801e506237ab757a08b78cf410b1b3e0ea64e5c17a08\
              c60685fbffd300a7b6a4f4108b3485a160fbff5e8aa7b6a4fbff6226a7b6a4dd0b07efa38b34858b34d58b34ad68404f\
-             6a2497506237ab75b78cb78c4cfe052758531acd112c057a08b78cf410b1b385b7f890c18de637abd57a084cfeed1fcd\
-             65daef22a4b5d7329f7a084cfe05275853a0c4275853e5d38de61a908de637ab75b78c4cfe05275853a0c420a67cdd0b\
+             6a2497506237ab25038badc606edc6064db78c3e5d856840aaf52a1120a6d519b719b74cfe052758531acd112c055062\
+             37abd57a084cfeed1fcd65daef22a4b57a084cfe05275853a0c41acd8de637ab75b78c4cfe05275853a0c420a67cdd0b\
              8de67a08b78cf410b1b385b7f890c18de6"),
     },
-    // Replay start: mark the activity as a replay (`mark`).
+    // Mission start, in the block that only runs with the replay flag set: mark the
+    // activity (`mark`). The room comes from sharing a failure exit with the check above.
     Site {
         hub: true,
-        at: 0x2C9A01,
-        old: &hex::<7>("b1b385b7f890c1"),
-        new: &hex::<7>("b1b3853f2b22c1"),
+        at: 0x2DDB10,
+        old: &hex::<33>("bbf0c54cfed51fcdb5ffef22a4b5d73230bbf0c5b1b385ec2facc12c9530bba7b6"),
+        new: &hex::<33>("bbf0c54cfed51fcdb5ffef22a4b520a6e5bbf03dbbf0c54cfed5b1b3853f2b22c1"),
     },
     // Activity state machine: a marked activity counts as ready (`ready`).
     Site {
         hub: true,
         at: 0x2341AD,
         old: &hex::<11>("4cfeed1fcd65daef22a4b5"),
-        new: &hex::<11>("b1b385242b22c100000000"),
+        new: &hex::<11>("b1b385362b22c100000000"),
     },
     // The second place with the same check.
     Site {
         hub: true,
         at: 0x23421C,
         old: &hex::<11>("4cfeed1fcd65daef22a4b5"),
-        new: &hex::<11>("b1b385242b22c100000000"),
+        new: &hex::<11>("b1b385362b22c100000000"),
     },
     // Withdrawal of an activity whose own conditions fail: skipped for a marked one (`withdraw`).
     Site {
