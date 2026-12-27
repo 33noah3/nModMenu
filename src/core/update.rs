@@ -914,17 +914,17 @@ mod tests {
         let current = current_version();
         assert_eq!(current.major, 1);
         assert_eq!(current.minor, 3);
-        assert_eq!(current.patch, 2);
+        assert_eq!(current.patch, 3);
         assert_eq!(current.pre, None);
-        assert_eq!(env!("CARGO_PKG_VERSION"), "1.3.2");
-        assert!(!is_newer("v1.3.2", &current), "stable should not alert itself");
+        assert_eq!(env!("CARGO_PKG_VERSION"), "1.3.3");
+        assert!(!is_newer("v1.3.3", &current), "stable should not alert itself");
         assert!(!is_newer("v1.3", &current), "previous release is older");
-        assert_eq!(current_version_tag(), "v1.3.2");
-        assert!(!is_newer("v1.3.2-rc.3", &current), "prerelease older than stable");
+        assert_eq!(current_version_tag(), "v1.3.3");
+        assert!(!is_newer("v1.3.3-rc.3", &current), "prerelease older than stable");
         assert!(!is_newer("v0.9.9", &current));
         assert!(!is_newer("not-a-version", &current));
-        assert!(is_newer("v1.3.3", &current));
-        assert!(is_newer("1.3.3-beta.1", &current));
+        assert!(is_newer("v1.3.4", &current));
+        assert!(is_newer("1.3.4-beta.1", &current));
         assert!(is_newer("v1.4.0", &current));
         assert!(is_newer("v1.4", &current));
         assert!(is_newer("v2.0.0-alpha.1", &current));
@@ -1042,14 +1042,14 @@ mod tests {
     #[test]
     fn outcome_state_machine_only_alerts_when_newer() {
         let current = current_version();
-        let newer = r#"{"tag_name":"v1.3.3"}"#;
-        let same = r#"{"tag_name":"v1.3.2"}"#;
+        let newer = r#"{"tag_name":"v1.3.4"}"#;
+        let same = r#"{"tag_name":"v1.3.3"}"#;
         let older = r#"{"tag_name":"v0.9.9"}"#;
-        let invalid_tag = r#"{"tag_name":"v1.3.3/../../evil"}"#;
+        let invalid_tag = r#"{"tag_name":"v1.3.4/../../evil"}"#;
 
         assert_eq!(
             evaluate_response(200, newer, &current),
-            CheckOutcome::UpdateAvailable { tag: "v1.3.3".into() }
+            CheckOutcome::UpdateAvailable { tag: "v1.3.4".into() }
         );
         assert_eq!(evaluate_response(200, same, &current), CheckOutcome::UpToDate);
         assert_eq!(evaluate_response(200, older, &current), CheckOutcome::UpToDate);
@@ -1073,14 +1073,14 @@ mod tests {
             state.apply(outcome);
             assert_eq!(state.banner_tag(), None);
         }
-        state.apply(CheckOutcome::UpdateAvailable { tag: "v1.3.3".into() });
-        assert_eq!(state.banner_tag(), Some("v1.3.3"));
+        state.apply(CheckOutcome::UpdateAvailable { tag: "v1.3.4".into() });
+        assert_eq!(state.banner_tag(), Some("v1.3.4"));
         for failure in [CheckOutcome::Offline, CheckOutcome::RateLimited, CheckOutcome::Invalid] {
             state.apply(failure);
-            assert_eq!(state.banner_tag(), Some("v1.3.3"), "failed recheck keeps the banner");
+            assert_eq!(state.banner_tag(), Some("v1.3.4"), "failed recheck keeps the banner");
         }
         for gone in [CheckOutcome::UpToDate, CheckOutcome::NotFound] {
-            state.apply(CheckOutcome::UpdateAvailable { tag: "v1.3.3".into() });
+            state.apply(CheckOutcome::UpdateAvailable { tag: "v1.3.4".into() });
             state.apply(gone);
             assert_eq!(state.banner_tag(), None, "a definite answer clears the banner");
         }
@@ -1113,7 +1113,7 @@ mod tests {
         m.row = m.home_index("Weapons");
         let before = m.clone();
         let ((), opens) = capture_opens(|| {
-            assert!(m.set_update_notice(Some("v1.3.3".into())));
+            assert!(m.set_update_notice(Some("v1.3.4".into())));
             assert!(before != m, "menu equality changes so the frame repaints");
             assert_eq!(m.count(), base_count + 1);
             assert_eq!(m.home_count(), base_count + 1);
@@ -1124,7 +1124,7 @@ mod tests {
             assert_eq!(view.label, UPDATE_LABEL);
             assert!(matches!(
                 &view.widget,
-                Widget::HomeUpdate { version } if version == "v1.3.3"
+                Widget::HomeUpdate { version } if version == "v1.3.4"
             ));
             assert_eq!(m.home_name(1), "Search");
             assert_eq!(m.home_name(2), "Favorites");
@@ -1155,7 +1155,7 @@ mod tests {
         });
         assert_eq!(
             opens,
-            ["https://github.com/33noah3/nModMenu/releases/tag/v1.3.3"]
+            ["https://github.com/33noah3/nModMenu/releases/tag/v1.3.4"]
         );
 
         // Clearing restores the original Home layout and cursor.
@@ -1165,7 +1165,7 @@ mod tests {
         assert_eq!(m.row, 0);
 
         // Invalid tags are rejected and never show a banner.
-        assert!(!m.set_update_notice(Some("v1.3.3/../../evil".into())));
+        assert!(!m.set_update_notice(Some("v1.3.4/../../evil".into())));
         assert_eq!(m.count(), base_count);
         assert_eq!(m.row_view(0).label, "Search");
     }
@@ -1187,7 +1187,7 @@ mod tests {
     fn home_banner_keeps_existing_home_navigation() {
         use crate::keys::{DOWN, ENTER};
         let mut m = crate::menu::Menu::fake();
-        m.set_update_notice(Some("v1.3.3".into()));
+        m.set_update_notice(Some("v1.3.4".into()));
         assert_eq!(m.row, 1);
         assert_eq!(m.home_name(m.row), "Search");
         m.row = m.home_index("Settings");
