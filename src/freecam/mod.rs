@@ -15,6 +15,14 @@ pub fn is_ready() -> bool {
     config::is_ready()
 }
 
+/// Whether the script tick has to hold the player. Only under Darner: its controls never reach
+/// the pad hooks here, which do it on the other runtimes.
+pub(crate) fn holds_player() -> bool {
+    crate::on_darner()
+        && input::FREECAM_ACTIVE.load(std::sync::atomic::Ordering::Acquire)
+        && config::freeze_player_input()
+}
+
 pub fn menu_get(key: &str) -> Option<f64> {
     config::menu_get(key)
 }

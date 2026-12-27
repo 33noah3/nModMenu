@@ -264,6 +264,28 @@ fn decide_cam_site(
     if *bytes == VERIFY_UPDATE_CACHED_FRAME_SITE {
         return Ok(target);
     }
+    foreign_target(target, image, is_exec)
+}
+
+/// Where another component's hook at the start of a function jumps to (`E9 rel32`).
+fn decide_entry_jump(
+    bytes: &[u8],
+    site: usize,
+    image: std::ops::Range<usize>,
+    is_exec: impl Fn(usize) -> bool,
+) -> Result<usize, String> {
+    let &[0xE9, a, b, c, d, ..] = bytes else {
+        return Err("not a rel32 jump".into());
+    };
+    let target = (site as i64 + 5 + i32::from_le_bytes([a, b, c, d]) as i64) as usize;
+    foreign_target(target, image, is_exec)
+}
+
+fn foreign_target(
+    target: usize,
+    image: std::ops::Range<usize>,
+    is_exec: impl Fn(usize) -> bool,
+) -> Result<usize, String> {
     if image.contains(&target) {
         return Err(format!("foreign call target {target:#x} lies inside the game image"));
     }
@@ -683,12 +705,26 @@ pub fn install_all(gm: GameModule) -> bool {
         .emit(&emit_abs_jmp(&[], hook_look_pull as *const () as usize))
         .unwrap();
 
+    // Darner replaces the keyboard update as a whole; its reader is then the original to call.
+    let kbd_site = base + RVA_KBD_UPDATE;
+    let mut kbd_expected = VERIFY_KBD_UPDATE;
+    let mut kbd_orig = kbd_tramp;
+    let mut kbd_probe = [0u8; VERIFY_KBD_UPDATE.len()];
+    if safe_read(kbd_site, &mut kbd_probe)
+        && let Ok(target) =
+            decide_entry_jump(&kbd_probe, kbd_site, base..base + gm.size_of_image as usize, is_exec_memory)
+    {
+        super::log::log_info!("CHAINING: KBD_UPDATE already replaced by another hook (target {target:#x})");
+        kbd_expected = kbd_probe;
+        kbd_orig = target;
+    }
+
     // Publish trampoline addresses and lock arena page as RX.
     GAME_BASE.store(base, Ordering::Release);
     ORIG_IS_IDLE_CAM.store(idle_tramp, Ordering::Release);
     ORIG_PAD_GET_CUR.store(pad_cur_tramp, Ordering::Release);
     ORIG_PAD_GET_NEXT.store(pad_next_tramp, Ordering::Release);
-    ORIG_KBD_UPDATE.store(kbd_tramp, Ordering::Release);
+    ORIG_KBD_UPDATE.store(kbd_orig, Ordering::Release);
 
     let mut old_prot = 0u32;
     if unsafe { VirtualProtect(page as *mut c_void, 0x1000, PAGE_EXECUTE_READ, &mut old_prot) } == 0 {
@@ -773,12 +809,19 @@ pub fn install_all(gm: GameModule) -> bool {
     // 5. Keyboard update freeze: KBD_UPDATE
     apply_jmp_patch(
         "KBD_UPDATE",
-        base + RVA_KBD_UPDATE,
+        kbd_site,
         RVA_KBD_UPDATE,
-        &VERIFY_KBD_UPDATE,
+        &kbd_expected,
         REPLACE_KBD_UPDATE_LEN,
         kbd_relay,
     );
+
+    // Darner's TrueKeys wants these two call sites itself and falls back to a worse mouse look
+    // when they are taken. The freecam overrides the camera anyway.
+    if crate::on_darner() {
+        super::log::log_info!("SKIPPED: LOOK_PULL sites left to Darner");
+        return true;
+    }
 
     // 6 & 7. Direct mouse look_pull call-site freeze (no collision with larp/VODKA entry hook)
     apply_call_patch(
@@ -870,6 +913,17 @@ mod tests {
         assert!(decide([0xE9, 0xDB, 0x34, 0x2E, 0xFF], true).is_err()); // not a call
         assert!(decide([0xE8, 0x10, 0x00, 0x00, 0x00], true).is_err()); // inside image, not original
         assert!(decide([0xE8, 0xDB, 0x34, 0x2E, 0xFF], false).is_err()); // not executable
+    }
+
+    #[test]
+    fn entry_jump_of_another_hook() {
+        let site = BASE + RVA_KBD_UPDATE;
+        let decide = |b: &[u8], exec: bool| decide_entry_jump(b, site, BASE..BASE + IMG, |_| exec);
+        let darner = [0xE9, 0xAB, 0xE5, 0xB6, 0xFB, 0xCC, 0xCC, 0xCC];
+        assert_eq!(decide(&darner, true), Ok(0x1_3FF1_01E0));
+        assert!(decide(&darner, false).is_err()); // not executable
+        assert!(decide(&[0xE9, 0x10, 0, 0, 0], true).is_err()); // inside the image
+        assert!(decide(&VERIFY_KBD_UPDATE, true).is_err()); // original code
     }
 
     #[test]

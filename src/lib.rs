@@ -49,6 +49,10 @@ unsafe extern "system" fn worker(p: *mut std::ffi::c_void) -> u32 {
 fn waits_for_game_window(program: &std::path::Path) -> bool {
     program.file_name().is_some_and(|name| name.eq_ignore_ascii_case("darner.exe"))
 }
+pub(crate) fn on_darner() -> bool {
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ON.get_or_init(|| waits_for_game_window(&std::env::current_exe().unwrap_or_default()))
+}
 unsafe extern "system" fn late_start(p: *mut std::ffi::c_void) -> u32 {
     init_dir(p as usize);
     log("start: Darner detected; waiting for the game window before hooking");
@@ -89,7 +93,7 @@ pub unsafe extern "system" fn DllMain(
     _: *mut std::ffi::c_void,
 ) -> i32 {
     if reason == 1 {
-        if waits_for_game_window(&std::env::current_exe().unwrap_or_default()) {
+        if on_darner() {
             spawn(late_start, instance);
         } else {
             start_all(instance);

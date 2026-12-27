@@ -214,6 +214,8 @@ const NAT_SET_ENTITY_VELOCITY: u64 = 0x9169_2E90_E366_4484;
 const NAT_SET_PED_GRAVITY: u64 = 0x4952_69F5_600B_B849;
 const NAT_SET_ENTITY_COLLISION: u64 = 0xF6BA_C473_0990_7DF6;
 const NAT_FREEZE_ENTITY_POSITION: u64 = 0x294E_68AB_8261_0485;
+const NAT_SET_PLAYER_CONTROL: u64 = 0xD9EE_36D7_A7D5_5161;
+const NAT_IS_PLAYER_CONTROL_ON: u64 = 0xBF30_72E0_CFFA_E89E;
 const NAT_GET_ENTITY_COORDS: u64 = 0x6C66_0BB2_5792_A0F9;
 const NAT_SET_ENTITY_COORDS_NO_OFFSET: u64 = 0x53E2_5C7A_DC65_CCAE;
 const NAT_SET_ENTITY_HAS_GRAVITY: u64 = 0x5EF7_C058_F312_48D7;
@@ -8498,6 +8500,32 @@ pub unsafe fn shutdown() {
     }
 }
 
+/// Takes the controls off the player while the freecam needs it, and gives back only what it took:
+/// a cutscene or mission that already holds the player keeps doing so.
+unsafe fn freecam_hold_tick(frame: u32) {
+    static HELD: AtomicBool = AtomicBool::new(false);
+    let want = crate::freecam::holds_player();
+    let held = HELD.load(Ordering::Acquire);
+    if want == held && !(want && frame % HELD_REFRESH_TICKS == 0) {
+        return;
+    }
+    if want && !held {
+        let on = native_exists(NAT_SET_PLAYER_CONTROL)
+            && native_exists(NAT_IS_PLAYER_CONTROL_ON)
+            && call_native(NAT_IS_PLAYER_CONTROL_ON, &[0]).is_some_and(|v| v[0] & 0xff != 0);
+        if !on {
+            return;
+        }
+    }
+    let ok = call_native(NAT_SET_PLAYER_CONTROL, &[0, u64::from(!want), 0]).is_some();
+    if ok {
+        HELD.store(want, Ordering::Release);
+    }
+    if want != held {
+        crate::log_tagged("player", &format!("Freecam holds the player: on={want} native_ok={ok}"));
+    }
+}
+
 unsafe fn held_features_tick(me: [u64; 2], frame: u32, base: usize) {
     let refresh = frame % HELD_REFRESH_TICKS == 0;
 
@@ -8779,6 +8807,7 @@ pub unsafe fn tick(base: usize) {
     if let Some(me) = me {
         movement_tick(me);
         crate::player_plus::jump_tick(me, frame);
+        freecam_hold_tick(frame);
         held_features_tick(me, frame, base);
         crate::player_plus::armour_tick(me, base, frame);
         crate::player_plus::ignore_tick(me, base, frame);

@@ -458,7 +458,7 @@ pub unsafe fn apply_to_cam_frame(cam_frame: *mut u8, game_base: usize) {
 
         // Mouse look: prefer raw WM_INPUT deltas; fall back to unclipped cursor delta if pad-only mode.
         let (mut dx, mut dy) = input::take_raw_motion();
-        if dx == 0 && dy == 0 && !input::raw_input_recent(now) {
+        if dx == 0 && dy == 0 && !input::raw_input_recent(now) && !input::raw_mouse_hooked() {
             let (cdx, cdy) = cursor_fallback_delta(&mut st.last_cursor);
             dx = cdx;
             dy = cdy;

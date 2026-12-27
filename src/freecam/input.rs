@@ -3,8 +3,9 @@ use std::sync::atomic::{AtomicBool, AtomicI32, AtomicI64, AtomicU32, AtomicUsize
 
 use super::win32::{
     self, CallNextHookEx, DWORD, GetCurrentProcessId, GetForegroundWindow, GetRawInputData,
+    GetRegisteredRawInputDevices,
     GetWindowThreadProcessId, HHOOK, HRAWINPUT, HWND, LPARAM, LRESULT, MOUSE_MOVE_ABSOLUTE, MSG,
-    PM_REMOVE, RAWINPUT_MOUSE, RAWINPUTHEADER, RID_INPUT, RIM_TYPEMOUSE, SetWindowsHookExW,
+    PM_REMOVE, RAWINPUT_MOUSE, RAWINPUTDEVICE, RAWINPUTHEADER, RID_INPUT, RIM_TYPEMOUSE, SetWindowsHookExW,
     UnhookWindowsHookEx, WH_GETMESSAGE, WM_INPUT, WM_MOUSEWHEEL, WPARAM,
 };
 
@@ -30,6 +31,9 @@ static LAST_RAW_QPC: AtomicI64 = AtomicI64::new(0);
 /// Installed `WH_GETMESSAGE` hook handle and the GUI thread ID it is attached to.
 static GETMSG_HOOK: AtomicUsize = AtomicUsize::new(0);
 static HOOKED_TID: AtomicU32 = AtomicU32::new(0);
+/// The same on the thread that receives the raw mouse, where the runtime has its own for it (Darner).
+static RAW_HOOK: AtomicUsize = AtomicUsize::new(0);
+static RAW_HOOKED_TID: AtomicU32 = AtomicU32::new(0);
 
 pub fn clear_motion() {
     RAW_DX.store(0, Ordering::Relaxed);
@@ -80,19 +84,50 @@ pub fn ensure_getmsg_hook() {
     let Some((_, tid)) = foreground_game_window() else {
         return;
     };
-    let prev_tid = HOOKED_TID.load(Ordering::Relaxed);
-    if prev_tid == tid && GETMSG_HOOK.load(Ordering::Relaxed) != 0 {
+    attach(&GETMSG_HOOK, &HOOKED_TID, tid, "game GUI");
+    if let Some(raw_tid) = raw_mouse_window().and_then(|window| own_raw_thread(window, tid)) {
+        attach(&RAW_HOOK, &RAW_HOOKED_TID, raw_tid, "raw mouse");
+    }
+}
+
+/// True once raw mouse counts come from the runtime's own thread. The runtime then also keeps
+/// putting the cursor back, so cursor positions say nothing about the mouse.
+pub fn raw_mouse_hooked() -> bool {
+    RAW_HOOK.load(Ordering::Acquire) != 0
+}
+
+/// The window this process registered for raw mouse input (null: whichever has the focus).
+fn raw_mouse_window() -> Option<HWND> {
+    let empty = RAWINPUTDEVICE { usUsagePage: 0, usUsage: 0, dwFlags: 0, hwndTarget: std::ptr::null_mut() };
+    let mut devices = [empty; 16];
+    let mut count = devices.len() as u32;
+    let size = std::mem::size_of::<RAWINPUTDEVICE>() as u32;
+    let got = unsafe { GetRegisteredRawInputDevices(devices.as_mut_ptr(), &mut count, size) };
+    mouse_target(devices.get(..got as usize)?)
+}
+
+fn mouse_target(devices: &[RAWINPUTDEVICE]) -> Option<HWND> {
+    devices.iter().find(|d| (d.usUsagePage, d.usUsage) == (1, 2)).map(|d| d.hwndTarget)
+}
+
+fn own_raw_thread(window: HWND, gui_tid: DWORD) -> Option<DWORD> {
+    let tid = unsafe { GetWindowThreadProcessId(window, std::ptr::null_mut()) };
+    (tid != 0 && tid != gui_tid).then_some(tid)
+}
+
+fn attach(slot: &AtomicUsize, hooked_tid: &AtomicU32, tid: DWORD, what: &str) {
+    if hooked_tid.load(Ordering::Relaxed) == tid && slot.load(Ordering::Relaxed) != 0 {
         return;
     }
-    let old_hook = GETMSG_HOOK.swap(0, Ordering::AcqRel);
+    let old_hook = slot.swap(0, Ordering::AcqRel);
     if old_hook != 0 {
         unsafe { UnhookWindowsHookEx(old_hook as HHOOK) };
     }
     let hook = unsafe { SetWindowsHookExW(WH_GETMESSAGE, getmsg_proc, std::ptr::null_mut(), tid) };
     if !hook.is_null() {
-        GETMSG_HOOK.store(hook as usize, Ordering::Release);
-        HOOKED_TID.store(tid, Ordering::Release);
-        super::log::log_info!("input: attached WH_GETMESSAGE hook to game GUI thread tid={tid}");
+        slot.store(hook as usize, Ordering::Release);
+        hooked_tid.store(tid, Ordering::Release);
+        super::log::log_info!("input: attached WH_GETMESSAGE hook to {what} thread tid={tid}");
     }
 }
 
@@ -235,4 +270,21 @@ static DUMMY_READING: DummyReading = DummyReading {
 
 pub fn dummy_reading_ptr() -> usize {
     (&DUMMY_READING as *const DummyReading) as usize
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn raw_mouse_target_ignores_other_devices() {
+        let dev = |usage, window: usize| RAWINPUTDEVICE {
+            usUsagePage: 1,
+            usUsage: usage,
+            dwFlags: 0,
+            hwndTarget: window as HWND,
+        };
+        assert_eq!(mouse_target(&[dev(6, 10), dev(2, 20)]), Some(20 as HWND));
+        assert_eq!(mouse_target(&[dev(6, 10)]), None);
+    }
 }

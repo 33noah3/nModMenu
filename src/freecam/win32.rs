@@ -41,6 +41,15 @@ pub const WM_MOUSEWHEEL: UINT = 0x020A;
 
 pub const RID_INPUT: UINT = 0x1000_0003;
 pub const RIM_TYPEMOUSE: DWORD = 0;
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct RAWINPUTDEVICE {
+    pub usUsagePage: WORD,
+    pub usUsage: WORD,
+    pub dwFlags: DWORD,
+    pub hwndTarget: HWND,
+}
 pub const MOUSE_MOVE_ABSOLUTE: WORD = 0x0001;
 
 // Virtual key codes
@@ -233,6 +242,11 @@ unsafe extern "system" {
     ) -> HHOOK;
     pub fn UnhookWindowsHookEx(hhk: HHOOK) -> BOOL;
     pub fn CallNextHookEx(hhk: HHOOK, nCode: i32, wParam: WPARAM, lParam: LPARAM) -> LRESULT;
+    pub fn GetRegisteredRawInputDevices(
+        pRawInputDevices: *mut RAWINPUTDEVICE,
+        puiNumDevices: *mut UINT,
+        cbSize: UINT,
+    ) -> UINT;
     pub fn GetRawInputData(
         hRawInput: HRAWINPUT,
         uiCommand: UINT,
