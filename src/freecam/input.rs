@@ -6,7 +6,7 @@ use super::win32::{
     GetRegisteredRawInputDevices,
     GetWindowThreadProcessId, HHOOK, HRAWINPUT, HWND, LPARAM, LRESULT, MOUSE_MOVE_ABSOLUTE, MSG,
     PM_REMOVE, RAWINPUT_MOUSE, RAWINPUTDEVICE, RAWINPUTHEADER, RID_INPUT, RIM_TYPEMOUSE, SetWindowsHookExW,
-    UnhookWindowsHookEx, WH_GETMESSAGE, WM_INPUT, WM_MOUSEWHEEL, WPARAM,
+    UnhookWindowsHookEx, WH_GETMESSAGE, WM_INPUT, WM_MOUSEWHEEL, WM_NULL, WPARAM,
 };
 
 /// Whether freecam is currently active.
@@ -133,7 +133,7 @@ fn attach(slot: &AtomicUsize, hooked_tid: &AtomicU32, tid: DWORD, what: &str) {
 
 unsafe extern "system" fn getmsg_proc(code: i32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
     if code >= 0 && wparam == PM_REMOVE && lparam != 0 {
-        let msg = unsafe { &*(lparam as *const MSG) };
+        let msg = unsafe { &mut *(lparam as *mut MSG) };
         if msg.message == WM_INPUT {
             let mut raw = std::mem::MaybeUninit::<RAWINPUT_MOUSE>::zeroed();
             let mut size = std::mem::size_of::<RAWINPUT_MOUSE>() as u32;
@@ -157,6 +157,12 @@ unsafe extern "system" fn getmsg_proc(code: i32, wparam: WPARAM, lparam: LPARAM)
                         RAW_DY.fetch_add(raw.mouse.lLastY, Ordering::Relaxed);
                     }
                 }
+            }
+            // Darner's controls take the mouse on a thread of their own, past our window
+            // procedure: while the menu holds the input they get an empty message instead.
+            if crate::on_darner() && crate::input_block::is_holding() {
+                unsafe { win32::DefWindowProcW(msg.hwnd, WM_INPUT, msg.wParam, msg.lParam) };
+                msg.message = WM_NULL;
             }
         } else if msg.message == WM_MOUSEWHEEL
             && (FREECAM_ACTIVE.load(Ordering::Relaxed) || crate::player::clipping())

@@ -21,6 +21,9 @@ const MIN_GAME_IMAGE_SIZE: u32 = 0x0abc_e3a0;
 // Game build 1.0.2.1 (b99f876b) globals / functions used for the input
 // choke points that VODKA drives independently of its GameInput HLE hub.
 const GAME_HLE_INPUT_GLOBAL: usize = 0x09ab_15e8;
+/// The game's import slot for GameInputCreate. Darner puts its own library there for mods and
+/// lets the pad and keys pass through it, but only once a mod has asked for it.
+const GAME_INPUT_CREATE_SLOT: usize = 0x0679_3f10;
 const GAME_KBM_SET_SOURCE: usize = 0x00a7_5a50;
 const KBM_VERIFY: [u8; 7] = [0x56, 0x57, 0x53, 0x48, 0x83, 0xEC, 0x70];
 const KBM_REPLACE_LEN: usize = 7;
@@ -474,6 +477,19 @@ pub fn filter_keys_for_game(keys: &mut [GameKeyState], holding: bool, sticky: &m
     }
 }
 
+/// Moves the keys that are left to the front and returns how many there are. Darner takes
+/// every returned entry for a key that is down, also a zeroed one.
+fn compact_keys(keys: &mut [GameKeyState]) -> usize {
+    let mut kept = 0;
+    for i in 0..keys.len() {
+        if keys[i] != GameKeyState::default() {
+            keys.swap(kept, i);
+            kept += 1;
+        }
+    }
+    kept
+}
+
 /// Pure key-block filter: blocks all keyboard/mouse virtual keys while holding,
 /// and keeps keys held at close hidden until physically released.
 pub fn should_block_vk(vk: i32) -> bool {
@@ -505,7 +521,7 @@ pub fn filter_key_for_game(vk: i32, raw_state: i16, holding: bool, sticky: &mut 
 }
 
 #[inline]
-fn is_holding() -> bool {
+pub(crate) fn is_holding() -> bool {
     let asked = BLOCK_ASKED_AT.load(Ordering::Acquire);
     if asked == 0 {
         return false;
@@ -1271,12 +1287,17 @@ unsafe extern "system" fn hooked_hle_key_state(
     let orig: unsafe extern "system" fn(usize, u32, *mut GameKeyState) -> u32 =
         core::mem::transmute(p);
     let n = orig(this, count, out);
-    if n > 0 && !out.is_null() {
+    // Darner asks for exactly the keys that are down: none means that all were released.
+    let darner = crate::on_darner();
+    if (n > 0 || darner) && !out.is_null() {
         let len = (n as usize).min(count as usize).min(1024);
         let keys = unsafe { std::slice::from_raw_parts_mut(out, len) };
         let holding = is_holding();
         let mut sticky = KEY_STICKY.lock().unwrap_or_else(|e| e.into_inner());
         filter_keys_for_game(keys, holding, &mut sticky);
+        if darner {
+            return compact_keys(keys) as u32;
+        }
     }
     n
 }
@@ -1301,13 +1322,29 @@ unsafe extern "system" fn hooked_hle_gamepad_state(this: usize, out: *mut GameIn
     res
 }
 
+/// The controller library's object, or 0 while there is none.
+unsafe fn hle_object(base: usize) -> usize {
+    if !crate::on_darner() {
+        return unsafe { *((base + GAME_HLE_INPUT_GLOBAL) as *const usize) };
+    }
+    let create = unsafe { ((base + GAME_INPUT_CREATE_SLOT) as *const usize).read_volatile() };
+    // Until the game's imports are bound the slot holds a number and no address.
+    if create <= u32::MAX as usize || create >> 47 != 0 {
+        return 0;
+    }
+    let create: unsafe extern "system" fn(*mut usize) -> i32 =
+        unsafe { core::mem::transmute(create) };
+    let mut obj = 0usize;
+    if unsafe { create(&mut obj) } < 0 { 0 } else { obj }
+}
+
 unsafe fn install_hle_hooks(base: usize) -> bool {
     match HLE_PATCH_STATE.load(Ordering::Acquire) {
         1 => return true,
         2 => return false,
         _ => {}
     }
-    let obj = unsafe { *((base + GAME_HLE_INPUT_GLOBAL) as *const usize) };
+    let obj = unsafe { hle_object(base) };
     if obj < 0x10000 {
         return false;
     }
@@ -1777,6 +1814,12 @@ mod tests {
         let mut fresh = [down(0x0D)];
         filter_keys_for_game(&mut fresh, false, &mut sticky);
         assert_eq!(fresh[0], down(0x0D));
+
+        // Under Darner blocked entries must not be left as keys: only the others count.
+        let mut mixed = [GameKeyState::default(), down(b'W'), GameKeyState::default(), down(b'D')];
+        assert_eq!(compact_keys(&mut mixed), 2);
+        assert_eq!(mixed[..2], [down(b'W'), down(b'D')]);
+        assert_eq!(compact_keys(&mut [GameKeyState::default(); 3]), 0);
     }
 
     #[test]

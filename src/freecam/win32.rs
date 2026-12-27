@@ -36,6 +36,7 @@ pub const PAGE_EXECUTE_READWRITE: DWORD = 0x40;
 
 pub const WH_GETMESSAGE: i32 = 3;
 pub const PM_REMOVE: WPARAM = 0x0001;
+pub const WM_NULL: UINT = 0x0000;
 pub const WM_INPUT: UINT = 0x00FF;
 pub const WM_MOUSEWHEEL: UINT = 0x020A;
 
@@ -241,6 +242,7 @@ unsafe extern "system" {
         dwThreadId: DWORD,
     ) -> HHOOK;
     pub fn UnhookWindowsHookEx(hhk: HHOOK) -> BOOL;
+    pub fn DefWindowProcW(hWnd: HWND, Msg: UINT, wParam: WPARAM, lParam: LPARAM) -> LRESULT;
     pub fn CallNextHookEx(hhk: HHOOK, nCode: i32, wParam: WPARAM, lParam: LPARAM) -> LRESULT;
     pub fn GetRegisteredRawInputDevices(
         pRawInputDevices: *mut RAWINPUTDEVICE,
