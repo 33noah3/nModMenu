@@ -2039,6 +2039,8 @@ struct Runtime {
     weather_sync: Option<WeatherSync>,
     weather_keep_check: Option<Instant>,
     weather_keep_hash: Option<u32>,
+    /// Saved options still waiting for the game to be ready; true = failure logged.
+    restores: Vec<(Op, bool)>,
     weather_keep_reapplied: u32,
 }
 fn density(op: Op) -> u64 {
@@ -2212,6 +2214,7 @@ impl Runtime {
             weather_sync: None,
             weather_keep_check: None,
             weather_keep_hash: None,
+            restores: Vec::new(),
             weather_keep_reapplied: 0,
         }
     }
@@ -3160,6 +3163,7 @@ impl Runtime {
         Ok(parts.join(" "))
     }
     fn reset(&mut self) -> Result<String> {
+        self.restores.clear();
         let mut ok = self.browser.reset_pending();
         let mut restored: Vec<&'static str> = Vec::new();
         if let Some(job) = self.job.take() {
@@ -3793,15 +3797,63 @@ impl Runtime {
         self.s = next;
         Ok(result)
     }
+    /// Applies saved options once the player exists. An option that is not ready
+    /// yet stays queued and keeps its value, so closing the menu cannot save a default.
+    fn apply_restores(&mut self) {
+        if self.restores.is_empty() || self.job.is_some() || player().is_err() {
+            return;
+        }
+        for (op, logged) in std::mem::take(&mut self.restores) {
+            let mut next = self.s.clone();
+            let hash = self.s.kept_weather;
+            let result = if !next.ready[op as usize] {
+                Err("not ready")
+            } else if op == Persist && hash != 0 {
+                if sky_index_for_hash(&next.skies, hash, weather_alias).is_none() {
+                    Err("unknown weather")
+                } else {
+                    apply_sky_hash(&mut next, hash);
+                    next[Persist] = 1;
+                    // A refused weather is Ok("") and leaves Persist off.
+                    self.apply(op, next).and_then(|text| {
+                        if self.s[Persist] != 0 { Ok(text) } else { Err("weather refused") }
+                    })
+                }
+            } else if op == Persist {
+                next[Persist] = 0;
+                if self.s[Persist] != 0 { self.apply(op, next) } else { Ok(String::new()) }
+            } else {
+                self.apply(op, next)
+            };
+            if result.is_err() {
+                self.restores.push((op, true));
+            }
+            if result.is_ok() || !logged {
+                log(format!("world {op:?} restore {result:?}"));
+            }
+        }
+    }
+    /// A user choice replaces whatever saved value is still waiting for that row.
+    fn cancel_restores(&mut self, op: Op) {
+        self.restores.retain(|&(waiting, _)| {
+            waiting != op
+                && !(waiting == Persist && matches!(op, Sky | Clear | WeatherReset))
+                && !(matches!(waiting, Rain | Wind) && op == WeatherReset)
+        });
+    }
     fn frame(&mut self) {
         let mut publish = self.frames % 30 == 0;
         self.frames = self.frames.wrapping_add(1);
         if publish {
             self.refresh();
+            self.apply_restores();
         }
         let cmd = {
             let mut q = QUEUE.lock().unwrap();
             let first = q.pop_front();
+            if let Some((op, Input::User(_))) = first {
+                self.cancel_restores(op);
+            }
             if let Some((Sky, Input::User(key))) = first {
                 let mut next = self.s.clone();
                 let edited = coalesce_sky_edits(&mut next, key, &mut q);
@@ -3820,7 +3872,16 @@ impl Runtime {
                 first
             }
         };
-        if let Some((op, input)) = cmd {
+        if let Some((op, Input::Restore(value))) = cmd
+            && (matches!(op, Traffic | People) || SAVED_MORE.iter().any(|v| v.0 == op))
+        {
+            if self.s.stored(op) != value {
+                self.s.set_stored(op, value);
+                self.cancel_restores(op);
+                self.restores.push((op, false));
+            }
+            publish = true;
+        } else if let Some((op, input)) = cmd {
             let mut next = self.s.clone();
             let result = if self.job.is_some()
                 && matches!(op, Recruit | Spawn | GuardModel | Count | Equipment | Model)
@@ -3884,7 +3945,10 @@ impl Runtime {
                 sweep.step(&guards, true, &mut budget)
             });
         }
-        if self.s[Speed] != 4 && call(SCALE, &[float(self.s[Speed] as f32 / 4.)]).is_err() {
+        if self.s[Speed] != 4
+            && !self.restores.iter().any(|v| v.0 == Speed)
+            && call(SCALE, &[float(self.s[Speed] as f32 / 4.)]).is_err()
+        {
             self.s[Speed] = 4;
             publish = true;
         }
@@ -3942,6 +4006,12 @@ impl Runtime {
         self.tick_wind_hold(now);
         if self.tick_weather_sync(now) {
             publish = true;
+        }
+        if !self.restores.iter().any(|v| v.0 == Persist) {
+            self.s.kept_weather = match self.weather_keep_hash {
+                Some(hash) if self.s[Persist] != 0 => hash,
+                _ => 0,
+            };
         }
         if publish {
             *UI.lock().unwrap() = Some(self.s.clone());

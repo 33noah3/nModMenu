@@ -301,12 +301,33 @@ fn page_ops(p: usize) -> &'static [Op] {
 }
 const BASE: usize = tabs::ROW_BASE_WORLD;
 pub const ROW_COUNT: usize = OPS.len();
+/// Remaining saved options: (row, ini key, lowest value, highest value).
+const SAVED_MORE: [(Op, &str, usize, usize); 14] = [
+    (Freeze, "FreezeTime", 0, 1),
+    (Rate, "ClockSpeed", 0, 4),
+    (Speed, "GameSpeed", 1, 4),
+    (SeaLevel, "SeaLevel", 0, flood::CHOICES.len() - 1),
+    (Persist, "KeepWeather", 0, u32::MAX as usize),
+    (Rain, "Rain", 0, RAIN_CHOICES.len() - 1),
+    (Wind, "Wind", 0, WIND_CHOICES.len() - 1),
+    (FreezeTraffic, "FreezeTraffic", 0, 1),
+    (RiotMode, "RiotMode", 0, 1),
+    (ClearRadius, "ClearRadius", 0, clear::RADIUS_CHOICES.len() - 1),
+    (GuardModel, "GuardModel", 0, MODELS.len() - 1),
+    (Count, "GuardCount", 0, 3),
+    (Equipment, "GuardEquipment", 0, GUARD_WEAPONS.len() - 1),
+    (Immune, "GuardInvincible", 0, 1),
+];
 #[derive(Clone, PartialEq)]
 pub struct State {
     values: [usize; ROW_COUNT],
     saved_density: [usize; 2],
     saved_esp: [usize; 6],
     saved_filters: [usize; 4],
+    saved_more: [usize; SAVED_MORE.len()],
+    /// Hash of the weather held by Keep Weather, 0 = off. `Sky` is only an
+    /// index into a list the game provides late, so the hash is what is saved.
+    kept_weather: u32,
     ready: [bool; ROW_COUNT],
     skies: Vec<(u32, String)>,
     guards: usize,
@@ -330,6 +351,8 @@ impl Default for State {
             saved_density: [1, 1],
             saved_esp: esp::DEFAULTS,
             saved_filters: [0; 4],
+            saved_more: [0; SAVED_MORE.len()],
+            kept_weather: 0,
             ready: [false; ROW_COUNT],
             skies: Vec::new(),
             guards: 0,
@@ -344,6 +367,7 @@ impl Default for State {
         for (i, &v) in esp::DEFAULTS.iter().enumerate() {
             s.values[ESP_START + i] = v;
         }
+        s.saved_more = s.more_values();
         s
     }
 }
@@ -362,6 +386,20 @@ impl State {
     }
     fn switches(&self) -> [usize; 2] {
         [self[Traffic], self[People]]
+    }
+    /// Value written to the ini: the weather hash for Keep Weather, else the row value.
+    fn stored(&self, op: Op) -> usize {
+        if op == Persist { self.kept_weather as usize } else { self[op] }
+    }
+    fn set_stored(&mut self, op: Op, value: usize) {
+        if op == Persist {
+            self.kept_weather = value as u32;
+        } else {
+            self[op] = value;
+        }
+    }
+    fn more_values(&self) -> [usize; SAVED_MORE.len()] {
+        SAVED_MORE.map(|(op, ..)| self.stored(op))
     }
     fn filter_values(&self) -> [usize; 4] {
         [
@@ -758,6 +796,12 @@ impl Tab for WorldTab {
         if let Some(op) = op_at(id) {
             let mut q = QUEUE.lock().unwrap();
             if q.len() < 32 && m.tabs.world.edit(op, key) {
+                let s = &mut m.tabs.world;
+                if matches!(op, Sky | Persist) {
+                    // A hotkey saves right away, before the fiber reports back.
+                    let picked = s.skies.get(s[Sky]).map_or(0, |v| v.0);
+                    s.kept_weather = if s[Persist] != 0 { picked } else { 0 };
+                }
                 q.push_back((op, Input::User(key)));
             } else if key == ENTER {
                 crate::log(format!("world {op:?} queue unavailable or busy"))
@@ -784,7 +828,8 @@ impl Tab for WorldTab {
             }
         }
         crate::log(format!(
-            "ui: reset tab=world keys=Traffic,People,EspEnabled,EspShow,EspRange,EspHealthBar,EspLabels,EspColour,NightVision,ThermalVision,Blackout,ScreenFilter values=default density=normal esp=off filters=off guards_released={guards_released} live={} not_ready=[{not_ready}] result=ok",
+            "ui: reset tab=world keys=Traffic,People,EspEnabled,EspShow,EspRange,EspHealthBar,EspLabels,EspColour,NightVision,ThermalVision,Blackout,ScreenFilter,{} values=default density=normal esp=off filters=off guards_released={guards_released} live={} not_ready=[{not_ready}] result=ok",
+            SAVED_MORE.map(|(_, key, ..)| key).join(","),
             if live { "fiber_reset_queued" } else { "static" }
         ));
     }
@@ -846,18 +891,37 @@ impl Tab for WorldTab {
                 }
             }
         }
+        let defaults = State::default().more_values();
+        for (i, (op, key, low, high)) in SAVED_MORE.into_iter().enumerate() {
+            let value = entries
+                .iter()
+                .rev()
+                .find(|(k, _)| k.eq_ignore_ascii_case(key))
+                .and_then(|(_, v)| v.trim().parse().ok())
+                .filter(|v| (low..=high).contains(v))
+                .unwrap_or(defaults[i]);
+            s.set_stored(op, value);
+            // Defaults are queued too, so a preset can switch an option off;
+            // the fiber ignores values it already has.
+            if m.live {
+                q.push_back((op, Input::Restore(value)));
+            }
+        }
         s.saved_esp = loaded_esp;
         s.saved_filters = loaded_filter_values;
+        s.saved_more = s.more_values();
     }
     fn dirty(&self, m: &Menu) -> bool {
         m.tabs.world.switches() != m.tabs.world.saved_density
             || m.tabs.world.esp_slice() != m.tabs.world.saved_esp
             || m.tabs.world.filter_values() != m.tabs.world.saved_filters
+            || m.tabs.world.more_values() != m.tabs.world.saved_more
     }
     fn clear_dirty(&self, m: &mut Menu) {
         m.tabs.world.saved_density = m.tabs.world.switches();
         m.tabs.world.saved_esp = m.tabs.world.esp_slice();
         m.tabs.world.saved_filters = m.tabs.world.filter_values();
+        m.tabs.world.saved_more = m.tabs.world.more_values();
     }
     fn save(&self, m: &Menu, text: &mut String) {
         if self.dirty(m) {
@@ -875,6 +939,9 @@ impl Tab for WorldTab {
             {
                 crate::ini::patch(text, "World", key, &value.to_string());
             }
+            for (op, key, ..) in SAVED_MORE {
+                crate::ini::patch(text, "World", key, &m.tabs.world.stored(op).to_string());
+            }
         }
     }
     fn refresh(&self, m: &mut Menu) {
@@ -886,10 +953,12 @@ impl Tab for WorldTab {
             let saved = m.tabs.world.saved_density;
             let saved_esp = m.tabs.world.saved_esp;
             let saved_filters = m.tabs.world.saved_filters;
+            let saved_more = m.tabs.world.saved_more;
             m.tabs.world = s.clone();
             m.tabs.world.saved_density = saved;
             m.tabs.world.saved_esp = saved_esp;
             m.tabs.world.saved_filters = saved_filters;
+            m.tabs.world.saved_more = saved_more;
         }
     }
     fn changed(&self, a: &Menu, b: &Menu) -> bool {
@@ -921,6 +990,8 @@ impl Tab for WorldTab {
             || m.tabs.world[ThermalVision] != 0
             || m.tabs.world[Blackout] != 0
             || m.tabs.world[ScreenFilter] != 0
+            || m.tabs.world.switches().contains(&0)
+            || m.tabs.world.more_values() != State::default().more_values()
         {
             return true;
         }
@@ -1259,6 +1330,31 @@ mod tests {
         std::fs::write(&path, text).unwrap();
         TAB.load(&mut m, &path);
         assert_eq!(m.tabs.world.switches(), [0, 0]);
+        std::fs::remove_file(path).unwrap();
+    }
+    #[test]
+    fn every_other_world_option_round_trips_and_starts_the_fiber() {
+        let path = std::env::temp_dir().join(format!("world-more-{}.ini", std::process::id()));
+        for (op, key, low, high) in SAVED_MORE {
+            let mut m = Menu::fake();
+            assert!(!TAB.dirty(&m) && !TAB.needs_fiber(&m));
+            let default = m.tabs.world.stored(op);
+            let value = if default == low { high } else { low };
+            m.tabs.world.set_stored(op, value);
+            assert!(TAB.dirty(&m), "{key}");
+            let mut text = String::new();
+            TAB.save(&m, &mut text);
+            std::fs::write(&path, &text).unwrap();
+            let mut loaded = Menu::fake();
+            TAB.load(&mut loaded, &path);
+            assert_eq!(loaded.tabs.world.stored(op), value, "{key}");
+            assert!(!TAB.dirty(&loaded), "{key}");
+            // The option applies at game start, not only once the menu was opened.
+            assert!(TAB.needs_fiber(&loaded), "{key}");
+            std::fs::write(&path, format!("[World]\n{key} = 99999999999\n")).unwrap();
+            TAB.load(&mut loaded, &path);
+            assert_eq!(loaded.tabs.world.stored(op), default, "{key}");
+        }
         std::fs::remove_file(path).unwrap();
     }
     #[test]
