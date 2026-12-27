@@ -76,16 +76,16 @@ const SITES: [Site; 6] = [
     Site {
         hub: true,
         at: 0x49C6A,
-        old: &hex::<209>("d696e033a7b6fbffaa6ba7b6a4b1b34fa86cd3c1a160f6c251ef99d8326ea087e093bf112c85a160f6c2859427edac76\
+        old: &hex::<208>("d696e033a7b6fbffaa6ba7b6a4b1b34fa86cd3c1a160f6c251ef99d8326ea087e093bf112c85a160f6c2859427edac76\
              a087aa0dc8112c11a160f6c21539a3f5b017e05e267fa0877c87d06767857be1ada08746dc32ad112c61a160f6c2091d\
              d500b017e05e7be177a08708dc32776767857be139a087d2dc3239112c25a160fbffcb44a7b6a4a087a4dd0bb017e05e\
              676785112c85dc32a4dd0b972311dc32a4dd0b97237ca1601a907be16ea08703dc326e97237ca160f6c2c9b413e2b017\
-             e05e7be130a087d5dc32306767857be1fa"),
-        new: &hex::<209>("37abd5038bad7a080616850af122c17393855eb1b3111a3c97c1801e506237ab757a08b78cf410b1b3e0ea64e5c17a08\
-             c60685fbffd300a7b6a4f4108b3485a160fbff5e8aa7b6a4fbff6226a7b6a4dd0b07efa38b34858b34d58b34ad68404f\
-             6a2497506237ab25038badc606edc6064db78c3e5d856840aaf52a1120a6d519b719b74cfe052758531acd112c055062\
-             37abd57a084cfeed1fcd65daef22a4b57a084cfe05275853a0c41acd8de637ab75b78c4cfe05275853a0c420a67cdd0b\
-             8de67a08b78cf410b1b385b7f890c18de6"),
+             e05e7be130a087d5dc32306767857be1"),
+        new: &hex::<208>("37abd5038bad7a080616850af122c17393855eb1b3111a3c97c1801e506237ab757a08b78cf410b1b3e0ea64e5c1038b\
+             85c60685fbffd300a7b6a4f4108b3485a160fbff5e8aa7b6a4fbff6226a7b6a4dd0b07efa38b34858b34d58b34ad6840\
+             4f6a2497506237ab25038badc606edc6064db78c3e5d856840aaf52a1120a6d519b719b74cfe052758531acd112c0550\
+             6237abd58982ed1fcd65daef22a4b57a084cfe05275853a0c41acd8de637ab75b78c4cfe05275853a0c420a67cdd0b8d\
+             e67a08b78cf410b1b385b7f890c18de6"),
     },
     // Mission start, in the block that only runs with the replay flag set: mark the
     // activity (`mark`). The room comes from sharing a failure exit with the check above.
@@ -93,28 +93,28 @@ const SITES: [Site; 6] = [
         hub: true,
         at: 0x2DDB10,
         old: &hex::<33>("bbf0c54cfed51fcdb5ffef22a4b5d73230bbf0c5b1b385ec2facc12c9530bba7b6"),
-        new: &hex::<33>("bbf0c54cfed51fcdb5ffef22a4b520a6e5bbf03dbbf0c54cfed5b1b3853f2b22c1"),
+        new: &hex::<33>("bbf0c54cfed51fcdb5ffef22a4b520a6e5bbf03dbbf0c54cfed5b1b385842b22c1"),
     },
     // Activity state machine: a marked activity counts as ready (`ready`).
     Site {
         hub: true,
         at: 0x2341AD,
         old: &hex::<11>("4cfeed1fcd65daef22a4b5"),
-        new: &hex::<11>("b1b385362b22c100000000"),
+        new: &hex::<11>("b1b385932b22c100000000"),
     },
     // The second place with the same check.
     Site {
         hub: true,
         at: 0x23421C,
         old: &hex::<11>("4cfeed1fcd65daef22a4b5"),
-        new: &hex::<11>("b1b385362b22c100000000"),
+        new: &hex::<11>("b1b385932b22c100000000"),
     },
     // Withdrawal of an activity whose own conditions fail: skipped for a marked one (`withdraw`).
     Site {
         hub: true,
         at: 0x2E6FFA,
         old: &hex::<7>("b1b385b7f890c1"),
-        new: &hex::<7>("b1b385ec5622c1"),
+        new: &hex::<7>("b1b385875622c1"),
     },
     // Start of the story: register the replay service and its receiver (`install`). Written last.
     Site {
