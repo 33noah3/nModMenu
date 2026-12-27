@@ -517,6 +517,7 @@ mod tests {
 
     #[test]
     fn missions_are_found_under_their_own_path() {
+        tabs::world::missions::preview_finished();
         let m = Menu::fake();
         let root = tabs::WORLD_BASE + tabs::world::missions::ROOT;
         let hits = results(&m, "missions");

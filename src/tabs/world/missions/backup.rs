@@ -1,9 +1,10 @@
-//! Automatic backup of the story save folder, taken before every story jump.
+//! Automatic backup of the story save folder, taken before every mission replay.
 //! It only reads the game's save folder and only writes inside our own backup
 //! folder: copy to a temporary name, verify (file list, sizes, contents), check
 //! the source did not change meanwhile, then rename. The backup holds the last
 //! saved state, not unsaved progress.
 use std::{
+    ffi::OsString,
     fs, io,
     io::Read,
     path::{Path, PathBuf},
@@ -15,11 +16,11 @@ pub const BACKUPS_DIR: &str = "story-backups";
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Error {
-    /// The launcher folder (parent of the mods folder) is unknown.
-    NoLauncherRoot,
-    /// No `data/<profile>/saves` folder was found.
+    /// The folder with the runtime's data cannot be told.
+    NoDataFolder,
+    /// No `<data>/<title>/saves` folder was found.
     NoSaveFolder,
-    /// More than one `data/<profile>/saves` folder exists.
+    /// More than one `<data>/<title>/saves` folder exists.
     Ambiguous,
     /// A file in the save folder could not be read.
     Unreadable(String),
@@ -35,7 +36,7 @@ pub enum Error {
 impl Error {
     pub fn code(&self) -> String {
         match self {
-            Error::NoLauncherRoot => "no_launcher_root".into(),
+            Error::NoDataFolder => "no_data_folder".into(),
             Error::NoSaveFolder => "no_save_folder".into(),
             Error::Ambiguous => "ambiguous_save_folder".into(),
             Error::Unreadable(p) => format!("unreadable:{p}"),
@@ -54,14 +55,32 @@ pub struct Done {
     pub bytes: u64,
 }
 
-/// `<launcher>/data/<profile>/saves`, which must be unambiguous: exactly one
-/// profile folder holding a `saves` folder. No profile id is hard-coded.
-pub fn find_saves(launcher_root: &Path) -> Result<PathBuf, Error> {
-    let data = launcher_root.join("data");
-    let rd = fs::read_dir(&data).map_err(|_| Error::NoSaveFolder)?;
+/// Darner's data folder and the saves folder of its active profile inside a title
+/// folder, from the settings Darner itself reads (`%LOCALAPPDATA%\\darner\\data`
+/// unless moved; the main profile keeps its saves directly in the title folder).
+pub fn darner_saves(env: &dyn Fn(&str) -> Option<OsString>) -> Result<(PathBuf, PathBuf), Error> {
+    let set = |name: &str| env(name).filter(|v| !v.is_empty());
+    let data = match set("DARNER_DATA_DIR") {
+        Some(dir) => dir.into(),
+        None => Path::new(&set("LOCALAPPDATA").ok_or(Error::NoDataFolder)?).join("darner").join("data"),
+    };
+    let saves = match set("DARNER_PROFILE").map(|p| p.to_string_lossy().into_owned()) {
+        None => "saves".into(),
+        Some(p) if p == "main" => "saves".into(),
+        // The id becomes a path: only what Darner hands out.
+        Some(p) if p.len() <= 32 && p.bytes().all(|b| b.is_ascii_alphanumeric()) => Path::new("profiles").join(p).join("saves"),
+        Some(_) => return Err(Error::NoDataFolder),
+    };
+    Ok((data, saves))
+}
+
+/// `<data>/<title>/<saves>`, which must be unambiguous: exactly one title folder
+/// holding it. No title id is hard-coded.
+pub fn find_saves(data: &Path, saves: &Path) -> Result<PathBuf, Error> {
+    let rd = fs::read_dir(data).map_err(|_| Error::NoSaveFolder)?;
     let mut found = Vec::new();
     for e in rd.flatten() {
-        let saves = e.path().join("saves");
+        let saves = e.path().join(saves);
         if e.file_type().is_ok_and(|t| t.is_dir()) && saves.is_dir() {
             found.push(saves);
         }
@@ -324,15 +343,42 @@ mod tests {
     fn finds_exactly_one_profile_and_refuses_otherwise() {
         let t = Tmp::new("find");
         let (root, saves) = launcher(&t);
-        assert_eq!(find_saves(&root), Ok(saves));
+        assert_eq!(find_saves(&root.join("data"), Path::new("saves")), Ok(saves));
         // A second profile folder with saves is ambiguous.
         put(&root, "data/EF56EF56/saves/a", b"a");
-        assert_eq!(find_saves(&root), Err(Error::Ambiguous));
+        assert_eq!(find_saves(&root.join("data"), Path::new("saves")), Err(Error::Ambiguous));
         // A data folder without any saves folder.
         let t2 = Tmp::new("find2");
         put(&t2.0, "data/AB12CD34/storage/x", b"x");
-        assert_eq!(find_saves(&t2.0), Err(Error::NoSaveFolder));
-        assert_eq!(find_saves(&t2.0.join("missing")), Err(Error::NoSaveFolder));
+        assert_eq!(find_saves(&t2.0.join("data"), Path::new("saves")), Err(Error::NoSaveFolder));
+        assert_eq!(find_saves(&t2.0.join("missing"), Path::new("saves")), Err(Error::NoSaveFolder));
+    }
+
+    #[test]
+    fn darner_saves_follow_its_data_folder_and_profile() {
+        let t = Tmp::new("darner");
+        put(&t.0, "darner/data/AB12CD34/saves/a", b"main");
+        put(&t.0, "darner/data/AB12CD34/profiles/p2/saves/a", b"second");
+        let find = |profile: Option<&str>, moved: Option<&str>| {
+            let (data, saves) = darner_saves(&|name| match name {
+                "LOCALAPPDATA" => Some(t.0.clone().into()),
+                "DARNER_PROFILE" => profile.map(Into::into),
+                "DARNER_DATA_DIR" => moved.map(Into::into),
+                _ => None,
+            })?;
+            find_saves(&data, &saves)
+        };
+        let title = t.0.join("darner").join("data").join("AB12CD34");
+        for main in [None, Some(""), Some("main")] {
+            assert_eq!(find(main, None), Ok(title.join("saves")));
+        }
+        assert_eq!(find(Some("p2"), Some("")), Ok(title.join("profiles").join("p2").join("saves")));
+        assert_eq!(find(Some("p3"), None), Err(Error::NoSaveFolder));
+        assert_eq!(find(Some(".."), None), Err(Error::NoDataFolder));
+        let moved = t.0.join("elsewhere");
+        put(&moved, "AB12CD34/saves/a", b"moved");
+        assert_eq!(find(None, moved.to_str()), Ok(moved.join("AB12CD34").join("saves")));
+        assert_eq!(darner_saves(&|_| None), Err(Error::NoDataFolder));
     }
 
     #[test]
@@ -444,7 +490,7 @@ mod tests {
 
     #[test]
     fn error_codes_are_log_friendly() {
-        for e in [Error::NoLauncherRoot, Error::NoSaveFolder, Error::Ambiguous, Error::Changed, Error::Collision] {
+        for e in [Error::NoDataFolder, Error::NoSaveFolder, Error::Ambiguous, Error::Changed, Error::Collision] {
             assert!(!e.code().contains(' '));
         }
     }

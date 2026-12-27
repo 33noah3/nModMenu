@@ -12,5 +12,7 @@
 - **Kerosene** — MIT license. Referenced for native/function orientation; all
   implementation in nModMenu is original.
 - **shyncf-source/gta6-runtime-hashes** — scenario name list used via VISE MIT data.
+- **githmagl/dear-diary** — GPL-3.0. Studied to learn that the game has a hidden
+  mission replay and how it is reached; no code, text or data from it is used.
 - **GTAArtDeco** by Rockstar Games, Inc. and Colophon Foundry — embedded font file
   remains under its original terms.

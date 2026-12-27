@@ -1816,11 +1816,14 @@ Chapter 4	Глава 4
 Chapter 5	Глава 5
 Other Missions	Другие миссии
 Active Mission	Активная миссия
-Start Mission	Начать миссию
+Replay Mission	Переиграть миссию
+Replay	Переиграть
+No finished missions yet	Пройденных миссий пока нет
+Load a save first	Сначала загрузите сохранение
+Unsaved progress is lost, press Enter again	Несохранённое пропадёт, нажмите Enter ещё раз
+Replay requested	Повтор запрошен
 Start	Начать
-Press Enter again	Нажмите Enter ещё раз
 Starting is not available yet	Запуск пока недоступен
-Start failed	Не удалось начать
 Started	Запущено
 Game build not recognised	Версия игры не распознана
 A mission is active	Миссия уже активна
@@ -1828,23 +1831,13 @@ A cutscene is playing	Идёт ролик
 Player is down	Игрок выведен из строя
 Game is loading	Игра загружается
 Swapped model is active	Активна подменённая модель
-Wrong protagonist	Неверный протагонист
 Saving in progress	Идёт сохранение
 Game state unknown	Состояние игры неизвестно
-Story progress will change, press Enter again	Прогресс сюжета изменится, нажмите Enter ещё раз
 Backing up	Создание копии
 Backup failed	Не удалось создать копию
-Jump accepted	Переход принят
-Offered in story	Предложена в сюжете
 Not started	Не запущена
-Story controller not ready	Контроллер сюжета не готов
 Ready in	Готово через
 Newer ViceHook required	Нужна более новая версия ViceHook
 Not available on this game build	Недоступно в этой версии игры
-Story script fault, restart the game	Сбой скрипта сюжета, перезапустите игру
-Cannot hold saves	Не удаётся задержать сохранения
 Autosave running	Идёт автосохранение
-Story	Сюжет
-Offered	Предложена
-Characters may be missing, press Enter again	Возможно нет персонажей, нажмите Enter ещё раз
 Invincible Engine	Неуязвимый двигатель

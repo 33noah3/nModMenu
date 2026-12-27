@@ -1816,11 +1816,14 @@ Chapter 4	Capítulo 4
 Chapter 5	Capítulo 5
 Other Missions	Outras missões
 Active Mission	Missão ativa
-Start Mission	Iniciar missão
+Replay Mission	Rejogar missão
+Replay	Rejogar
+No finished missions yet	Nenhuma missão concluída ainda
+Load a save first	Carregue um save primeiro
+Unsaved progress is lost, press Enter again	O que não foi salvo se perde, pressione Enter de novo
+Replay requested	Repetição solicitada
 Start	Iniciar
-Press Enter again	Pressione Enter novamente
 Starting is not available yet	Iniciar ainda não está disponível
-Start failed	Falha ao iniciar
 Started	Iniciada
 Game build not recognised	Versão do jogo não reconhecida
 A mission is active	Há uma missão ativa
@@ -1828,23 +1831,13 @@ A cutscene is playing	Há uma cena em andamento
 Player is down	O jogador está caído
 Game is loading	O jogo está carregando
 Swapped model is active	Modelo trocado ativo
-Wrong protagonist	Protagonista errado
 Saving in progress	Salvamento em andamento
 Game state unknown	Estado do jogo desconhecido
-Story progress will change, press Enter again	O progresso vai mudar, pressione Enter de novo
 Backing up	Fazendo backup
 Backup failed	Falha no backup
-Jump accepted	Salto aceito
-Offered in story	Oferecida na história
 Not started	Não iniciada
-Story controller not ready	Controlador da história não está pronto
 Ready in	Pronto em
 Newer ViceHook required	É necessário um ViceHook mais novo
 Not available on this game build	Indisponível nesta versão do jogo
-Story script fault, restart the game	Falha no script da história, reinicie o jogo
-Cannot hold saves	Não é possível reter os salvamentos
 Autosave running	Salvamento automático em andamento
-Story	História
-Offered	Oferecida
-Characters may be missing, press Enter again	Podem faltar personagens, pressione Enter de novo
 Invincible Engine	Motor invencível

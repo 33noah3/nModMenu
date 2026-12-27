@@ -60,7 +60,7 @@ pub trait Mem {
     fn read(&self, addr: usize, buf: &mut [u8]) -> bool;
 }
 
-struct Live;
+pub(super) struct Live;
 #[link(name = "kernel32")]
 unsafe extern "system" {
     fn ReadProcessMemory(p: *mut c_void, a: *const c_void, b: *mut c_void, n: usize, got: *mut usize) -> i32;
@@ -265,6 +265,11 @@ impl Drop for ClearOnDrop {
 
 pub fn set_base(base: usize) {
     BASE.store(base, Ordering::Release);
+}
+
+/// Image base of the game, 0 while unknown.
+pub fn base() -> usize {
+    BASE.load(Ordering::Acquire)
 }
 
 /// Starts one probe on a short-lived thread unless one is running. Without a

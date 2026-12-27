@@ -2143,11 +2143,14 @@ Chapter 4	Kapitel 4
 Chapter 5	Kapitel 5
 Other Missions	Weitere Missionen
 Active Mission	Aktive Mission
-Start Mission	Mission starten
+Replay Mission	Mission wiederholen
+Replay	Wiederholen
+No finished missions yet	Noch keine beendeten Missionen
+Load a save first	Zuerst einen Spielstand laden
+Unsaved progress is lost, press Enter again	Ungespeichertes geht verloren, Enter erneut drücken
+Replay requested	Wiederholung angefordert
 Start	Starten
-Press Enter again	Enter erneut drücken
 Starting is not available yet	Starten noch nicht verfügbar
-Start failed	Start fehlgeschlagen
 Started	Gestartet
 Game build not recognised	Spielversion nicht erkannt
 A mission is active	Eine Mission läuft
@@ -2155,23 +2158,13 @@ A cutscene is playing	Eine Zwischensequenz läuft
 Player is down	Spieler ist außer Gefecht
 Game is loading	Spiel lädt
 Swapped model is active	Getauschtes Modell aktiv
-Wrong protagonist	Falscher Protagonist
 Saving in progress	Speichern läuft
 Game state unknown	Spielzustand unbekannt
-Story progress will change, press Enter again	Story-Fortschritt ändert sich, Enter erneut drücken
 Backing up	Sicherung läuft
 Backup failed	Sicherung fehlgeschlagen
-Jump accepted	Sprung angenommen
-Offered in story	In der Story angeboten
 Not started	Nicht gestartet
-Story controller not ready	Story-Steuerung nicht bereit
 Ready in	Bereit in
 Newer ViceHook required	Neueres ViceHook nötig
 Not available on this game build	Mit dieser Spielversion nicht verfügbar
-Story script fault, restart the game	Story-Skriptfehler, Spiel neu starten
-Cannot hold saves	Speichern lässt sich nicht anhalten
 Autosave running	Autospeichern läuft
-Story	Story
-Offered	Angeboten
-Characters may be missing, press Enter again	Figuren könnten fehlen, Enter erneut drücken
 Invincible Engine	Unzerstörbarer Motor

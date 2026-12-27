@@ -1505,7 +1505,13 @@ fn alloc_near_page(near_base: usize, image_size: usize) -> Option<*mut u8> {
 
 type ScrThreadInterpFn = unsafe extern "win64" fn(usize);
 
+/// Every script thread passes through `hooked_script_interp`.
+pub fn script_hook_on() -> bool {
+    SCRIPT_HOOK_STATE.load(Ordering::Acquire) == SCRIPT_HOOK_ON
+}
+
 unsafe extern "win64" fn hooked_script_interp(thread: usize) {
+    let _ = std::panic::catch_unwind(|| unsafe { crate::tabs::world::missions::on_script_entry(thread) });
     if (SCRIPT_CREATE_WANTED.load(Ordering::Acquire) || SCRIPT_OBJECT_WANTED.load(Ordering::Acquire))
         && !SCRIPT_HOOK_BUSY.swap(true, Ordering::AcqRel)
         && SCRIPT_HOOK_STATE.load(Ordering::Acquire) == SCRIPT_HOOK_ON

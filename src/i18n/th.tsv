@@ -1816,11 +1816,14 @@ Chapter 4	บทที่ 4
 Chapter 5	บทที่ 5
 Other Missions	ภารกิจอื่น ๆ
 Active Mission	ภารกิจที่กำลังทำ
-Start Mission	เริ่มภารกิจ
+Replay Mission	เล่นภารกิจซ้ำ
+Replay	เล่นซ้ำ
+No finished missions yet	ยังไม่มีภารกิจที่เล่นจบ
+Load a save first	โหลดเซฟก่อน
+Unsaved progress is lost, press Enter again	ความคืบหน้าที่ยังไม่บันทึกจะหายไป กด Enter อีกครั้ง
+Replay requested	ขอเล่นซ้ำแล้ว
 Start	เริ่ม
-Press Enter again	กด Enter อีกครั้ง
 Starting is not available yet	ยังไม่สามารถเริ่มได้
-Start failed	เริ่มไม่สำเร็จ
 Started	เริ่มแล้ว
 Game build not recognised	ไม่รู้จักเวอร์ชันเกม
 A mission is active	มีภารกิจกำลังดำเนินอยู่
@@ -1828,23 +1831,13 @@ A cutscene is playing	กำลังเล่นคัตซีน
 Player is down	ผู้เล่นล้มลง
 Game is loading	เกมกำลังโหลด
 Swapped model is active	กำลังใช้โมเดลที่สลับ
-Wrong protagonist	ตัวเอกไม่ถูกต้อง
 Saving in progress	กำลังบันทึก
 Game state unknown	ไม่ทราบสถานะเกม
-Story progress will change, press Enter again	ความคืบหน้าของเนื้อเรื่องจะเปลี่ยน กด Enter อีกครั้ง
 Backing up	กำลังสำรองข้อมูล
 Backup failed	สำรองข้อมูลไม่สำเร็จ
-Jump accepted	ยอมรับการข้ามแล้ว
-Offered in story	เสนอในเนื้อเรื่อง
 Not started	ยังไม่เริ่ม
-Story controller not ready	ตัวควบคุมเนื้อเรื่องยังไม่พร้อม
 Ready in	พร้อมใน
 Newer ViceHook required	ต้องใช้ ViceHook รุ่นใหม่กว่า
 Not available on this game build	ใช้ไม่ได้กับเกมเวอร์ชันนี้
-Story script fault, restart the game	สคริปต์เนื้อเรื่องผิดพลาด โปรดรีสตาร์ตเกม
-Cannot hold saves	ไม่สามารถพักการบันทึกได้
 Autosave running	กำลังบันทึกอัตโนมัติ
-Story	เนื้อเรื่อง
-Offered	เสนอให้
-Characters may be missing, press Enter again	ตัวละครอาจหายไป กด Enter อีกครั้ง
 Invincible Engine	เครื่องยนต์อมตะ

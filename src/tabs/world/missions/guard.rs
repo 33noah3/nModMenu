@@ -11,13 +11,10 @@ pub struct Snapshot {
     pub player_down: Option<bool>,
     pub loading: Option<bool>,
     pub swapped_model: Option<bool>,
-    pub right_protagonist: Option<bool>,
     pub save_in_progress: Option<bool>,
     /// ViceHook: an autosave is queued or being written.
     pub autosave_running: Option<bool>,
-    /// ViceHook: story flow controller running, ticking and not busy.
-    pub controller_ready: Option<bool>,
-    /// Within the 30 s after a mission or jump ended (or not observed long enough).
+    /// Within the 30 s after a mission ended (or not observed long enough).
     pub cooldown: Option<bool>,
 }
 
@@ -30,10 +27,8 @@ impl Snapshot {
         player_down: None,
         loading: None,
         swapped_model: None,
-        right_protagonist: None,
         save_in_progress: None,
         autosave_running: None,
-        controller_ready: None,
         cooldown: None,
     };
 }
@@ -46,26 +41,22 @@ pub enum Refusal {
     PlayerDown,
     Loading,
     SwappedModel,
-    WrongProtagonist,
     SaveInProgress,
     AutosaveRunning,
-    ControllerNotReady,
     Cooldown,
     Unknown,
 }
 
 impl Refusal {
-    pub const ALL: [Refusal; 12] = [
+    pub const ALL: [Refusal; 10] = [
         Self::Layout,
         Self::MissionActive,
         Self::Cutscene,
         Self::PlayerDown,
         Self::Loading,
         Self::SwappedModel,
-        Self::WrongProtagonist,
         Self::SaveInProgress,
         Self::AutosaveRunning,
-        Self::ControllerNotReady,
         Self::Cooldown,
         Self::Unknown,
     ];
@@ -78,10 +69,8 @@ impl Refusal {
             Self::PlayerDown => "Player is down",
             Self::Loading => "Game is loading",
             Self::SwappedModel => "Swapped model is active",
-            Self::WrongProtagonist => "Wrong protagonist",
             Self::SaveInProgress => "Saving in progress",
             Self::AutosaveRunning => "Autosave running",
-            Self::ControllerNotReady => "Story controller not ready",
             // Base of the live "Ready in N s" status (see `facts::countdown_text`).
             Self::Cooldown => "Ready in",
             Self::Unknown => "Game state unknown",
@@ -103,23 +92,12 @@ pub fn check(s: &Snapshot) -> Result<(), Refusal> {
         (s.save_in_progress, Refusal::SaveInProgress),
         (s.autosave_running, Refusal::AutosaveRunning),
     ];
-    // Can only refuse as its own reason; unknown still refuses.
-    match s.controller_ready {
-        Some(true) => {}
-        Some(false) => return Err(Refusal::ControllerNotReady),
-        None => return Err(Refusal::Unknown),
-    }
     for (v, why) in bad {
         match v {
             Some(false) => {}
             Some(true) => return Err(why),
             None => return Err(Refusal::Unknown),
         }
-    }
-    match s.right_protagonist {
-        Some(true) => {}
-        Some(false) => return Err(Refusal::WrongProtagonist),
-        None => return Err(Refusal::Unknown),
     }
     // Last: a mission, cutscene or load shows as such before a countdown does.
     match s.cooldown {
@@ -140,10 +118,8 @@ mod tests {
             player_down: Some(false),
             loading: Some(false),
             swapped_model: Some(false),
-            right_protagonist: Some(true),
             save_in_progress: Some(false),
             autosave_running: Some(false),
-            controller_ready: Some(true),
             cooldown: Some(false),
         }
     }
@@ -154,17 +130,15 @@ mod tests {
     }
     #[test]
     fn every_refusal_reason_is_reachable_and_unknown_fails_closed() {
-        let cases: [(fn(&mut Snapshot), Refusal); 11] = [
+        let cases: [(fn(&mut Snapshot), Refusal); 9] = [
             (|s| s.layout_ok = Some(false), Refusal::Layout),
             (|s| s.mission_active = Some(true), Refusal::MissionActive),
             (|s| s.cutscene = Some(true), Refusal::Cutscene),
             (|s| s.player_down = Some(true), Refusal::PlayerDown),
             (|s| s.loading = Some(true), Refusal::Loading),
             (|s| s.swapped_model = Some(true), Refusal::SwappedModel),
-            (|s| s.right_protagonist = Some(false), Refusal::WrongProtagonist),
             (|s| s.save_in_progress = Some(true), Refusal::SaveInProgress),
             (|s| s.autosave_running = Some(true), Refusal::AutosaveRunning),
-            (|s| s.controller_ready = Some(false), Refusal::ControllerNotReady),
             (|s| s.cooldown = Some(true), Refusal::Cooldown),
         ];
         for (set, want) in cases {
@@ -172,16 +146,14 @@ mod tests {
             set(&mut s);
             assert_eq!(check(&s), Err(want));
         }
-        let unknowns: [fn(&mut Snapshot); 10] = [
+        let unknowns: [fn(&mut Snapshot); 8] = [
             |s| s.mission_active = None,
             |s| s.cutscene = None,
             |s| s.player_down = None,
             |s| s.loading = None,
             |s| s.swapped_model = None,
-            |s| s.right_protagonist = None,
             |s| s.save_in_progress = None,
             |s| s.autosave_running = None,
-            |s| s.controller_ready = None,
             |s| s.cooldown = None,
         ];
         for set in unknowns {
@@ -200,12 +172,6 @@ mod tests {
         assert_eq!(check(&s), Err(Refusal::Cooldown));
         s.mission_active = Some(true);
         assert_eq!(check(&s), Err(Refusal::MissionActive));
-        s.mission_active = Some(false);
-        s.right_protagonist = Some(false);
-        assert_eq!(check(&s), Err(Refusal::WrongProtagonist));
-        s.right_protagonist = Some(true);
-        s.controller_ready = Some(false);
-        assert_eq!(check(&s), Err(Refusal::ControllerNotReady));
     }
     #[test]
     fn refusal_texts_are_distinct() {

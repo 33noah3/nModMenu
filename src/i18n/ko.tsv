@@ -1816,11 +1816,14 @@ Chapter 4	챕터 4
 Chapter 5	챕터 5
 Other Missions	기타 미션
 Active Mission	진행 중인 미션
-Start Mission	미션 시작
+Replay Mission	미션 다시 하기
+Replay	다시 하기
+No finished missions yet	아직 완료한 미션 없음
+Load a save first	먼저 저장 파일을 불러오세요
+Unsaved progress is lost, press Enter again	저장하지 않은 진행은 사라집니다. Enter를 다시 누르세요
+Replay requested	다시 하기 요청됨
 Start	시작
-Press Enter again	Enter를 다시 누르세요
 Starting is not available yet	시작은 아직 사용할 수 없습니다
-Start failed	시작 실패
 Started	시작됨
 Game build not recognised	게임 버전을 인식할 수 없습니다
 A mission is active	미션이 진행 중입니다
@@ -1828,23 +1831,13 @@ A cutscene is playing	컷신이 재생 중입니다
 Player is down	플레이어가 쓰러졌습니다
 Game is loading	게임을 불러오는 중입니다
 Swapped model is active	교체한 모델이 활성화되어 있습니다
-Wrong protagonist	잘못된 주인공입니다
 Saving in progress	저장 중입니다
 Game state unknown	게임 상태를 알 수 없습니다
-Story progress will change, press Enter again	스토리 진행이 변경됩니다. Enter를 다시 누르세요
 Backing up	백업 중
 Backup failed	백업 실패
-Jump accepted	점프 수락됨
-Offered in story	스토리에서 제안됨
 Not started	시작되지 않음
-Story controller not ready	스토리 컨트롤러 준비 안 됨
 Ready in	준비까지
 Newer ViceHook required	더 최신 ViceHook 필요
 Not available on this game build	이 게임 빌드에서는 사용할 수 없음
-Story script fault, restart the game	스토리 스크립트 오류, 게임을 다시 시작하세요
-Cannot hold saves	저장을 보류할 수 없음
 Autosave running	자동 저장 진행 중
-Story	스토리
-Offered	제안됨
-Characters may be missing, press Enter again	캐릭터가 없을 수 있습니다. Enter를 다시 누르세요
 Invincible Engine	무적 엔진

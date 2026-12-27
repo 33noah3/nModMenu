@@ -1816,11 +1816,14 @@ Chapter 4	Bab 4
 Chapter 5	Bab 5
 Other Missions	Misi Lainnya
 Active Mission	Misi Aktif
-Start Mission	Mulai Misi
+Replay Mission	Ulangi Misi
+Replay	Ulangi
+No finished missions yet	Belum ada misi yang selesai
+Load a save first	Muat simpanan dulu
+Unsaved progress is lost, press Enter again	Progres yang belum disimpan hilang, tekan Enter lagi
+Replay requested	Pengulangan diminta
 Start	Mulai
-Press Enter again	Tekan Enter lagi
 Starting is not available yet	Memulai belum tersedia
-Start failed	Gagal memulai
 Started	Dimulai
 Game build not recognised	Versi game tidak dikenali
 A mission is active	Sebuah misi sedang aktif
@@ -1828,23 +1831,13 @@ A cutscene is playing	Sebuah cutscene sedang diputar
 Player is down	Pemain tumbang
 Game is loading	Game sedang memuat
 Swapped model is active	Model yang ditukar aktif
-Wrong protagonist	Protagonis salah
 Saving in progress	Penyimpanan sedang berlangsung
 Game state unknown	Status game tidak diketahui
-Story progress will change, press Enter again	Progres cerita akan berubah, tekan Enter lagi
 Backing up	Mencadangkan
 Backup failed	Pencadangan gagal
-Jump accepted	Lompatan diterima
-Offered in story	Ditawarkan di cerita
 Not started	Tidak dimulai
-Story controller not ready	Pengendali cerita belum siap
 Ready in	Siap dalam
 Newer ViceHook required	Perlu ViceHook yang lebih baru
 Not available on this game build	Tidak tersedia di versi game ini
-Story script fault, restart the game	Kesalahan skrip cerita, mulai ulang game
-Cannot hold saves	Tidak bisa menahan penyimpanan
 Autosave running	Simpan otomatis berjalan
-Story	Cerita
-Offered	Ditawarkan
-Characters may be missing, press Enter again	Karakter mungkin hilang, tekan Enter lagi
 Invincible Engine	Mesin kebal

@@ -1,8 +1,8 @@
-//! Missions pages (main menu entry after World, hosted by the World tab): browse the story missions by chapter.
-//! Browsing never changes game state. Starting a mission (confirm, guard, hold
-//! saves, automatic save backup, guard again, jump) needs ViceHook's story-flow
-//! exports (`vh`); without them (older ViceHook, unknown game build) the Start
-//! row stays greyed and only reports why.
+//! Missions pages (main menu entry after World, hosted by the World tab): the
+//! missions finished in the loaded save, by chapter, each with the game's own
+//! replay (`replay`). Browsing never changes game state. A replay runs confirm,
+//! guard, automatic save backup, guard again, request; if the game build, its
+//! scripts or ViceHook do not fit, the row is greyed and the status says why.
 mod backup;
 mod catalogue;
 mod confirm;
@@ -10,6 +10,7 @@ mod facts;
 mod guard;
 mod live;
 mod probe;
+mod replay;
 mod start;
 mod vh;
 
@@ -20,12 +21,12 @@ use crate::{
     tabs,
 };
 use catalogue::{MISSIONS, Mission};
+pub use replay::on_script_entry;
 use start::Env;
 use std::sync::{
     Mutex,
-    atomic::{AtomicBool, AtomicU8, AtomicU64, AtomicUsize, Ordering},
+    atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering},
 };
-use vh::{Api, Avail};
 
 /// First local page of this module inside the World tab.
 pub const ROOT: usize = 12;
@@ -48,6 +49,11 @@ pub(crate) fn longest_status_texts() -> Vec<&'static str> {
 /// Preview/test hook: selects a mission without navigating.
 pub(super) fn preview_select(i: usize) {
     SELECTED.store(i, Ordering::Relaxed);
+}
+
+/// Preview/test hook: a save with every mission finished.
+pub(crate) fn preview_finished() {
+    with_finished(|f| *f = Some((0..MISSIONS.len()).collect()));
 }
 
 pub fn owns(p: usize) -> bool {
@@ -87,19 +93,57 @@ impl Group {
             _ => false,
         }
     }
-    /// Indices into `MISSIONS`, in story order.
+    /// Indices into `MISSIONS` of the finished ones, in story order.
     fn members(self) -> Vec<usize> {
-        MISSIONS.iter().enumerate().filter(|(_, m)| self.holds(m)).map(|(i, _)| i).collect()
+        with_finished(|f| f.iter().flatten().copied().filter(|&i| self.holds(&MISSIONS[i])).collect())
     }
 }
 
-/// Groups that have entries; empty ones stay hidden.
+/// Groups with a finished mission; the others stay hidden.
 fn visible_groups() -> Vec<Group> {
-    (1..=5u8)
-        .map(Group::Chapter)
-        .chain([Group::Other])
-        .filter(|g| MISSIONS.iter().any(|m| g.holds(m)))
-        .collect()
+    (1..=5u8).map(Group::Chapter).chain([Group::Other]).filter(|g| !g.members().is_empty()).collect()
+}
+
+/// Missions finished in the loaded save, as indices into `MISSIONS`; `None` while
+/// that cannot be read.
+type Finished = Option<Vec<usize>>;
+
+#[cfg(not(test))]
+fn with_finished<R>(f: impl FnOnce(&mut Finished) -> R) -> R {
+    static FINISHED: Mutex<Finished> = Mutex::new(None);
+    f(&mut FINISHED.lock().unwrap_or_else(|e| e.into_inner()))
+}
+/// Tests run in parallel: each has its own.
+#[cfg(test)]
+fn with_finished<R>(f: impl FnOnce(&mut Finished) -> R) -> R {
+    thread_local!(static FINISHED: std::cell::RefCell<Finished> = const { std::cell::RefCell::new(None) });
+    FINISHED.with_borrow_mut(f)
+}
+
+/// The game's query "does this record carry flag n", and the flag for "finished".
+/// It answers no for unknown records and without a loaded save.
+const RECORD_HAS_FLAG: u64 = 0x1F24_6A04_BDDA_99AE;
+const FINISHED_FLAG: u64 = 7;
+
+/// `query` answers for one record; a single missing answer makes it all unknown.
+fn read_finished(query: &dyn Fn(u32) -> Option<bool>) -> Finished {
+    let mut done = Vec::new();
+    for (i, m) in MISSIONS.iter().enumerate() {
+        let mut any = query(m.id)?;
+        for id in m.also {
+            any |= query(*id)?;
+        }
+        if any {
+            done.push(i);
+        }
+    }
+    Some(done)
+}
+
+/// Shown instead of missions when there is none to show.
+fn hint() -> RowView {
+    let text = if with_finished(|f| f.is_some()) { "No finished missions yet" } else { guard::Refusal::Unknown.text() };
+    RowView::new(text, Widget::EmptyHint, false)
 }
 
 static SELECTED: AtomicUsize = AtomicUsize::new(usize::MAX);
@@ -112,93 +156,41 @@ static LAST_SAMPLE: AtomicU64 = AtomicU64::new(0);
 static LAST_WATCH: AtomicU64 = AtomicU64::new(0);
 /// The mission flag is watched this often on every page and with the menu closed.
 const WATCH_MS: u64 = 1000;
-/// Guard facts and ViceHook availability are read at most this often (never per frame).
+/// Guard facts are read at most this often (never per frame).
 const SAMPLE_MS: u64 = 500;
-/// Active story nodes (a heap search in ViceHook) are read this often while a page is open.
-const ACTIVE_MS: u64 = 4000;
-/// Older node lists are not shown.
-const ACTIVE_STALE_MS: u64 = 10_000;
-/// 0 not checked yet, 1 ready, 2 ViceHook too old, 3 unsupported here.
-static AVAIL: AtomicU8 = AtomicU8::new(0);
-static LAST_ACTIVE: AtomicU64 = AtomicU64::new(0);
-static ACTIVE: Mutex<Option<(u64, Vec<u32>)>> = Mutex::new(None);
-
-fn check_avail() -> Avail {
-    let a = vh::availability(&vh::Real);
-    AVAIL.store(a as u8 + 1, Ordering::Relaxed);
-    a
-}
-
-/// Start is possible: ViceHook exports, a known build, no earlier script fault.
-fn start_ready() -> bool {
-    AVAIL.load(Ordering::Relaxed) == Avail::Ready as u8 + 1 && !starter().faulted()
-}
-
-/// "Active" or "Offered" while the mission's story node is active; nothing otherwise.
-fn story_text(i: usize) -> Option<&'static str> {
-    let g = ACTIVE.lock().unwrap_or_else(|e| e.into_inner());
-    let (at, nodes) = g.as_ref()?;
-    if live::now_ms().saturating_sub(*at) > ACTIVE_STALE_MS || !live::holds_node(nodes, &MISSIONS[i]) {
-        return None;
-    }
-    Some(if probe::live_flag() == Some(1) { "Active" } else { "Offered" })
-}
-
-/// Story nodes seen active recently by the page's own sampling; `None` when
-/// unknown (never read, or too old).
-fn fresh_active_nodes() -> Option<Vec<u32>> {
-    let g = ACTIVE.lock().unwrap_or_else(|e| e.into_inner());
-    let (at, nodes) = g.as_ref()?;
-    (live::now_ms().saturating_sub(*at) <= ACTIVE_STALE_MS).then(|| nodes.clone())
-}
-
-/// Warning rule for the first Enter: starting this mission may leave characters
-/// missing. No warning only when the story offers this very mission, or it is a
-/// chapter mission later in story order than every offered chapter mission.
-/// Everything else warns: earlier or in between (parallel offers), Other Missions
-/// (no story order), nothing offered, or active nodes unknown. Wrong when the
-/// story offers missions out of catalogue order, or the node list lags behind.
-fn warn_missing(i: usize, active: Option<&[u32]>) -> bool {
-    let Some(nodes) = active else { return true };
-    let offered = |k: usize| live::holds_node(nodes, &MISSIONS[k]);
-    if offered(i) {
-        return false;
-    }
-    let latest = (0..MISSIONS.len()).filter(|&k| MISSIONS[k].chapter.is_some() && offered(k)).max();
-    !(MISSIONS[i].chapter.is_some() && latest.is_some_and(|l| i > l))
-}
-
-pub(super) fn may_miss_characters(i: usize) -> bool {
-    warn_missing(i, fresh_active_nodes().as_deref())
-}
+/// The finished missions are read again this often, on every page.
+const FINISHED_MS: u64 = 3000;
+static LAST_FINISHED: AtomicU64 = AtomicU64::new(0);
 
 fn starter() -> std::sync::MutexGuard<'static, start::Starter> {
     STARTER.lock().unwrap_or_else(|e| e.into_inner())
 }
 
 fn selected() -> Option<usize> {
-    Some(SELECTED.load(Ordering::Relaxed)).filter(|&i| i < MISSIONS.len())
+    Some(SELECTED.load(Ordering::Relaxed)).filter(|i| with_finished(|f| f.iter().flatten().any(|k| k == i)))
 }
 
-/// Status value: the stored result of the last Start press, or the live wait
-/// ("Ready in 12 s") while the 30 s pause runs. Nothing once the wait is over.
+/// Status value: why no replay is possible, else the stored result of the last
+/// press, or the live wait ("Ready in 12 s") while the 30 s pause runs. Nothing once
+/// the wait is over.
+fn status_text(blocked: Option<start::Status>, stored: Option<start::Status>) -> Option<String> {
+    match blocked.or(stored) {
+        None | Some(start::Status::Refused(guard::Refusal::Cooldown)) => facts::cooldown_text(live::now_ms()),
+        Some(s) => Some(s.text().to_string()),
+    }
+}
+
 fn status_for(i: usize) -> Option<String> {
     let stored = starter().status_for(i);
-    match stored {
-        Some(start::Status::Refused(guard::Refusal::Cooldown)) => facts::cooldown_text(live::now_ms()),
-        Some(s) => Some(s.text().to_string()),
-        None if start_ready() => facts::cooldown_text(live::now_ms()),
-        None => None,
-    }
+    status_text(live::Live.blocked(), stored)
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Detail {
     Title,
     Chapter,
-    Start,
+    Replay,
     Status,
-    Story,
 }
 
 fn details() -> Vec<Detail> {
@@ -207,22 +199,18 @@ fn details() -> Vec<Detail> {
     if MISSIONS[i].chapter.is_some() {
         rows.push(Detail::Chapter);
     }
-    rows.push(Detail::Start);
+    rows.push(Detail::Replay);
     if status_for(i).is_some() {
         rows.push(Detail::Status);
-    }
-    // Last, so the Start row never moves when it appears.
-    if story_text(i).is_some() {
-        rows.push(Detail::Story);
     }
     rows
 }
 
 pub fn count(p: usize) -> usize {
     match p {
-        ROOT => 1 + visible_groups().len(),
+        ROOT => 1 + visible_groups().len().max(1),
         MISSION_PAGE => details().len(),
-        _ => Group::of_page(p).map_or(0, |g| g.members().len()),
+        _ => Group::of_page(p).map_or(0, |g| g.members().len().max(1)),
     }
 }
 
@@ -244,7 +232,7 @@ pub fn row_view(p: usize, r: usize) -> RowView {
             0 => info("Active Mission", active_text()),
             _ => match visible_groups().get(r - 1) {
                 Some(g) => RowView::new(format!("{} ({})", g.label(), g.members().len()), Widget::Link, true),
-                None => RowView::new("", Widget::Plain, false),
+                None => hint(),
             },
         };
     }
@@ -254,14 +242,15 @@ pub fn row_view(p: usize, r: usize) -> RowView {
         return match d {
             Detail::Title => info("Mission", m.map_or("None", |m| m.title)),
             Detail::Chapter => info("Chapter", format!("Chapter {}", m.and_then(|m| m.chapter).unwrap_or(0))),
-            Detail::Start => RowView::new("Start Mission", Widget::Action { verb: "Start" }, start_ready()),
+            Detail::Replay => {
+                RowView::new("Replay Mission", Widget::Action { verb: "Replay" }, live::Live.blocked().is_none())
+            },
             Detail::Status => info("Status", selected().and_then(status_for).unwrap_or_default()),
-            Detail::Story => info("Story", selected().and_then(story_text).unwrap_or("")),
         };
     }
     match Group::of_page(p).and_then(|g| g.members().get(r).copied()) {
         Some(i) => RowView::new(MISSIONS[i].title, Widget::Link, true),
-        None => RowView::new("", Widget::Plain, false),
+        None => hint(),
     }
 }
 
@@ -272,7 +261,11 @@ pub fn fav_target(p: usize, r: usize) -> Option<Fav> {
 }
 
 pub fn favoritable(p: usize, r: usize) -> bool {
-    !(p == MISSION_PAGE || (p == ROOT && r == 0))
+    match p {
+        ROOT => (1..=visible_groups().len()).contains(&r),
+        MISSION_PAGE => false,
+        _ => Group::of_page(p).is_some_and(|g| r < g.members().len()),
+    }
 }
 
 pub fn parent(p: usize) -> Parent {
@@ -308,10 +301,10 @@ pub fn press(m: &mut Menu, p: usize, key: u32) {
             open(m, g.page());
         }
     } else if p == MISSION_PAGE {
-        if details().get(m.row) == Some(&Detail::Start)
+        if details().get(m.row) == Some(&Detail::Replay)
             && let Some(i) = selected()
         {
-            starter().press(&live::Live::real(), i);
+            starter().press(&live::Live, i);
         }
     } else if let Some(i) = Group::of_page(p).and_then(|g| g.members().get(m.row).copied()) {
         SELECTED.store(i, Ordering::Relaxed);
@@ -319,34 +312,33 @@ pub fn press(m: &mut Menu, p: usize, key: u32) {
     }
 }
 
-/// Fiber tick: availability, guard facts and active nodes (all throttled, never
-/// per frame) and the running start.
+/// Fiber tick: finished missions and guard facts (throttled, never per frame) and
+/// the replay being prepared.
 pub fn tick() {
     let now = live::now_ms();
     watch_flag(now, &|| {
         probe::verify_flag_layout();
         probe::live_flag()
     });
+    if now.saturating_sub(LAST_FINISHED.load(Ordering::Relaxed)) >= FINISHED_MS {
+        LAST_FINISHED.store(now, Ordering::Relaxed);
+        let done = read_finished(&|id| super::clear::yes(RECORD_HAS_FLAG, &[u64::from(id), FINISHED_FLAG]).ok());
+        with_finished(|f| *f = done);
+    }
     let running = starter().running();
     if !(OPEN.load(Ordering::Relaxed) || running) {
         return;
     }
     if now.saturating_sub(LAST_SAMPLE.load(Ordering::Relaxed)) >= SAMPLE_MS && !running {
-        // While a start runs it asks for what it needs itself (fewer heap searches).
         LAST_SAMPLE.store(now, Ordering::Relaxed);
         LAST_WATCH.store(now, Ordering::Relaxed); // the sample reads the flag too
-        let ready = check_avail() == Avail::Ready;
         let snap = facts::sample(now);
         if !FACTS_LOGGED.swap(true, Ordering::Relaxed) {
-            crate::log(format!("missions: guard facts {snap:?} vicehook={ready}"));
-        }
-        if ready && now.saturating_sub(LAST_ACTIVE.load(Ordering::Relaxed)) >= ACTIVE_MS {
-            LAST_ACTIVE.store(now, Ordering::Relaxed);
-            let nodes = vh::Real.active_nodes();
-            *ACTIVE.lock().unwrap_or_else(|e| e.into_inner()) = nodes.map(|n| (now, n));
+            let finished = with_finished(|f| f.as_ref().map(Vec::len));
+            crate::log(format!("missions: guard facts {snap:?} finished={finished:?} blocked={:?}", live::Live.blocked()));
         }
     }
-    starter().tick(&live::Live::real());
+    starter().tick(&live::Live);
 }
 
 /// Feeds the 30 s pause from the flag byte alone, about once a second, whatever
@@ -361,23 +353,9 @@ fn watch_flag(now: u64, read: &dyn Fn() -> Option<u8>) {
     facts::observe_flag(now, read());
 }
 
-/// ViceHook attached: look up its story exports (all optional).
-pub fn init_fiber(vh_module: windows::Win32::Foundation::HMODULE) {
-    vh::init(vh_module);
-}
-
-/// ViceHook unloads this module: let the saves go at once (script thread).
-pub fn unload() {
-    let live = live::Live::real();
-    match STARTER.try_lock() {
-        Ok(mut s) => s.abort(&live),
-        Err(_) => live.release(0),
-    }
-}
-
 /// The World tab needs the script fiber while a Missions page is open or a
-/// start is running, and from the game's start when the loaded ViceHook can
-/// start missions at all: the mission flag is watched meanwhile (see `watch_flag`).
+/// replay is being prepared, and from the game's start when the loaded ViceHook
+/// allows replays at all: mission flag and finished missions are watched meanwhile.
 pub fn wants_fiber() -> bool {
     OPEN.load(Ordering::Relaxed) || starter().running() || vh::installed()
 }
@@ -409,61 +387,90 @@ mod tests {
     use guard::{Refusal, Snapshot};
     use std::collections::HashSet;
 
+    fn all_groups() -> Vec<Group> {
+        (1..=5u8).map(Group::Chapter).chain([Group::Other]).collect()
+    }
+
     #[test]
     fn catalogue_is_consistent() {
-        let mut nodes = HashSet::new();
-        let mut keys = HashSet::new();
+        let mut ids = HashSet::new();
         let mut titles = HashSet::new();
         for m in MISSIONS {
-            assert!(nodes.insert(m.node), "{:#x}", m.node);
-            for n in m.also {
-                assert!(nodes.insert(*n), "{n:#x}");
+            for id in [m.id].iter().chain(m.also) {
+                assert!(ids.insert(*id), "{id:#x}");
             }
-            assert!(keys.insert(m.title_key), "{}", m.title);
             assert!(titles.insert(m.title), "{}", m.title);
             assert!(!m.title.is_empty() && m.title.is_ascii());
             assert!(m.chapter.is_none_or(|c| (1..=5).contains(&c)));
         }
-        // Every mission sits in exactly one group; counts add up.
-        let all: Vec<Group> = (1..=5u8).map(Group::Chapter).chain([Group::Other]).collect();
-        let mut seen = vec![0usize; MISSIONS.len()];
-        for g in &all {
-            for i in g.members() {
-                seen[i] += 1;
-            }
-        }
-        assert!(seen.iter().all(|&n| n == 1));
-        assert_eq!(all.iter().map(|g| g.members().len()).sum::<usize>(), MISSIONS.len());
+        // With everything finished each mission sits in exactly one group.
+        preview_finished();
+        let mut shown: Vec<usize> = all_groups().iter().flat_map(|g| g.members()).collect();
+        shown.sort();
+        assert_eq!(shown, (0..MISSIONS.len()).collect::<Vec<_>>());
         // Story order: chapters never go backwards.
         let ch: Vec<u8> = MISSIONS.iter().filter_map(|m| m.chapter).collect();
         assert!(ch.windows(2).all(|w| w[0] <= w[1]));
-        assert_eq!(MISSIONS.len(), 94);
-        assert_eq!(Group::Chapter(1).members().len(), 21);
+        assert_eq!((MISSIONS.len(), Group::Chapter(1).members().len(), Group::Other.members().len()), (94, 19, 6));
     }
 
     #[test]
-    fn title_keys_are_the_hash_of_the_game_ids_where_known() {
-        // Mission titles in the game text are keyed by joaat of the script id.
+    fn ids_are_the_hash_of_the_game_names_where_known() {
         assert_eq!(crate::vehicle_tools::garage::owner::joaat("int_chase"), 0x03DA_4607);
-        let gone_fishing = MISSIONS.iter().find(|m| m.title == "Gone Fishing").unwrap();
-        assert_eq!(gone_fishing.title_key, 0x03DA_4607);
+        assert_eq!(MISSIONS.iter().find(|m| m.title == "Gone Fishing").unwrap().id, 0x03DA_4607);
     }
 
     #[test]
-    fn empty_groups_stay_hidden() {
-        assert_eq!(visible_groups(), (1..=5u8).map(Group::Chapter).collect::<Vec<_>>());
-        assert_eq!(count(OTHER_PAGE), 0);
-        assert_eq!(count(ROOT), 1 + 5);
+    fn only_a_complete_answer_counts_and_either_record_of_a_mission_does() {
+        assert_eq!(read_finished(&|_| Some(false)), Some(vec![]));
+        let last = MISSIONS.last().unwrap().id;
+        assert_eq!(read_finished(&|id| (id != last).then_some(true)), None);
+        let two = MISSIONS.iter().position(|m| !m.also.is_empty()).unwrap();
+        for id in [MISSIONS[two].id, MISSIONS[two].also[0]] {
+            assert_eq!(read_finished(&|q| Some(q == id)), Some(vec![two]));
+        }
+    }
+
+    #[test]
+    fn only_finished_missions_show_and_the_list_grows() {
+        let _g = TEST_LOCK.lock().unwrap();
+        let labels = |p: usize| (0..count(p)).map(|r| row_view(p, r).label).collect::<Vec<_>>();
+        SELECTED.store(2, Ordering::Relaxed);
+        for (state, text) in [(None, "Game state unknown"), (Some(vec![]), "No finished missions yet")] {
+            with_finished(|f| *f = state);
+            assert_eq!(labels(ROOT), ["Active Mission", text]);
+            for g in all_groups() {
+                assert_eq!(labels(g.page()), [text]);
+                let v = row_view(g.page(), 0);
+                assert!(!v.available && v.widget == Widget::EmptyHint && !favoritable(g.page(), 0));
+            }
+            assert!(!favoritable(ROOT, 1) && fav_target(ROOT, 1).is_none());
+            // A mission page left open names nothing.
+            assert_eq!(row_view(MISSION_PAGE, 0).widget, Widget::Choice { text: "None".into() });
+            assert_eq!(count(MISSION_PAGE), 1);
+        }
+        with_finished(|f| *f = Some(vec![2]));
+        assert_eq!(labels(ROOT), ["Active Mission", "Chapter 1 (1)"]);
+        assert_eq!(labels(ROOT + 1), [MISSIONS[2].title]);
+        assert_eq!(selected(), Some(2));
+        let side = MISSIONS.iter().position(|m| m.chapter.is_none()).unwrap();
+        with_finished(|f| *f = Some(vec![0, 2, side]));
+        assert_eq!(labels(ROOT), ["Active Mission", "Chapter 1 (2)", "Other Missions (1)"]);
+        assert_eq!(labels(ROOT + 1), [MISSIONS[0].title, MISSIONS[2].title]);
+        assert_eq!(labels(OTHER_PAGE), [MISSIONS[side].title]);
+        assert_eq!(parent(OTHER_PAGE), Parent::Local { page: ROOT, row: 2 });
+        assert_eq!(parent(MISSION_PAGE), Parent::Local { page: ROOT + 1, row: 1 });
     }
 
     #[test]
     fn root_rows_show_active_state_and_counts() {
+        preview_finished();
         let v = row_view(ROOT, 0);
         assert_eq!(v.label, "Active Mission");
         assert!(v.read_only);
         assert_eq!(v.widget, Widget::Choice { text: "Unknown".into() });
         let v = row_view(ROOT, 1);
-        assert_eq!(v.label, "Chapter 1 (21)");
+        assert_eq!(v.label, "Chapter 1 (19)");
         assert_eq!(v.widget, Widget::Link);
         assert_eq!(fav_target(ROOT, 1), Some(Fav::Page(tabs::WORLD_BASE + ROOT + 1)));
         assert_eq!(fav_target(ROOT, 0), None);
@@ -471,22 +478,19 @@ mod tests {
     }
 
     #[test]
-    fn without_vicehook_exports_start_only_reports() {
+    fn without_vicehook_the_replay_is_greyed_with_the_reason() {
         let _g = TEST_LOCK.lock().unwrap();
         *starter() = start::Starter::new();
-        AVAIL.store(0, Ordering::Relaxed);
-        // The test process has no ViceHook (like 0.3.4): nothing is held, backed up or jumped.
-        assert_eq!(check_avail(), Avail::NeedsViceHook);
-        assert!(!start_ready());
-        starter().press(&live::Live::real(), 0);
-        assert_eq!(starter().status_for(0), Some(start::Status::NeedsViceHook));
+        preview_finished();
+        SELECTED.store(1, Ordering::Relaxed);
+        // The test process has no ViceHook: nothing is backed up or asked for.
+        starter().press(&live::Live, 1);
+        assert_eq!(starter().status_for(1), None);
         assert!(!starter().running());
+        assert!(!row_view(MISSION_PAGE, 2).available);
+        assert_eq!(status_for(1).as_deref(), Some("Newer ViceHook required"));
         assert!(!wants_fiber());
         assert!(guard::check(&Snapshot::EMPTY).is_err());
-        // Menu unload with nothing running is harmless.
-        unload();
-        *starter() = start::Starter::new();
-        AVAIL.store(0, Ordering::Relaxed);
     }
 
     fn fresh_watch() {
@@ -544,93 +548,28 @@ mod tests {
     fn status_shows_the_live_wait_and_returns_to_normal_by_itself() {
         let _g = TEST_LOCK.lock().unwrap();
         fresh_watch();
-        *starter() = start::Starter::new();
-        // Start possible: a wait that runs shows as the Status value, no press needed.
-        AVAIL.store(Avail::Ready as u8 + 1, Ordering::Relaxed);
-        SELECTED.store(1, Ordering::Relaxed);
         let now = live::now_ms();
-        facts::note_jump(now);
-        let text = status_for(1).expect("wait is shown");
-        assert!(text.starts_with("Ready in ") && text.ends_with(" s"), "{text}");
-        assert!(details().contains(&Detail::Status));
-        assert_eq!(row_view(MISSION_PAGE, 3).label, "Status");
+        facts::observe_flag(now, Some(0));
+        // A wait that runs shows as the Status value, no press needed; so it does for a
+        // refusal because of it.
+        let cooldown = Some(start::Status::Refused(Refusal::Cooldown));
+        for stored in [None, cooldown] {
+            let text = status_text(None, stored).expect("wait is shown");
+            assert!(text.starts_with("Ready in ") && text.ends_with(" s"), "{text}");
+        }
+        assert_eq!(status_text(Some(start::Status::LoadSave), cooldown).as_deref(), Some("Load a save first"));
+        assert_eq!(status_text(None, Some(start::Status::Started)).as_deref(), Some("Started"));
         // No wait running (the countdown running out is covered by `facts::cooldown_text`
-        // above): the row is gone again by itself.
+        // above): nothing to show again.
         facts::reset_for_test();
-        assert_eq!(status_for(1), None);
-        assert!(!details().contains(&Detail::Status));
-        // A refusal for the wait stores no text of its own: it is the live countdown.
-        facts::note_jump(live::now_ms());
-        assert!(status_for(1).is_some());
-        AVAIL.store(0, Ordering::Relaxed);
-        assert_eq!(status_for(1), None);
-        facts::reset_for_test();
-    }
-
-    #[test]
-    fn warning_rule_offered_later_earlier_and_unknown() {
-        let node = |i: usize| MISSIONS[i].node;
-        let nodes = [node(10)];
-        // Offered in the story: the old text.
-        assert!(!warn_missing(10, Some(&nodes)));
-        // Later than everything offered: no warning. Earlier: warning.
-        assert!(!warn_missing(11, Some(&nodes)) && !warn_missing(40, Some(&nodes)));
-        assert!(warn_missing(1, Some(&nodes)) && warn_missing(9, Some(&nodes)));
-        // Two offered at once: between them is ambiguous, so it warns.
-        let two = [node(10), node(15)];
-        assert!(!warn_missing(15, Some(&two)) && !warn_missing(10, Some(&two)));
-        assert!(warn_missing(12, Some(&two)) && warn_missing(3, Some(&two)));
-        assert!(!warn_missing(16, Some(&two)));
-        // A second node of the mission counts as offered too.
-        let also = MISSIONS.iter().position(|m| !m.also.is_empty()).unwrap();
-        assert!(!warn_missing(also, Some(&[MISSIONS[also].also[0]])));
-        // Nothing offered or no list at all: unknown position, so it warns.
-        assert!(warn_missing(10, Some(&[])) && warn_missing(10, None));
-        assert!(warn_missing(10, Some(&[0xDEAD_BEEF])));
-    }
-
-    #[test]
-    fn the_warning_reads_the_menus_own_fresh_node_list_only() {
-        let _g = TEST_LOCK.lock().unwrap();
-        *ACTIVE.lock().unwrap() = None;
-        assert!(may_miss_characters(5));
-        *ACTIVE.lock().unwrap() = Some((live::now_ms(), vec![MISSIONS[5].node]));
-        assert!(!may_miss_characters(5) && !may_miss_characters(6) && may_miss_characters(4));
-        // An old list is unknown again.
-        if live::now_ms() > ACTIVE_STALE_MS {
-            *ACTIVE.lock().unwrap() = Some((live::now_ms() - ACTIVE_STALE_MS - 1, vec![MISSIONS[5].node]));
-            assert!(may_miss_characters(5));
-        }
-        *ACTIVE.lock().unwrap() = None;
-    }
-
-    #[test]
-    fn active_story_node_shows_active_or_offered_only() {
-        let _g = TEST_LOCK.lock().unwrap();
-        *starter() = start::Starter::new();
-        SELECTED.store(1, Ordering::Relaxed);
-        let rows = |n| (0..n).map(|r| row_view(MISSION_PAGE, r).label).collect::<Vec<_>>();
-        assert_eq!(rows(count(MISSION_PAGE)), ["Mission", "Chapter", "Start Mission"]);
-        *ACTIVE.lock().unwrap() = Some((live::now_ms(), vec![MISSIONS[1].node]));
-        // No mission flag readable in tests: not "Active", so it is offered.
-        assert_eq!(story_text(1), Some("Offered"));
-        assert_eq!(story_text(2), None);
-        let n = count(MISSION_PAGE);
-        assert_eq!(rows(n), ["Mission", "Chapter", "Start Mission", "Story"]);
-        assert_eq!(row_view(MISSION_PAGE, 3).widget, Widget::Choice { text: "Offered".into() });
-        // Stale lists are not shown.
-        *ACTIVE.lock().unwrap() = Some((live::now_ms().saturating_sub(ACTIVE_STALE_MS + 1), vec![MISSIONS[1].node]));
-        if live::now_ms() > ACTIVE_STALE_MS {
-            assert_eq!(story_text(1), None);
-        }
-        *ACTIVE.lock().unwrap() = None;
-        assert_eq!(story_text(1), None);
+        assert_eq!((status_text(None, None), status_text(None, cooldown)), (None, None));
     }
 
     #[test]
     fn navigation_breadcrumb_selection_and_back() {
         use crate::keys::{BACK, DOWN};
         let _g = TEST_LOCK.lock().unwrap();
+        preview_finished();
         let mut m = Menu::fake();
         m.row = m.home_index("Missions");
         let home_row = m.row;
@@ -651,11 +590,8 @@ mod tests {
         assert_eq!(m.row_view(0).label, "Mission");
         assert_eq!(m.row_view(0).widget, Widget::Choice { text: MISSIONS[1].title.into() });
         assert_eq!(m.row_view(1).widget, Widget::Choice { text: "Chapter 1".into() });
-        let start = m.row_view(2);
-        assert_eq!((start.label.as_str(), start.available), ("Start Mission", false));
-        m.row = 2;
-        *starter() = start::Starter::new();
-        m.press(ENTER);
+        let replay = m.row_view(2);
+        assert_eq!((replay.label.as_str(), replay.available), ("Replay Mission", false));
         assert_eq!(m.row_view(3).label, "Status");
         assert_eq!(m.row_view(3).widget, Widget::Choice { text: "Newer ViceHook required".into() });
         m.press(BACK);
@@ -671,6 +607,7 @@ mod tests {
     fn search_favourites_and_tokens() {
         use crate::keys::{DOWN, FAV};
         let _g = TEST_LOCK.lock().unwrap();
+        preview_finished();
         let mut m = Menu::fake();
         m.row = m.home_index("Search");
         m.press(ENTER);
@@ -704,10 +641,10 @@ mod tests {
     fn preview_shots_open_populated_missions_pages() {
         let _g = TEST_LOCK.lock().unwrap();
         for (name, page, rows) in [
-            ("world-missions", ROOT, 6),
-            ("world-missions-de", ROOT, 6),
-            ("world-missions-chapter", ROOT + 2, Group::Chapter(2).members().len()),
-            ("world-missions-mission", MISSION_PAGE, 3),
+            ("world-missions", ROOT, 7),
+            ("world-missions-de", ROOT, 7),
+            ("world-missions-chapter", ROOT + 2, 10),
+            ("world-missions-mission", MISSION_PAGE, 4),
         ] {
             let mut m = Menu::fake();
             let shot = crate::tabs::shots().into_iter().find(|s| s.name == name).unwrap();
@@ -773,6 +710,7 @@ mod tests {
         use crate::keys::BACK;
         use crate::menu::HOME_PAGE;
         let _g = TEST_LOCK.lock().unwrap();
+        preview_finished();
         let mut m = Menu::fake();
         let home_row = m.home_index("Missions");
         // Entered from the main menu: root, chapter, mission, and all the way back.
@@ -860,10 +798,8 @@ mod tests {
     fn translations_exist_in_all_languages() {
         use crate::i18n::{Language, path_is_translated};
         let mut keys: Vec<String> = [
-            "Missions", "Mission", "Chapter", "Other Missions", "Active Mission", "Start Mission", "Status",
-            "Active", "None", "Unknown", "Start", "Press Enter again", "Story", "Offered", "Start failed",
-            "Started", "Story progress will change, press Enter again", "Backing up", "Backup failed",
-            "Jump accepted", "Offered in story", "Not started", "Ready in",
+            "Missions", "Mission", "Chapter", "Other Missions", "Active Mission", "Replay Mission", "Replay", "Status",
+            "Active", "None", "Unknown", "Ready in", "No finished missions yet",
         ]
         .map(String::from)
         .into();

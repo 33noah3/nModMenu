@@ -1816,11 +1816,14 @@ Chapter 4	Rozdział 4
 Chapter 5	Rozdział 5
 Other Missions	Inne misje
 Active Mission	Aktywna misja
-Start Mission	Rozpocznij misję
+Replay Mission	Powtórz misję
+Replay	Powtórz
+No finished missions yet	Brak ukończonych misji
+Load a save first	Najpierw wczytaj zapis
+Unsaved progress is lost, press Enter again	Niezapisany postęp przepadnie, naciśnij Enter ponownie
+Replay requested	Zażądano powtórki
 Start	Rozpocznij
-Press Enter again	Naciśnij Enter ponownie
 Starting is not available yet	Rozpoczęcie jeszcze niedostępne
-Start failed	Nie udało się rozpocząć
 Started	Rozpoczęto
 Game build not recognised	Nierozpoznana wersja gry
 A mission is active	Misja jest aktywna
@@ -1828,23 +1831,13 @@ A cutscene is playing	Trwa scena przerywnikowa
 Player is down	Gracz jest pokonany
 Game is loading	Gra się wczytuje
 Swapped model is active	Aktywny podmieniony model
-Wrong protagonist	Zły bohater
 Saving in progress	Trwa zapisywanie
 Game state unknown	Stan gry nieznany
-Story progress will change, press Enter again	Postęp fabuły się zmieni, naciśnij Enter ponownie
 Backing up	Tworzenie kopii
 Backup failed	Kopia nie powiodła się
-Jump accepted	Skok zaakceptowany
-Offered in story	Zaoferowana w fabule
 Not started	Nie rozpoczęto
-Story controller not ready	Kontroler fabuły niegotowy
 Ready in	Gotowe za
 Newer ViceHook required	Wymagany nowszy ViceHook
 Not available on this game build	Niedostępne w tej wersji gry
-Story script fault, restart the game	Błąd skryptu fabuły, uruchom grę ponownie
-Cannot hold saves	Nie można wstrzymać zapisów
 Autosave running	Trwa autozapis
-Story	Fabuła
-Offered	Zaoferowana
-Characters may be missing, press Enter again	Może brakować postaci, naciśnij Enter ponownie
 Invincible Engine	Nieśmiertelny silnik

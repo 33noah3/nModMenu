@@ -964,7 +964,6 @@ impl Tab for WorldTab {
         clear::init(vh, base, size);
         esp::set_base(base);
         missions::set_base(base);
-        missions::init_fiber(vh);
     }
     fn tick(&self, _: usize) {
         flood::tick();
@@ -1171,12 +1170,16 @@ impl Tab for WorldTab {
             },
             Shot {
                 name: "world-missions",
-                setup: |m| setup(m, missions::ROOT),
+                setup: |m| {
+                    setup(m, missions::ROOT);
+                    missions::preview_finished();
+                },
             },
             Shot {
                 name: "world-missions-de",
                 setup: |m| {
                     setup(m, missions::ROOT);
+                    missions::preview_finished();
                     m.language = crate::i18n::Language::De;
                     m.row = 2;
                 },
@@ -1185,6 +1188,7 @@ impl Tab for WorldTab {
                 name: "world-missions-chapter",
                 setup: |m| {
                     setup(m, missions::ROOT + 2);
+                    missions::preview_finished();
                     m.row = 3;
                 },
             },
@@ -1192,6 +1196,7 @@ impl Tab for WorldTab {
                 name: "world-missions-mission",
                 setup: |m| {
                     setup(m, missions::ROOT + 7);
+                    missions::preview_finished();
                     missions::preview_select(3);
                     m.row = 2;
                 },

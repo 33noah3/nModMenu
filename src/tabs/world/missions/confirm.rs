@@ -1,7 +1,7 @@
 //! Two-step confirmation: the second press on the same mission within the
 //! window confirms; anything else (other mission, too late) re-arms.
 
-/// Long enough to read "Story progress will change, press Enter again".
+/// Long enough to read "Unsaved progress is lost, press Enter again".
 pub const WINDOW_MS: u64 = 8000;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

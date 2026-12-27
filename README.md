@@ -100,7 +100,7 @@ Set time and weather to frame the perfect scene. Manage nearby NPCs, call in bod
 
 ### Missions
 
-Browse the story missions by chapter, see which one is active and start one from the menu. Your story saves are backed up before every start.
+Replay the missions you have finished in the loaded save, as often as you like. They are listed by chapter, and the list grows as you play on. Replays use the game's own hidden mission replay: it loads your latest save, runs the mission and returns to that save, so save first. Your story saves are backed up before every replay.
 
 ### Extras
 
@@ -177,6 +177,7 @@ Check `mods/ModMenu.log` if the menu fails to load. Close the game before changi
 - **VISE** (Copyright (c) 2026 letilav0) uses the MIT license (`licenses/VISE-LICENSE.txt`). Its reverse-engineering notes, native hashes and ABI references were used as orientation, and it supplied mission chapter and order data; all nModMenu implementation is original.
 - **Kerosene** (MIT license) was referenced for native/function orientation; all nModMenu implementation is original.
 - **shyncf-source/gta6-runtime-hashes** supplied the scenario name list via VISE MIT data.
+- **githmagl/dear-diary** (GPL-3.0) was studied to learn that the game has a hidden mission replay and how it is reached; no code, text or data from it is used.
 - **GTA VI Landmarks Data** by [gtadb.org and contributors](https://map.gtadb.org) uses [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We reformatted the data, stripped surrounding quotes, suffixed duplicate IDs with `-2` and dropped the area column.
 - **GTAArtDeco** by Rockstar Games, Inc. and Colophon Foundry remains subject to its original terms. Game assets and trademarks belong to their respective owners.
 

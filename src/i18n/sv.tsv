@@ -1816,11 +1816,14 @@ Chapter 4	Kapitel 4
 Chapter 5	Kapitel 5
 Other Missions	Andra uppdrag
 Active Mission	Aktivt uppdrag
-Start Mission	Starta uppdrag
+Replay Mission	Spela om uppdrag
+Replay	Spela om
+No finished missions yet	Inga avklarade uppdrag än
+Load a save first	Ladda en sparfil först
+Unsaved progress is lost, press Enter again	Osparade framsteg går förlorade, tryck Enter igen
+Replay requested	Omspelning begärd
 Start	Starta
-Press Enter again	Tryck Enter igen
 Starting is not available yet	Start är inte tillgänglig ännu
-Start failed	Start misslyckades
 Started	Startad
 Game build not recognised	Spelversionen känns inte igen
 A mission is active	Ett uppdrag pågår
@@ -1828,23 +1831,13 @@ A cutscene is playing	En filmsekvens pågår
 Player is down	Spelaren är nere
 Game is loading	Spelet laddar
 Swapped model is active	Bytt modell är aktiv
-Wrong protagonist	Fel huvudperson
 Saving in progress	Sparning pågår
 Game state unknown	Spelets tillstånd är okänt
-Story progress will change, press Enter again	Berättelsens framsteg ändras, tryck Enter igen
 Backing up	Säkerhetskopierar
 Backup failed	Säkerhetskopian misslyckades
-Jump accepted	Hopp godkänt
-Offered in story	Erbjuds i berättelsen
 Not started	Inte startad
-Story controller not ready	Berättelsekontrollen är inte redo
 Ready in	Redo om
 Newer ViceHook required	Nyare ViceHook krävs
 Not available on this game build	Inte tillgängligt i den här spelversionen
-Story script fault, restart the game	Fel i berättelseskriptet, starta om spelet
-Cannot hold saves	Kan inte hålla inne sparningar
 Autosave running	Autospara pågår
-Story	Berättelse
-Offered	Erbjuden
-Characters may be missing, press Enter again	Figurer kan saknas, tryck Enter igen
 Invincible Engine	Osårbar motor

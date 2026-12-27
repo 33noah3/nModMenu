@@ -1816,11 +1816,14 @@ Chapter 4	第4章
 Chapter 5	第5章
 Other Missions	その他のミッション
 Active Mission	進行中のミッション
-Start Mission	ミッションを開始
+Replay Mission	ミッションをリプレイ
+Replay	リプレイ
+No finished missions yet	クリア済みのミッションはまだありません
+Load a save first	先にセーブをロードしてください
+Unsaved progress is lost, press Enter again	未保存の進行は失われます。もう一度Enterを押してください
+Replay requested	リプレイを要求しました
 Start	開始
-Press Enter again	もう一度Enterを押してください
 Starting is not available yet	開始はまだ利用できません
-Start failed	開始に失敗しました
 Started	開始しました
 Game build not recognised	ゲームのバージョンを認識できません
 A mission is active	ミッションが進行中です
@@ -1828,23 +1831,13 @@ A cutscene is playing	カットシーン再生中です
 Player is down	プレイヤーが戦闘不能です
 Game is loading	ゲームを読み込み中です
 Swapped model is active	入れ替えたモデルが有効です
-Wrong protagonist	主人公が違います
 Saving in progress	セーブ中です
 Game state unknown	ゲームの状態が不明です
-Story progress will change, press Enter again	ストーリーの進行が変わります。もう一度Enterを押してください
 Backing up	バックアップ中
 Backup failed	バックアップに失敗
-Jump accepted	ジャンプを受理
-Offered in story	ストーリーで提示
 Not started	未開始
-Story controller not ready	ストーリー制御の準備未完了
 Ready in	あと
 Newer ViceHook required	新しいViceHookが必要
 Not available on this game build	このゲームビルドでは利用不可
-Story script fault, restart the game	ストーリースクリプトの障害、ゲームを再起動
-Cannot hold saves	セーブを保留できません
 Autosave running	オートセーブ中
-Story	ストーリー
-Offered	提示中
-Characters may be missing, press Enter again	キャラが欠ける恐れあり。もう一度Enterを押してください
 Invincible Engine	無敵エンジン

@@ -5,16 +5,13 @@ use super::{guard::Snapshot, vh};
 use crate::tabs::world::clear;
 use std::sync::Mutex;
 
-/// Teardown pause the story needs after a mission or jump ended.
+/// Teardown pause the story needs after a mission ended.
 pub const COOLDOWN_MS: u64 = 30_000;
 /// A cached snapshot older than this counts as unknown.
 pub const FRESH_MS: u64 = 1500;
 /// Flag observations further apart than this leave a blind gap (a mission could
 /// have started and ended unseen), which restarts the cooldown.
 const GAP_MS: u64 = 3000;
-
-const JASON: u32 = 0x072B_3FF4;
-const LUCIA: u32 = 0xD058_819F;
 
 const IS_CUTSCENE_PLAYING: u64 = 0x5729_0336_25ED_A6F2;
 const IS_SAVE_IN_PROGRESS: u64 = 0xF5B0_5E48_C919_637E;
@@ -23,15 +20,11 @@ const INITIAL_LOADING_SCREEN: u64 = 0x24BA_3073_F323_F757;
 const SCREEN_FADED_OUT: u64 = 0x20D0_07B8_0AB8_D37F;
 const IS_PED_DEAD_OR_DYING: u64 = 0x7736_AFC7_CCE8_2124;
 const IS_PED_BEING_ARRESTED: u64 = 0xBA01_2977_6F5F_60C5;
-const GET_PLAYER_CHARACTER_HASH: u64 = 0x6BB6_83FC_651C_CE47;
 
 /// Reads of the game's natives; faked in tests.
 pub trait Natives {
     fn flag(&self, hash: u64, args: &[u64]) -> Option<bool>;
-    fn value(&self, hash: u64, args: &[u64]) -> Option<u64>;
     fn player_ped(&self) -> Option<[u64; 2]>;
-    /// ViceHook: story controller running, ticking, not busy.
-    fn controller_ready(&self) -> Option<bool>;
     /// ViceHook: an autosave is queued or being written.
     fn autosave_running(&self) -> Option<bool>;
 }
@@ -41,18 +34,12 @@ impl Natives for Live {
     fn flag(&self, hash: u64, args: &[u64]) -> Option<bool> {
         clear::has(hash).then(|| clear::yes(hash, args).ok()).flatten()
     }
-    fn value(&self, hash: u64, args: &[u64]) -> Option<u64> {
-        clear::has(hash).then(|| clear::call(hash, args).ok().map(|v| v[0])).flatten()
-    }
     fn player_ped(&self) -> Option<[u64; 2]> {
         let ped = clear::call(clear::PLAYER, &[]).ok().filter(|p| *p != [0; 2])?;
         clear::yes(clear::EXISTS, &ped).ok()?.then_some(ped)
     }
-    fn controller_ready(&self) -> Option<bool> {
-        vh::controller_ready(&vh::Real)
-    }
     fn autosave_running(&self) -> Option<bool> {
-        vh::autosave_running(&vh::Real)
+        vh::autosave_running()
     }
 }
 
@@ -76,11 +63,6 @@ impl Quiet {
             Some(false) => {}
             _ => self.quiet_since = None,
         }
-    }
-    /// A jump or mission just ended: the cooldown starts now.
-    pub fn restart(&mut self, now: u64) {
-        self.last_seen = Some(now);
-        self.quiet_since = Some(now);
     }
     /// `Some(true)` = still cooling down or not observed long enough.
     pub fn cooling(&self, now: u64) -> Option<bool> {
@@ -139,12 +121,6 @@ pub fn read(
             n.flag(IS_PED_BEING_ARRESTED, &[p[0], p[1]]),
         ])
     });
-    // Protagonist: only Jason and Lucia can start the story flow; which of them a
-    // particular mission wants is decided by the story controller, not here.
-    let right_protagonist = n
-        .value(GET_PLAYER_CHARACTER_HASH, &[0])
-        .map(|h| h as u32)
-        .map(|h| h == JASON || h == LUCIA);
     Snapshot {
         layout_ok,
         mission_active,
@@ -156,10 +132,8 @@ pub fn read(
             n.flag(SCREEN_FADED_OUT, &[]),
         ]),
         swapped_model: Some(swapped),
-        right_protagonist,
         save_in_progress: n.flag(IS_SAVE_IN_PROGRESS, &[]),
         autosave_running: n.autosave_running(),
-        controller_ready: n.controller_ready(),
         cooldown: quiet.cooling(now),
     }
 }
@@ -209,11 +183,6 @@ pub fn cached(now: u64) -> Snapshot {
     }
 }
 
-/// A jump ended or was handed to the game: restart the cooldown.
-pub fn note_jump(now: u64) {
-    CACHE.lock().unwrap_or_else(|e| e.into_inner()).quiet.restart(now);
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -222,23 +191,15 @@ mod tests {
     #[derive(Default)]
     struct Fake {
         flags: HashMap<u64, bool>,
-        values: HashMap<u64, u64>,
         ped: Option<[u64; 2]>,
-        controller: Option<bool>,
         autosave: Option<bool>,
     }
     impl Natives for Fake {
         fn flag(&self, h: u64, _: &[u64]) -> Option<bool> {
             self.flags.get(&h).copied()
         }
-        fn value(&self, h: u64, _: &[u64]) -> Option<u64> {
-            self.values.get(&h).copied()
-        }
         fn player_ped(&self) -> Option<[u64; 2]> {
             self.ped
-        }
-        fn controller_ready(&self) -> Option<bool> {
-            self.controller
         }
         fn autosave_running(&self) -> Option<bool> {
             self.autosave
@@ -246,11 +207,10 @@ mod tests {
     }
 
     fn calm() -> Fake {
-        let mut f = Fake { ped: Some([1, 2]), controller: Some(true), autosave: Some(false), ..Default::default() };
+        let mut f = Fake { ped: Some([1, 2]), autosave: Some(false), ..Default::default() };
         for h in [IS_CUTSCENE_PLAYING, IS_SAVE_IN_PROGRESS, LOADING_SCREEN, INITIAL_LOADING_SCREEN, SCREEN_FADED_OUT, IS_PED_DEAD_OR_DYING, IS_PED_BEING_ARRESTED] {
             f.flags.insert(h, false);
         }
-        f.values.insert(GET_PLAYER_CHARACTER_HASH, u64::from(JASON));
         f
     }
 
@@ -268,10 +228,10 @@ mod tests {
         let mut q = quiet_for(31_000);
         let s = read(&calm(), Some(true), Some(0), false, &mut q, 31_000);
         assert_eq!(
-            (s.mission_active, s.cutscene, s.player_down, s.loading, s.swapped_model, s.right_protagonist, s.save_in_progress, s.cooldown),
-            (Some(false), Some(false), Some(false), Some(false), Some(false), Some(true), Some(false), Some(false))
+            (s.mission_active, s.cutscene, s.player_down, s.loading, s.swapped_model, s.save_in_progress, s.cooldown),
+            (Some(false), Some(false), Some(false), Some(false), Some(false), Some(false), Some(false))
         );
-        assert_eq!((s.controller_ready, s.autosave_running), (Some(true), Some(false)));
+        assert_eq!(s.autosave_running, Some(false));
         assert_eq!(super::super::guard::check(&s), Ok(()));
     }
 
@@ -285,11 +245,6 @@ mod tests {
         let mut f = calm();
         f.flags.insert(IS_SAVE_IN_PROGRESS, true);
         assert_eq!(run(&f).save_in_progress, Some(true));
-        let mut f = calm();
-        f.controller = Some(false);
-        assert_eq!(run(&f).controller_ready, Some(false));
-        f.controller = None;
-        assert_eq!(run(&f).controller_ready, None);
         let mut f = calm();
         f.autosave = Some(true);
         assert_eq!(run(&f).autosave_running, Some(true));
@@ -313,17 +268,10 @@ mod tests {
         let mut f = calm();
         f.flags.remove(&IS_CUTSCENE_PLAYING);
         assert_eq!(run(&f).cutscene, None);
-        // No player ped: down is unknown. Unknown or foreign protagonist hash.
+        // No player ped: down is unknown.
         let mut f = calm();
         f.ped = None;
         assert_eq!(run(&f).player_down, None);
-        let mut f = calm();
-        f.values.insert(GET_PLAYER_CHARACTER_HASH, 0x1234);
-        assert_eq!(run(&f).right_protagonist, Some(false));
-        f.values.insert(GET_PLAYER_CHARACTER_HASH, u64::from(LUCIA));
-        assert_eq!(run(&f).right_protagonist, Some(true));
-        f.values.clear();
-        assert_eq!(run(&f).right_protagonist, None);
         // Swapped model and unreadable mission flag.
         assert_eq!(read(&calm(), Some(true), Some(0), true, &mut q0.clone(), 31_000).swapped_model, Some(true));
         assert_eq!(read(&calm(), Some(true), Some(7), false, &mut q0.clone(), 31_000).mission_active, None);
@@ -348,14 +296,11 @@ mod tests {
         assert_eq!(q.cooling(33_000 + COOLDOWN_MS - 1), Some(true));
         q.observe(40_000, None);
         assert_eq!(q.cooling(90_000), Some(true));
-        // An observation gap restarts it too, and so does a finished jump.
+        // An observation gap restarts it too.
         let mut q = quiet_for(31_000);
         assert_eq!(q.cooling(31_000), Some(false));
         q.observe(31_000 + GAP_MS + 1, Some(false));
         assert_eq!(q.cooling(31_000 + GAP_MS + 1), Some(true));
-        let mut q = quiet_for(31_000);
-        q.restart(31_500);
-        assert_eq!(q.cooling(32_000), Some(true));
     }
 
     #[test]
