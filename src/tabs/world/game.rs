@@ -3881,6 +3881,10 @@ impl Runtime {
                 self.restores.push((op, false));
             }
             publish = true;
+        } else if let Some((op, Input::Restore(value))) = cmd
+            && self.s[op] == value
+        {
+            publish = true;
         } else if let Some((op, input)) = cmd {
             let mut next = self.s.clone();
             let result = if self.job.is_some()

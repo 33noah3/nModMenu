@@ -2506,6 +2506,32 @@ fn shape_levels_from_loaded(
 /// Live Mode part of PlayerTab::load: pushes the final loaded values into the
 /// engine desired state / deferred hooks. Runs after the ini has been parsed
 /// (with defaults for missing keys), so presets also return old values to default.
+/// Saved options missing from the ini at `path`, with their default value.
+fn missing_defaults(path: &Path) -> Vec<(usize, f64)> {
+    let entries = crate::ini::section_values(path, "Player").unwrap_or_default();
+    let defaults = default_values();
+    (0..ROW_COUNT)
+        .filter(|&i| {
+            player_saved(i)
+                && !entries.iter().any(|(k, v)| {
+                    ROWS[i].0.eq_ignore_ascii_case(k.trim())
+                        && v.trim().parse::<f64>().is_ok_and(f64::is_finite)
+                })
+        })
+        .filter_map(|i| defaults[i].map(|d| (i, d)))
+        .collect()
+}
+
+/// Preset load: switches off in the game what the preset does not contain.
+/// `load` alone only sets the options it finds.
+pub(crate) fn reset_missing(path: &Path) {
+    for (i, default) in missing_defaults(path) {
+        load_player_setting(i, default);
+    }
+    let _ = criminal_profile::set_lock(false, 0);
+    crate::freecam::menu_set("Active", 0.0);
+}
+
 fn apply_loaded_look(m: &Menu, loaded: &[bool; ROW_COUNT]) {
     let v = &m.tabs.player.values;
     let size = v[SIZE].unwrap_or(100.).round().clamp(0., 255.) as u32;
@@ -6963,6 +6989,24 @@ mod tests {
         TAB.load(&mut loaded, &path);
         let _ = std::fs::remove_file(&path);
         assert_eq!(loaded.tabs.player.values[PLAYER_WANTED_LEVEL], Some(0.));
+    }
+
+    #[test]
+    fn preset_resets_only_options_it_does_not_contain() {
+        let path = std::env::temp_dir().join(format!(
+            "modmenu-player-missing-{}.ini",
+            std::process::id()
+        ));
+        std::fs::write(&path, "[Player]\r\nSuperJump = 1\r\nJumpHeight = nope\r\n").unwrap();
+        let missing = missing_defaults(&path);
+        let _ = std::fs::remove_file(&path);
+        assert!(!missing.iter().any(|v| v.0 == SUPER_JUMP));
+        assert!(!missing.iter().any(|v| v.0 == PLAYER_WANTED_LEVEL));
+        assert!(missing.contains(&(PLAYER_INVINCIBLE, 0.)));
+        assert!(missing.contains(&(JUMP_HEIGHT, 5.)));
+        for i in (0..ROW_COUNT).filter(|&i| player_saved(i) && i != SUPER_JUMP) {
+            assert!(missing.iter().any(|v| v.0 == i), "{} has no default", ROWS[i].0);
+        }
     }
 
     #[test]

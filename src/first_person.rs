@@ -1239,12 +1239,22 @@ fn config_path() -> Option<std::path::PathBuf> {
     crate::DIR.get().map(|dir| dir.join("ModMenu.ini"))
 }
 
-fn load_config() -> Config {
+/// Re-reads `[FirstPerson]` even when Remember Options is OFF (explicit preset load).
+pub fn reload() {
+    load_config(false);
+}
+
+fn load_config(feature_gate: bool) -> Config {
     let Some(ini_path) = config_path() else {
         crate::log("first_person: config path unavailable; using defaults".to_string());
         return Config::default();
     };
-    let (cfg, warnings) = match crate::ini::ensure_feature_section(
+    let ensure = if feature_gate {
+        crate::ini::ensure_feature_section
+    } else {
+        crate::ini::ensure_section
+    };
+    let (cfg, warnings) = match ensure(
         &ini_path,
         "FirstPerson",
         None,
@@ -1413,7 +1423,7 @@ unsafe extern "system" fn worker_main(param: *mut c_void) -> u32 {
 
 fn startup(module: usize) {
     crate::init_dir(module);
-    let _cfg = load_config();
+    let _cfg = load_config(true);
 
     // Wait up to 60 s for game_scarlett_master.exe to be mapped.
     let mut base = 0usize;

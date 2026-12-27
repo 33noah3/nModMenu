@@ -12,6 +12,7 @@
 
 use crate::keys::{ENTER, ESC};
 use crate::menu::Menu;
+use crate::core::tab::Tab;
 use std::fs;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
@@ -303,7 +304,15 @@ pub fn overwrite(m: &mut Menu, ini: &Path, info: &PresetInfo, dir: &Path) -> Opt
 /// Applies the preset to the live menu through the startup load paths.
 /// Loads into a fresh default Menu first, so every key missing from the preset
 /// keeps its default instead of the value that happened to be set before.
+/// Running effects the preset does not contain are switched off as well.
 fn apply(m: &mut Menu, ini: &Path) {
+    if m.live {
+        // A pending Reset to Defaults step must not undo the preset afterwards.
+        super::clear_reset_retries();
+        crate::tabs::player::reset_missing(ini);
+        crate::tabs::sandbox::TAB.reset_defaults(m);
+        crate::vehicle_tools::garage::reset_defaults();
+    }
     let mut fresh = Menu::fake();
     fresh.live = m.live;
     let mut order: Vec<usize> = (0..crate::tabs::TABS.len()).collect();
@@ -329,7 +338,7 @@ fn apply(m: &mut Menu, ini: &Path) {
     m.remember_options = fresh.remember_options;
     m.tabs = fresh.tabs;
     m.tabs.settings.dirty = false;
-    // [Freecam]/[NoClip]/[LongGunCarry]/[ClothingHider] belong to the mod services, which
+    // [Freecam]/[NoClip]/[LongGunCarry]/[ClothingHider]/[FirstPerson] belong to the mod services, which
     // only read DIR/ModMenu.ini: re-run their existing reload paths when that is our ini.
     let live = crate::core::log::DIR.get().map(|d| d.join("ModMenu.ini"));
     if live.as_deref() == Some(ini) {
@@ -337,6 +346,7 @@ fn apply(m: &mut Menu, ini: &Path) {
         crate::freecam::config::reload_noclip_unconditional("preset");
         crate::longgun::config::reload();
         crate::clothing::config::reload();
+        crate::first_person::reload();
     }
 }
 

@@ -599,6 +599,18 @@ pub(crate) fn request_reset() -> bool {
     true
 }
 
+/// Every saved option, defaults included, so a preset can switch an option off;
+/// the fiber ignores values it already has.
+fn restore_inputs(s: &State) -> Vec<(Op, Input)> {
+    [Traffic, People]
+        .into_iter()
+        .chain(ESP_OPS)
+        .chain(FILTER_OPS)
+        .chain(SAVED_MORE.map(|v| v.0))
+        .map(|op| (op, Input::Restore(s.stored(op))))
+        .collect()
+}
+
 fn retry_world_reset() -> Result<(), &'static str> {
     if !game::fiber_started() {
         return Err("fiber_not_started");
@@ -866,30 +878,14 @@ impl Tab for WorldTab {
                 filters::choice_label(loaded_filters.screen),
             ));
         }
-        let mut q = QUEUE.lock().unwrap();
         for (op, value) in [Traffic, People].into_iter().zip(s.saved_density) {
-            if s[op] != value {
-                s[op] = value;
-                if m.live {
-                    q.push_back((op, Input::Restore(value)));
-                }
-            }
+            s[op] = value;
         }
-        for (i, &op) in ESP_OPS.iter().enumerate() {
-            if s[op] != loaded_esp[i] {
-                s[op] = loaded_esp[i];
-                if m.live {
-                    q.push_back((op, Input::Restore(loaded_esp[i])));
-                }
-            }
+        for (op, value) in ESP_OPS.into_iter().zip(loaded_esp) {
+            s[op] = value;
         }
         for (op, value) in FILTER_OPS.into_iter().zip(loaded_filter_values) {
-            if s[op] != value {
-                s[op] = value;
-                if m.live {
-                    q.push_back((op, Input::Restore(value)));
-                }
-            }
+            s[op] = value;
         }
         let defaults = State::default().more_values();
         for (i, (op, key, low, high)) in SAVED_MORE.into_iter().enumerate() {
@@ -901,15 +897,13 @@ impl Tab for WorldTab {
                 .filter(|v| (low..=high).contains(v))
                 .unwrap_or(defaults[i]);
             s.set_stored(op, value);
-            // Defaults are queued too, so a preset can switch an option off;
-            // the fiber ignores values it already has.
-            if m.live {
-                q.push_back((op, Input::Restore(value)));
-            }
         }
         s.saved_esp = loaded_esp;
         s.saved_filters = loaded_filter_values;
         s.saved_more = s.more_values();
+        if m.live {
+            QUEUE.lock().unwrap().extend(restore_inputs(s));
+        }
     }
     fn dirty(&self, m: &Menu) -> bool {
         m.tabs.world.switches() != m.tabs.world.saved_density
@@ -1356,6 +1350,15 @@ mod tests {
             assert_eq!(loaded.tabs.world.stored(op), default, "{key}");
         }
         std::fs::remove_file(path).unwrap();
+    }
+    #[test]
+    fn loading_queues_switched_off_options_too() {
+        let mut s = State::default();
+        assert!(restore_inputs(&s).contains(&(EspEnabled, Input::Restore(0))));
+        assert!(restore_inputs(&s).contains(&(NightVision, Input::Restore(0))));
+        assert!(restore_inputs(&s).contains(&(Traffic, Input::Restore(s[Traffic]))));
+        s[EspEnabled] = 1;
+        assert!(restore_inputs(&s).contains(&(EspEnabled, Input::Restore(1))));
     }
     #[test]
     fn reset_to_defaults_clears_world_settings_and_keeps_support_data() {
