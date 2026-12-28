@@ -52,6 +52,10 @@ const NAT_SET_VEHICLE_HAS_UNBREAKABLE_LIGHTS: u64 = 0xFD75_FA0D_36FC_7AA1;
 const NAT_SET_DISABLE_VEHICLE_ENGINE_FIRES: u64 = 0xD4F9_46A1_2EB9_11A0;
 // Optional: name only corroborated; the toggle works without it.
 const NAT_SET_VEHICLE_ENGINE_CAN_DEGRADE: u64 = 0x58E3_D977_B71B_3EC8;
+// Optional: Invincible Engine keeps the engine from stalling and restarts it after a hit.
+const NAT_SET_VEHICLE_CAN_ENGINE_MISSFIRE: u64 = 0xBC58_A442_E1F8_4703;
+const NAT_GET_IS_VEHICLE_ENGINE_RUNNING: u64 = 0xD336_13CF_E552_CF8A;
+const NAT_IS_PED_SITTING_IN_ANY_VEHICLE: u64 = 0x1246_0107_7D95_5A79;
 const NAT_SET_DISABLE_VEHICLE_PETROL_TANK_FIRES: u64 = 0xE64F_B500_48F6_7954;
 const NAT_SET_VEHICLE_KEEP_ENGINE_ON_WHEN_ABANDONED: u64 = 0x17C5_DC7C_EAB6_4580;
 const NAT_SET_VEHICLE_GRAVITY: u64 = 0x588A_DBCC_60B3_3179;
@@ -89,6 +93,8 @@ const CAP_LOCK_READ: u32 = 1 << 15;
 const CAP_COORD_READ: u32 = 1 << 16;
 const CAP_INV_ENGINE: u32 = 1 << 17;
 const CAP_ENGINE_DEGRADE: u32 = 1 << 18;
+const CAP_ENGINE_MISFIRE: u32 = 1 << 19;
+const CAP_ENGINE_RESTART: u32 = 1 << 20;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Action {
@@ -343,12 +349,21 @@ pub unsafe fn init(vh: HMODULE) {
         ],
     );
     add(CAP_ENGINE_DEGRADE, &[NAT_SET_VEHICLE_ENGINE_CAN_DEGRADE]);
+    add(CAP_ENGINE_MISFIRE, &[NAT_SET_VEHICLE_CAN_ENGINE_MISSFIRE]);
+    add(
+        CAP_ENGINE_RESTART,
+        &[
+            NAT_SET_VEHICLE_ENGINE_ON,
+            NAT_GET_IS_VEHICLE_ENGINE_RUNNING,
+            NAT_IS_PED_SITTING_IN_ANY_VEHICLE,
+        ],
+    );
 
     CAP_MASK.store(mask, Ordering::Release);
     garage::init();
     SERVICE_OK.store(true, Ordering::Release);
     log(format!(
-        "vehicle_tools: ready (base={} repair={} flip={} wash={} stop={} engine={} lights={} doors={} indicators={} lock={} no_damage={} keep_engine={} gravity={} bring_last={} health_read={} invincible_engine={} engine_can_degrade={})",
+        "vehicle_tools: ready (base={} repair={} flip={} wash={} stop={} engine={} lights={} doors={} indicators={} lock={} no_damage={} keep_engine={} gravity={} bring_last={} health_read={} invincible_engine={} engine_can_degrade={} engine_misfire={} engine_restart={})",
         mask & CAP_BASE != 0,
         mask & CAP_REPAIR != 0,
         mask & CAP_FLIP != 0,
@@ -366,6 +381,8 @@ pub unsafe fn init(vh: HMODULE) {
         mask & CAP_HEALTH_READ != 0,
         mask & CAP_INV_ENGINE != 0,
         mask & CAP_ENGINE_DEGRADE != 0,
+        mask & CAP_ENGINE_MISFIRE != 0,
+        mask & CAP_ENGINE_RESTART != 0,
     ));
 }
 
@@ -735,7 +752,7 @@ unsafe fn engine_health(veh: [u64; 2]) -> Option<f32> {
 }
 
 /// Invincible Engine: no body/deformation/glass natives, only engine health,
-/// the engine-fire flag and the optional degrade flag. Per tick it reads the
+/// the engine-fire flag and the optional degrade and misfire flags. Per tick it reads the
 /// health and writes only when below full; `first` also sets the flags.
 unsafe fn hold_engine(veh: [u64; 2], first: bool) -> String {
     let before = engine_health(veh);
@@ -749,6 +766,10 @@ unsafe fn hold_engine(veh: [u64; 2], first: bool) -> String {
         } else {
             natives.push_str(" SET_VEHICLE_ENGINE_CAN_DEGRADE=missing");
         }
+        if CAP_MASK.load(Ordering::Acquire) & CAP_ENGINE_MISFIRE != 0 {
+            let ok = call1(NAT_SET_VEHICLE_CAN_ENGINE_MISSFIRE, veh, 0);
+            natives.push_str(&format!(" SET_VEHICLE_CAN_ENGINE_MISSFIRE={}", u8::from(ok)));
+        }
     }
     if !engine_needs_refill(before) {
         return if first { format!("path=native:{natives} engine={}->{}", fmt_f(before), fmt_f(before)) } else { String::new() };
@@ -756,6 +777,85 @@ unsafe fn hold_engine(veh: [u64; 2], first: bool) -> String {
     let ok = call1(NAT_SET_VEHICLE_ENGINE_HEALTH, veh, fbits(1.0));
     let after = engine_health(veh);
     format!("path=native:{natives} SET_VEHICLE_ENGINE_HEALTH={} engine={}->{}", u8::from(ok), fmt_f(before), fmt_f(after))
+}
+
+const HIT_WINDOW: std::time::Duration = std::time::Duration::from_secs(5);
+const RESTART_EVERY: std::time::Duration = std::time::Duration::from_millis(500);
+const RESTART_TRIES: u32 = 20;
+
+/// Invincible Engine: remembers whether a hit is what stopped the engine.
+#[derive(Clone, Copy)]
+struct EngineWatch {
+    vehicle: Option<[u64; 2]>,
+    ran: bool,
+    last_hit: Option<std::time::Instant>,
+    /// Restart in progress: attempts so far and the time of the last one.
+    restart: Option<(u32, Option<std::time::Instant>)>,
+}
+
+impl EngineWatch {
+    const fn new() -> Self {
+        Self { vehicle: None, ran: false, last_hit: None, restart: None }
+    }
+}
+
+/// A hard hit makes the game shut the engine down at once, and full health does
+/// not start it again. Runs before the refill, so it still sees the lowered
+/// health; the restart follows on the next tick, when health is full again.
+unsafe fn revive_engine(w: &mut EngineWatch, veh: [u64; 2]) {
+    if CAP_MASK.load(Ordering::Acquire) & CAP_ENGINE_RESTART == 0 {
+        return;
+    }
+    let Some(running) = call_native(NAT_GET_IS_VEHICLE_ENGINE_RUNNING, &veh).map(|r| r[0] as u8 != 0) else {
+        return;
+    };
+    let health = engine_health(veh);
+    let hit = engine_needs_refill(health);
+    if w.vehicle != Some(veh) {
+        // A car that is already damaged and dead counts as stopped by a hit.
+        *w = EngineWatch { vehicle: Some(veh), ran: hit, ..EngineWatch::new() };
+    }
+    if hit {
+        w.last_hit = Some(std::time::Instant::now());
+    }
+    let tag = format!("vehicle=0x{:x}:0x{:x}", veh[0], veh[1]);
+    if running {
+        if let Some((tries, _)) = w.restart.take() {
+            log(format!("vehicle_tools: toggle=invincible_engine {tag} engine running again after {tries} restart attempt(s)"));
+        }
+        w.ran = true;
+        return;
+    }
+    let sitting = call_native(NAT_PLAYER_PED_ID, &[])
+        .and_then(|ped| call_native(NAT_IS_PED_SITTING_IN_ANY_VEHICLE, &ped))
+        .is_some_and(|r| r[0] as u8 != 0);
+    if !sitting {
+        w.ran = false;
+        w.restart = None;
+        return;
+    }
+    let Some((tries, last)) = w.restart else {
+        if w.ran {
+            w.ran = false;
+            let by_hit = w.last_hit.is_some_and(|t| t.elapsed() < HIT_WINDOW);
+            w.restart = by_hit.then_some((0, None));
+            log(format!(
+                "vehicle_tools: toggle=invincible_engine {tag} engine stopped after_hit={by_hit} engine={} body={}",
+                fmt_f(health), fmt_f(get_health(NAT_GET_VEHICLE_BODY_HEALTH, veh))
+            ));
+        }
+        return;
+    };
+    if last.is_some_and(|t| t.elapsed() < RESTART_EVERY) {
+        return;
+    }
+    if tries == RESTART_TRIES {
+        w.restart = None;
+        log(format!("vehicle_tools: toggle=invincible_engine {tag} restart failed after {tries} attempts engine={}", fmt_f(health)));
+        return;
+    }
+    call_native(NAT_SET_VEHICLE_ENGINE_ON, &[veh[0], veh[1], 1, 1, 0]);
+    w.restart = Some((tries + 1, Some(std::time::Instant::now())));
 }
 
 /// True while the other toggle that shares the engine-fire flag still holds it on `veh`.
@@ -780,8 +880,10 @@ unsafe fn restore_toggle(t: Toggle, veh: [u64; 2], saved: Protection, keep_fires
             let fires = if keep_fires { None } else { Some(call1(NAT_SET_DISABLE_VEHICLE_ENGINE_FIRES, veh, 0)) };
             let degrade = (CAP_MASK.load(Ordering::Acquire) & CAP_ENGINE_DEGRADE != 0)
                 .then(|| call1(NAT_SET_VEHICLE_ENGINE_CAN_DEGRADE, veh, 1));
+            let misfire = (CAP_MASK.load(Ordering::Acquire) & CAP_ENGINE_MISFIRE != 0)
+                .then(|| call1(NAT_SET_VEHICLE_CAN_ENGINE_MISSFIRE, veh, 1));
             format!(
-                "SET_DISABLE_VEHICLE_ENGINE_FIRES={fires:?} (kept by No Vehicle Damage={keep_fires}) SET_VEHICLE_ENGINE_CAN_DEGRADE={degrade:?} engine={}",
+                "SET_DISABLE_VEHICLE_ENGINE_FIRES={fires:?} (kept by No Vehicle Damage={keep_fires}) SET_VEHICLE_ENGINE_CAN_DEGRADE={degrade:?} SET_VEHICLE_CAN_ENGINE_MISSFIRE={misfire:?} engine={}",
                 fmt_f(engine_health(veh))
             )
         }
@@ -852,6 +954,11 @@ unsafe fn run_action(a: Action) {
             ));
         }
         Action::Engine(on) => {
+            if !on {
+                // Switched off on purpose: Invincible Engine must not restart it.
+                let watch = &mut *core::ptr::addr_of_mut!(FIBER_STATE.engine);
+                *watch = EngineWatch { vehicle: watch.vehicle, ..EngineWatch::new() };
+            }
             let ok = call_native(
                 NAT_SET_VEHICLE_ENGINE_ON,
                 &[veh[0], veh[1], u64::from(on), 1, u64::from(!on)],
@@ -1054,6 +1161,7 @@ struct FiberState {
     saved: Protection,
     last_repair: Option<std::time::Instant>,
     last_engine_log: Option<std::time::Instant>,
+    engine: EngineWatch,
     toggles: [ToggleSlot; TOGGLE_COUNT],
 }
 
@@ -1061,6 +1169,7 @@ static mut FIBER_STATE: FiberState = FiberState {
     saved: Protection { damage: None, burst: None },
     last_repair: None,
     last_engine_log: None,
+    engine: EngineWatch::new(),
     toggles: [ToggleSlot::new(); TOGGLE_COUNT],
 };
 
@@ -1116,6 +1225,13 @@ unsafe fn tick_toggles(desired_mask: u32) {
                 let (e, b, p) = health_triplet(veh);
                 repair_log = format!(" {result} engine={} body={} tank={}", fmt_f(e), fmt_f(b), fmt_f(p));
             }
+        }
+    }
+
+    if desired_mask & (1 << Toggle::InvincibleEngine as usize) != 0 && toggle_supported(Toggle::InvincibleEngine) {
+        match current {
+            Some(veh) => revive_engine(&mut state.engine, veh),
+            None => state.engine = EngineWatch::new(),
         }
     }
 
@@ -1266,6 +1382,8 @@ mod tests {
     static PENDING: Mutex<(u64, Vec<u64>)> = Mutex::new((0, Vec::new()));
     static ENGINE_H: AtomicU32 = AtomicU32::new(0);
     static VEH: AtomicUsize = AtomicUsize::new(0);
+    static RUNNING: AtomicBool = AtomicBool::new(true);
+    static SITTING: AtomicBool = AtomicBool::new(true);
     static MISSING: AtomicUsize = AtomicUsize::new(0);
     static mut RET: [u64; 2] = [0; 2];
 
@@ -1286,6 +1404,12 @@ mod tests {
             NAT_GET_VEHICLE_ENGINE_HEALTH => [ENGINE_H.load(Ordering::SeqCst) as u64, 0],
             NAT_SET_VEHICLE_ENGINE_HEALTH => {
                 ENGINE_H.store(args[2] as u32, Ordering::SeqCst);
+                [0, 0]
+            }
+            NAT_GET_IS_VEHICLE_ENGINE_RUNNING => [u64::from(RUNNING.load(Ordering::SeqCst)), 0],
+            NAT_IS_PED_SITTING_IN_ANY_VEHICLE => [u64::from(SITTING.load(Ordering::SeqCst)), 0],
+            NAT_SET_VEHICLE_ENGINE_ON => {
+                RUNNING.store(args[2] != 0, Ordering::SeqCst);
                 [0, 0]
             }
             _ => [0, 0],
@@ -1311,6 +1435,8 @@ mod tests {
             SERVICE_OK.store(true, Ordering::SeqCst);
             ENGINE_H.store(1.0f32.to_bits(), Ordering::SeqCst);
             VEH.store(7, Ordering::SeqCst);
+            RUNNING.store(true, Ordering::SeqCst);
+            SITTING.store(true, Ordering::SeqCst);
             MISSING.store(0, Ordering::SeqCst);
             CALLS.lock().unwrap().clear();
             unsafe {
@@ -1318,6 +1444,7 @@ mod tests {
                     saved: Protection { damage: None, burst: None },
                     last_repair: None,
                     last_engine_log: None,
+                    engine: EngineWatch::new(),
                     toggles: [ToggleSlot::new(); TOGGLE_COUNT],
                 };
             }
@@ -1409,10 +1536,62 @@ mod tests {
         let off = f.take();
         assert_eq!(fires(&off), [0]);
         assert!(off.iter().any(|c| c.0 == NAT_SET_VEHICLE_ENGINE_CAN_DEGRADE && c.1[2] == 1));
+        assert!(off.iter().any(|c| c.0 == NAT_SET_VEHICLE_CAN_ENGINE_MISSFIRE && c.1[2] == 1));
         assert!(off.iter().all(|c| c.0 != NAT_SET_VEHICLE_ENGINE_HEALTH), "{off:?}");
         // Nothing keeps being written once off.
         f.tick(0);
         assert!(f.take().is_empty());
+    }
+
+    /// A hit takes `health` and shuts the engine down; returns the restart calls of the next ticks.
+    fn crash(f: &Fake, health: f32) -> Vec<Vec<u64>> {
+        f.take();
+        ENGINE_H.store(health.to_bits(), Ordering::SeqCst);
+        RUNNING.store(false, Ordering::SeqCst);
+        for _ in 0..3 {
+            f.tick(IE);
+        }
+        f.take().into_iter().filter(|c| c.0 == NAT_SET_VEHICLE_ENGINE_ON).map(|c| c.1).collect()
+    }
+
+    #[test]
+    fn engine_stopped_by_a_hit_is_started_again() {
+        let f = Fake::new(ALL_CAPS);
+        f.tick(IE);
+        assert_eq!(crash(&f, 0.3), [[7, 1, 1, 1, 0]], "one restart, then it runs");
+        assert_eq!(crash(&f, 0.0).len(), 1, "works for every further hit");
+        // Already dead and damaged when the toggle is switched on.
+        drop(f);
+        let f = Fake::new(ALL_CAPS);
+        assert_eq!(crash(&f, 0.3).len(), 1);
+    }
+
+    #[test]
+    fn engine_stays_off_when_no_hit_stopped_it() {
+        // Stopped without damage (script, flooding).
+        let f = Fake::new(ALL_CAPS);
+        f.tick(IE);
+        assert!(crash(&f, 1.0).is_empty());
+        drop(f);
+        // Getting out.
+        let f = Fake::new(ALL_CAPS);
+        f.tick(IE);
+        SITTING.store(false, Ordering::SeqCst);
+        assert!(crash(&f, 0.3).is_empty());
+        drop(f);
+        // Switched off in the menu right after a hit.
+        let f = Fake::new(ALL_CAPS);
+        f.tick(IE);
+        ENGINE_H.store(0.3f32.to_bits(), Ordering::SeqCst);
+        f.tick(IE);
+        unsafe { run_action(Action::Engine(false)) };
+        assert!(crash(&f, 1.0).is_empty());
+        drop(f);
+        // Natives missing: the rest of the toggle still works.
+        let f = Fake::new(ALL_CAPS & !CAP_ENGINE_RESTART);
+        f.tick(IE);
+        assert!(crash(&f, 0.3).is_empty());
+        assert_eq!(f32::from_bits(ENGINE_H.load(Ordering::SeqCst)), 1.0);
     }
 
     #[test]
