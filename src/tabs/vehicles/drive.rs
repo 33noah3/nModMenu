@@ -32,6 +32,7 @@ struct SavedSpawn {
 struct Job {
     model: u64,
     title: &'static str,
+    version: u32,
     inside: bool,
     created: Instant,
     started: Option<u64>,
@@ -95,7 +96,7 @@ pub fn watchdog() {
     clear_stale_pending();
 }
 
-pub fn spawn(model: u64, title: &'static str, inside: bool) {
+pub fn spawn(model: u64, title: &'static str, version: u32, inside: bool) {
     hide();
     if crate::vehicle_saved::restore_busy() {
         log(format!(
@@ -113,6 +114,7 @@ pub fn spawn(model: u64, title: &'static str, inside: bool) {
         *slot = Some(Job {
             model,
             title,
+            version,
             inside: inside && seat_available(),
             created: Instant::now(),
             started: None,
@@ -154,6 +156,7 @@ pub fn spawn_saved(
         *slot = Some(Job {
             model: saved.key,
             title: "Saved Vehicle",
+            version: 0,
             inside: inside && seat_available(),
             created: Instant::now(),
             started: None,
@@ -255,6 +258,11 @@ pub(super) unsafe fn poll(ctrl: &mut Controller, pending_del: &mut Option<Pendin
         "vehicle place kind=drive {path} title={} path=spawnVehicle model={model:#x} inside={} result=(entity,driver_check) {result:?}",
         job.title, job.inside
     ));
+    if job.version != 0
+        && let Ok((ent, _)) = result
+    {
+        crate::vehicle_saved::begin_version(ent, model, job.title, job.version);
+    }
     if let Some(saved) = &job.saved {
         match result {
             Ok((ent, seated)) => {
@@ -283,6 +291,7 @@ mod tests {
         Job {
             model: 0xB6D4_DCD1_E5AC_CBE0,
             title: "Saved Vehicle",
+            version: 0,
             inside: true,
             created,
             started: None,

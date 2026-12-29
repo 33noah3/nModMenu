@@ -194,6 +194,12 @@ const LIST_FREE: Routine = Routine(0x4d9c130, 0x9679fd1d3436063c);
 // CVehicleECS_C1C lights component from 0x4E9DBE0.
 const REBUILD_LOOK: Routine = Routine(0x3d40780, 0xba71e50be9cb60f3);
 const REMOVE_LOOK: Routine = Routine(0x3d40690, 0xb7886f90975da92b);
+// Expands a recipe record's part list (sets become their single parts) into a
+// game list of part definition pointers.
+const PRESET_PARTS: Routine = Routine(0x1698260, 0xef74c5081a663448);
+// Loaded recipes: catalogue pointer (+0x14 count, +0x18 heap offsets) and heap base.
+const PRESET_CATALOG: usize = 0xa922f18;
+const PRESET_HEAP: usize = 0xab83ec0;
 const DIRT_COMP: Routine = Routine(0x4ec8c40, 0xe3dbd53b2f6b3ab9);
 // CVehicleECS_C1C (0x4E9DBE0): light-group / event state bits (+0x20/+0x28).
 const LIGHT_COMP: Routine = Routine(0x4e9dbe0, 0x6558a30beb5756f4);
@@ -691,6 +697,50 @@ unsafe fn read_game_list(
         free_fn(list.data);
     }
     Ok(out)
+}
+
+/// Part hashes of one of the game's own recipes for `model`, read live so parts
+/// replaced by other mods are the ones the game really uses.
+pub(super) unsafe fn preset_parts(preset: u32, model: u64) -> Result<Vec<u32>, String> {
+    let expand = PRESET_PARTS.require("preset_parts")?;
+    let free = LIST_FREE.require("list_free")?;
+    let base = crate::sound::game_base();
+    let catalog = ptr(base + PRESET_CATALOG).ok_or("step=preset_catalog")?;
+    let heap = read_usize(base + PRESET_HEAP).ok_or("step=preset_heap")?;
+    let count = word(catalog + 0x14).ok_or("step=preset_count")?;
+    let offsets = ptr(catalog + 0x18).ok_or("step=preset_offsets")?;
+    if count > 0x10000 {
+        return Err(format!("step=preset_count_bad count={count}"));
+    }
+    let record = (0..count as usize)
+        .find_map(|i| {
+            let offset = word(offsets + 4 * i).filter(|&o| o != 0)?;
+            let entry = heap.checked_add(offset as usize)?;
+            let bytes = read::<0x30>(entry)?;
+            let hash = u32::from_le_bytes(bytes[0x20..0x24].try_into().ok()?);
+            let key = u64::from_le_bytes(bytes[0x28..0x30].try_into().ok()?);
+            (bytes[0x19] == 1 && hash == preset && key == model)
+                .then(|| ptr(entry + 0x10))
+                .flatten()
+        })
+        .ok_or_else(|| format!("step=preset_missing count={count}"))?;
+    let listed = word(record + 0x24).ok_or("step=preset_record")?;
+    if word(record + 8) != Some(preset) || !(1..=1024).contains(&listed) {
+        return Err(format!("step=preset_record_bad listed={listed}"));
+    }
+    let mut list = GameList::default();
+    let expand: unsafe extern "C" fn(usize, *mut GameList) = std::mem::transmute(expand);
+    expand(record, &mut list);
+    let parts: Option<Vec<u32>> = (0..list.count.min(4096) as usize)
+        .map(|i| word(ptr(list.data as usize + 8 * i)?.checked_add(0x20)?))
+        .collect();
+    if list.data != 0 {
+        let free: unsafe extern "C" fn(u64) = std::mem::transmute(free);
+        free(list.data);
+    }
+    parts
+        .filter(|p| !p.is_empty())
+        .ok_or_else(|| "step=preset_parts_read".into())
 }
 
 pub(super) unsafe fn slot_parts(v: Ref, slot: u32) -> Result<Vec<u32>, String> {

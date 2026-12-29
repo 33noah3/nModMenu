@@ -1059,6 +1059,8 @@ enum RestoreRequest {
         vehicle: [u64; 2],
         slot: usize,
         saved: SavedVehicle,
+        /// Game recipe to dress the plain car in; 0 for a saved vehicle.
+        version: u32,
     },
     PutOn(usize),
 }
@@ -1074,6 +1076,7 @@ struct RestoreJob {
     slot: usize,
     saved: SavedVehicle,
     kind: RestoreKind,
+    version: u32,
     stage: Stage,
     started: Instant,
     last_progress: Instant,
@@ -1348,6 +1351,21 @@ pub fn request_put_on(slot: usize) {
 
 /// Called by the spawner on the script fiber when the new entity exists.
 pub fn begin_restore(vehicle: [u64; 2], slot: usize, saved: SavedVehicle) {
+    queue_spawn_restore(vehicle, slot, saved, 0);
+}
+
+/// Dresses a freshly spawned plain car in one of the game's own recipes.
+pub fn begin_version(vehicle: [u64; 2], model: u64, title: &str, version: u32) {
+    let saved = SavedVehicle {
+        name: title.into(),
+        key: model,
+        dirt: -1.0,
+        ..Default::default()
+    };
+    queue_spawn_restore(vehicle, 0, saved, version);
+}
+
+fn queue_spawn_restore(vehicle: [u64; 2], slot: usize, saved: SavedVehicle, version: u32) {
     let mut q = RESTORE_QUEUE.lock().unwrap_or_else(|e| e.into_inner());
     q.push_back(QueuedRestore {
         queued: Instant::now(),
@@ -1355,8 +1373,68 @@ pub fn begin_restore(vehicle: [u64; 2], slot: usize, saved: SavedVehicle) {
             vehicle,
             slot,
             saved,
+            version,
         },
     });
+}
+
+/// Slot of the part that carries the whole body. Swapping it on a standing car
+/// loses the body and turns the paint black, so a version keeps the fitted one.
+const BODY_SLOT: u32 = 0xD418_625E;
+
+/// Restore target (slots, parts) for a version. Only slots the car offers and
+/// the recipe fills once are set as slots; everything else is a loose part.
+fn version_target(
+    recipe: &[u32],
+    fitted: &[u32],
+    car_slots: &[u32],
+    slot_of: impl Fn(u32) -> Option<u32>,
+) -> Option<(Vec<(u32, u32)>, Vec<u32>)> {
+    let body = fitted.iter().copied().find(|&p| slot_of(p) == Some(BODY_SLOT))?;
+    let mut parts = vec![body];
+    let mut slots: Vec<(u32, u32)> = Vec::new();
+    let mut shared = HashSet::new();
+    for &part in recipe {
+        let slot = slot_of(part).filter(|&s| s != 0 && s != u32::MAX);
+        if slot == Some(BODY_SLOT) || parts.contains(&part) {
+            continue;
+        }
+        parts.push(part);
+        if let Some(slot) = slot.filter(|s| car_slots.contains(s)) {
+            if slots.iter().any(|&(s, _)| s == slot) {
+                shared.insert(slot);
+            } else {
+                slots.push((slot, part));
+            }
+        }
+    }
+    slots.retain(|(slot, _)| !shared.contains(slot));
+    Some((slots, parts))
+}
+
+unsafe fn load_version(job: &mut RestoreJob) -> Result<(), String> {
+    let v = job.vehicle;
+    let recipe = unsafe { crate::vehicle_tools::saved_preset_parts(job.version, job.saved.key) }?;
+    let fitted: Vec<u32> = unsafe { crate::vehicle_tools::saved_fitted_parts(v) }?
+        .into_iter()
+        .map(|(_, hash)| hash)
+        .collect();
+    let car_slots = unsafe { crate::vehicle_tools::saved_slot_list(v) }?;
+    (job.saved.slots, job.saved.parts) = version_target(&recipe, &fitted, &car_slots, |hash| {
+        unsafe { crate::vehicle_tools::saved_mod_item_slot(hash) }
+    })
+    .ok_or("step=body_part_missing")?;
+    strip_tracker_targets(&mut job.saved);
+    log(format!(
+        "Vehicles/Version load name=\"{}\" version=0x{:08X} recipe={} fitted={} slots={} parts={} result=ok",
+        job.saved.name,
+        job.version,
+        recipe.len(),
+        fitted.len(),
+        job.saved.slots.len(),
+        job.saved.parts.len()
+    ));
+    Ok(())
 }
 
 unsafe fn model_key(vehicle: [u64; 2]) -> Option<u64> {
@@ -1596,6 +1674,19 @@ unsafe fn advance_restore(mut job: RestoreJob) -> RestoreStep {
             }
             job.kit_before = unsafe { crate::vehicle_tools::saved_kit(v) }.unwrap_or(0);
             job.kit_after = job.kit_before;
+            if job.version != 0 {
+                if let Err(reason) = unsafe { load_version(&mut job) } {
+                    log(format!(
+                        "Vehicles/Version load name=\"{}\" version=0x{:08X} result=failed reason={reason}",
+                        job.saved.name, job.version
+                    ));
+                    set_status(Some("Restore failed: see ModMenu.log"));
+                    job.failure = Some("version_failed");
+                    return finish_restore(job);
+                }
+                job.stage = Stage::RemovalInit;
+                return RestoreStep::Continue(job);
+            }
             job.preset_candidates.clear();
             if job.saved.preset != 0 {
                 job.preset_candidates.push(job.saved.preset);
@@ -2317,6 +2408,7 @@ unsafe fn start_restore_request(req: RestoreRequest) {
             vehicle,
             slot,
             mut saved,
+            version,
         } => {
             strip_tracker_targets(&mut saved);
             if !unsafe { crate::vehicle_tools::saved_entity_exists(vehicle) } {
@@ -2345,6 +2437,7 @@ unsafe fn start_restore_request(req: RestoreRequest) {
                 slot,
                 saved,
                 kind: RestoreKind::Spawn,
+                version,
                 stage: Stage::WaitSettle(4),
                 started: Instant::now(),
                 last_progress: Instant::now(),
@@ -2428,6 +2521,7 @@ unsafe fn start_restore_request(req: RestoreRequest) {
                 slot,
                 saved,
                 kind: RestoreKind::PutOn,
+                version: 0,
                 stage: Stage::WaitSettle(4),
                 started: Instant::now(),
                 last_progress: Instant::now(),
@@ -3024,6 +3118,7 @@ slot.5 = Clamped|comet|0000000000000003|0|0|5.5|0:1,1324C9DA:ZZ,975AC445:18A4FBC
             slot: 1,
             saved: sample(0xEFB6_6E4C_27A5_07ED),
             kind: RestoreKind::Spawn,
+            version: 0,
             stage: Stage::SlotsWait,
             started: now,
             last_progress,
@@ -3192,5 +3287,23 @@ slot.5 = Clamped|comet|0000000000000003|0|0|5.5|0:1,1324C9DA:ZZ,975AC445:18A4FBC
         assert!(restore_busy_from(true, false, 0));
         assert!(restore_busy_from(false, true, 0));
         assert!(restore_busy_from(false, false, 1));
+    }
+
+    #[test]
+    fn version_keeps_the_body_and_sets_only_unique_car_slots() {
+        // part -> slot: 1/2 bodies, 10/11 share a slot, 20 unique, 30 not on the car.
+        let slot_of = |p: u32| match p {
+            1 | 2 => Some(BODY_SLOT),
+            10 | 11 => Some(0x100),
+            20 | 21 => Some(0x200),
+            30 => Some(0x300),
+            _ => Some(u32::MAX),
+        };
+        let recipe = [2, 10, 11, 20, 20, 30, 40];
+        let car_slots = [BODY_SLOT, 0x100, 0x200];
+        let (slots, parts) = version_target(&recipe, &[21, 1], &car_slots, slot_of).unwrap();
+        assert_eq!(slots, vec![(0x200, 20)]);
+        assert_eq!(parts, vec![1, 10, 11, 20, 30, 40]);
+        assert!(version_target(&recipe, &[21], &car_slots, slot_of).is_none());
     }
 }

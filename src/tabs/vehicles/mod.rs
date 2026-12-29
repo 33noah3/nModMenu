@@ -408,6 +408,49 @@ const PLACEHOLDER_INDEX: usize = usize::MAX - 1;
 type Vehicle = (usize, &'static str, &'static str, Option<u64>);
 const LIST: &[Vehicle] = include!("catalog.in");
 
+/// (page, title, game recipe) for rows that are a version of another row's car.
+/// Rows without an entry spawn the plain model.
+const VERSIONS: &[(usize, &str, u32)] = &[
+    (1, "Coquette (Wrapped)", 0x6440A6CB),
+    (1, "Tempesta (Black)", 0x691E2C3B),
+    (1, "Tempesta (Wrapped)", 0x61AD595A),
+    (11, "Gruppe Sechs Stockade", 0x526BC3A0),
+    (12, "Ambulance (Version 2)", 0xFA358EC9),
+    (12, "Coast Guard Granger 3600LX", 0x09BB8533),
+    (12, "Lifeguard Verus", 0xD7248959),
+    (12, "Military Patriot", 0xA2F424DE),
+    (12, "Police Bison 1800", 0x2F56BEA2),
+    (12, "Police Blast", 0x825481B7),
+    (12, "Police Buffalo", 0x845C4327),
+    (12, "Police Buffalo Classic", 0x1FD2CC6C),
+    (12, "Police Buzzard", 0x5630C72C),
+    (12, "Police Como", 0x157486C9),
+    (12, "Police Coquette", 0xA5088879),
+    (12, "Police Garda", 0xC2198D73),
+    (12, "Police Gauntlet", 0x829DF565),
+    (12, "Police Granger", 0xF6263CCA),
+    (12, "Police Landstalker", 0x82D4A58C),
+    (12, "Police Lowline", 0x8FAD92A8),
+    (12, "Police Lurepredator (boat)", 0x40A6F545),
+    (12, "Police Montagne", 0xB6213FB3),
+    (12, "Police Rhode", 0xAD63973A),
+    (12, "Police Riot", 0xB7543BE8),
+    (12, "Police Stanier", 0x7F8AE636),
+    (12, "Police Verus", 0xB129588A),
+    (12, "Taxi Minivan", 0x1E3584FF),
+    (12, "Taxi Stanier", 0x56C55834),
+    (12, "Valiant Tempesta (Police)", 0x1F500350),
+    (16, "Bus (Version 2)", 0x36F0ACD4),
+    (16, "Packer (Version 2)", 0xDC734F41),
+    (16, "Scorcher (Version 2)", 0x07A85E2C),
+];
+fn version(v: &Vehicle) -> u32 {
+    VERSIONS
+        .iter()
+        .find(|e| (e.0, e.1) == (v.0, v.2))
+        .map_or(0, |e| e.2)
+}
+
 fn vehicles(page: usize) -> std::ops::Range<usize> {
     LIST.partition_point(|v| v.0 < page)..LIST.partition_point(|v| v.0 <= page)
 }
@@ -1114,7 +1157,7 @@ impl Tab for VehiclesTab {
             && let Some(v) = vehicle(id)
         {
             let inside = m.tabs.vehicles.inside;
-            preview::spawn(hash(v), v.2, inside);
+            preview::spawn(hash(v), v.2, version(v), inside);
         }
     }
     fn changed(&self, a: &Menu, b: &Menu) -> bool {
@@ -1413,6 +1456,15 @@ impl Tab for VehiclesTab {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn every_version_belongs_to_one_catalogue_row() {
+        for &(page, title, recipe) in VERSIONS {
+            let rows: Vec<_> = LIST.iter().filter(|v| v.0 == page && v.2 == title).collect();
+            assert_eq!(rows.len(), 1, "{title}");
+            assert_eq!(version(rows[0]), recipe, "{title}");
+        }
+        assert_eq!(LIST.iter().filter(|v| version(v) != 0).count(), VERSIONS.len());
+    }
     #[test]
     fn stolen_vehicle_label_and_statuses_are_translated() {
         use crate::i18n::{Language, tr};

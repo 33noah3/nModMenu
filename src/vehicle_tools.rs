@@ -465,6 +465,10 @@ pub(crate) unsafe fn saved_fitted_parts(v: [u64; 2]) -> Result<Vec<(usize, u32)>
     components::fitted_parts(v)
 }
 
+pub(crate) unsafe fn saved_preset_parts(preset: u32, model: u64) -> Result<Vec<u32>, String> {
+    components::preset_parts(preset, model)
+}
+
 pub(crate) unsafe fn saved_add_parts_by_hash(
     v: [u64; 2],
     hashes: &[u32],
