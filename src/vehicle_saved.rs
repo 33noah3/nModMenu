@@ -87,10 +87,16 @@ const NAT_APPLY_VEHICLE_PRESET: u64 = 0x6641_A3E9_5C5A_9BCF;
 
 // VISE-informed timings on the script fiber (ticks are game frames).
 const REMOVAL_DEADLINE: Duration = Duration::from_secs(3);
+/// A removal shows a frame later; parts still there after this many ticks
+/// without a change are ones the game refuses to take off.
+const REMOVAL_STALL_TICKS: u8 = 10;
 const SLOT_FALLBACK_DELAY: Duration = Duration::from_millis(400);
 const SLOT_VERIFY_DEADLINE: Duration = Duration::from_secs(4);
-const BATCH_SIZE: usize = 8;
-const VISUAL_REMOVE_BATCH: usize = 16;
+/// No slot has changed for this long, retries included: the rest is refused.
+const SLOT_STALL_DELAY: Duration = Duration::from_secs(1);
+/// Part work per tick. One add alone can take longer (117 took 1.84 s: the game
+/// runs a refresh inside every call, 0x3D1E98B), so a tick then does just one.
+const TICK_BUDGET: Duration = Duration::from_micros(2500);
 /// VISE's live copy-look recipe reads the target list back and repeats missing
 /// removals/adds; three rounds were enough on 1.0.2.1.
 const VERIFY_ROUNDS: u8 = 3;
@@ -1113,6 +1119,121 @@ struct RestoreJob {
     verify_round: u8,
     verify_wait: u8,
     failure: Option<&'static str>,
+    pace: Pace,
+}
+
+/// Progress of the budgeted steps and the time they took.
+#[derive(Clone, Default)]
+struct Pace {
+    slot_next: usize,
+    slot_changed: Option<Instant>,
+    removal_left: usize,
+    removal_stall: u8,
+    slot_mismatch: Vec<(u32, u32)>,
+    repairs: VecDeque<Repair>,
+    last_diff: Option<Diff>,
+    ticks: u32,
+    longest: (Duration, &'static str),
+    stages: Vec<(&'static str, Duration)>,
+}
+
+impl Pace {
+    fn record(&mut self, stage: &'static str, took: Duration) {
+        self.ticks += 1;
+        if took > self.longest.0 || self.ticks == 1 {
+            self.longest = (took, stage);
+        }
+        match self.stages.iter_mut().find(|(name, _)| *name == stage) {
+            Some((_, sum)) => *sum += took,
+            None => self.stages.push((stage, took)),
+        }
+    }
+
+    fn summary(&self) -> String {
+        let ms = |d: Duration| format!("{:.1}", d.as_secs_f64() * 1000.0);
+        let stages: Vec<String> = self
+            .stages
+            .iter()
+            .map(|&(name, sum)| format!("{name}={}", ms(sum)))
+            .collect();
+        format!(
+            "ticks={} work_ms={} longest_tick_ms={} longest_stage={} stage_ms=[{}]",
+            self.ticks,
+            ms(self.stages.iter().map(|&(_, sum)| sum).sum()),
+            ms(self.longest.0),
+            self.longest.1,
+            stages.join(" ")
+        )
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Repair {
+    Add(u32),
+    Slot(u32, u32),
+    Remove(u32),
+}
+
+/// What still differs from the wanted look.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+struct Diff {
+    missing: Vec<u32>,
+    unexpected: Vec<u32>,
+    slots: Vec<(u32, u32)>,
+}
+
+impl Diff {
+    /// Adds first, then slots, then removals. The slot step fits its own part.
+    fn repairs(&self) -> VecDeque<Repair> {
+        let in_slot = |hash: &u32| self.slots.iter().any(|(_, want)| want == hash);
+        let adds = self.missing.iter().copied().filter(|h| !in_slot(h));
+        adds.map(Repair::Add)
+            .chain(self.slots.iter().map(|&(slot, want)| Repair::Slot(slot, want)))
+            .chain(self.unexpected.iter().copied().map(Repair::Remove))
+            .collect()
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum VerifyStep {
+    Done,
+    Repair,
+    /// The last round changed nothing (yet): look once more, repeat no calls.
+    Wait,
+    GiveUp,
+}
+
+fn verify_step(round: u8, now: &Diff, last: Option<&Diff>) -> VerifyStep {
+    if *now == Diff::default() {
+        VerifyStep::Done
+    } else if round >= VERIFY_ROUNDS {
+        VerifyStep::GiveUp
+    } else if last != Some(now) {
+        VerifyStep::Repair
+    } else if round > 1 || (now.missing.is_empty() && now.slots.is_empty()) {
+        VerifyStep::GiveUp
+    } else {
+        VerifyStep::Wait
+    }
+}
+
+/// Runs `step` for the items from `next` on until `spent` reaches the budget,
+/// at least one per tick. Returns the first item left for the next tick.
+fn run_budget(
+    next: usize,
+    len: usize,
+    spent: impl Fn() -> Duration,
+    mut step: impl FnMut(usize),
+) -> usize {
+    let mut at = next;
+    while at < len {
+        step(at);
+        at += 1;
+        if spent() >= TICK_BUDGET {
+            break;
+        }
+    }
+    at
 }
 
 #[derive(Clone, Copy)]
@@ -1205,13 +1326,6 @@ fn loose_next_stage(total: usize, queued: usize) -> Stage {
     }
 }
 
-fn next_batch_end(next: usize, len: usize, batch: usize) -> usize {
-    if batch == 0 {
-        return next;
-    }
-    next.saturating_add(batch).min(len)
-}
-
 fn duration_reached(now: Instant, since: Instant, limit: Duration) -> bool {
     now.checked_duration_since(since)
         .is_some_and(|elapsed| elapsed >= limit)
@@ -1243,7 +1357,7 @@ fn take_stale_restore_at(
 
 enum RestoreStep {
     Continue(RestoreJob),
-    Done,
+    Done(RestoreJob),
 }
 
 static RESTORE_QUEUE: Mutex<VecDeque<QueuedRestore>> = Mutex::new(VecDeque::new());
@@ -1382,6 +1496,24 @@ fn queue_spawn_restore(vehicle: [u64; 2], slot: usize, saved: SavedVehicle, vers
 /// loses the body and turns the paint black, so a version keeps the fitted one.
 const BODY_SLOT: u32 = 0xD418_625E;
 
+/// A car saved from a version has that version's body. A standing car of another
+/// build keeps its own (see `BODY_SLOT`) and gets everything else.
+fn keep_fitted_body(
+    saved: &mut SavedVehicle,
+    fitted: &[u32],
+    slot_of: impl Fn(u32) -> Option<u32>,
+) {
+    let is_body = |part: u32| slot_of(part) == Some(BODY_SLOT);
+    let Some(body) = fitted.iter().copied().find(|&p| is_body(p)) else {
+        return;
+    };
+    saved.slots.retain(|&(slot, _)| slot != BODY_SLOT);
+    if !saved.parts.is_empty() {
+        saved.parts.retain(|&p| !is_body(p));
+        saved.parts.push(body);
+    }
+}
+
 /// Restore target (slots, parts) for a version. Only slots the car offers and
 /// the recipe fills once are set as slots; everything else is a loose part.
 fn version_target(
@@ -1410,6 +1542,29 @@ fn version_target(
     }
     slots.retain(|(slot, _)| !shared.contains(slot));
     Some((slots, parts))
+}
+
+/// The game built this car from the version's recipe: nothing left to fit.
+unsafe fn log_built_version(job: &RestoreJob) {
+    let v = job.vehicle;
+    let fitted: Vec<u32> = unsafe { crate::vehicle_tools::saved_fitted_parts(v) }
+        .unwrap_or_default()
+        .into_iter()
+        .map(|(_, hash)| hash)
+        .collect();
+    let recipe = unsafe { crate::vehicle_tools::saved_preset_parts(job.version, job.saved.key) };
+    let missing = recipe.as_ref().map_or_else(
+        |reason| reason.clone(),
+        |parts| parts.iter().filter(|p| !fitted.contains(p)).count().to_string(),
+    );
+    log(format!(
+        "Vehicles/Version built name=\"{}\" version=0x{:08X} kit=0x{:08X} fitted={} recipe={} missing={missing} result=ok",
+        job.saved.name,
+        job.version,
+        job.kit_after,
+        fitted.len(),
+        recipe.map_or(0, |parts| parts.len())
+    ));
 }
 
 unsafe fn load_version(job: &mut RestoreJob) -> Result<(), String> {
@@ -1653,6 +1808,8 @@ unsafe fn apply_preset_candidate(job: &mut RestoreJob) -> Result<(), &'static st
 
 unsafe fn advance_restore(mut job: RestoreJob) -> RestoreStep {
     let v = job.vehicle;
+    let begin = Instant::now();
+    let spent = || begin.elapsed();
     let exists = unsafe { crate::vehicle_tools::saved_entity_exists(v) };
     match job.stage {
         Stage::WaitSettle(rem) => {
@@ -1674,6 +1831,15 @@ unsafe fn advance_restore(mut job: RestoreJob) -> RestoreStep {
             }
             job.kit_before = unsafe { crate::vehicle_tools::saved_kit(v) }.unwrap_or(0);
             job.kit_after = job.kit_before;
+            let recipe = if job.version != 0 { job.version } else { job.saved.preset };
+            let built = recipe != 0
+                && unsafe { crate::vehicle_tools::saved_recipe(v) } == Some(recipe);
+            if job.version != 0 && built {
+                job.preset = recipe;
+                remember_preset(v, recipe);
+                unsafe { log_built_version(&job) };
+                return finish_restore(job);
+            }
             if job.version != 0 {
                 if let Err(reason) = unsafe { load_version(&mut job) } {
                     log(format!(
@@ -1684,6 +1850,22 @@ unsafe fn advance_restore(mut job: RestoreJob) -> RestoreStep {
                     job.failure = Some("version_failed");
                     return finish_restore(job);
                 }
+                job.stage = Stage::RemovalInit;
+                return RestoreStep::Continue(job);
+            }
+            if built && !job.saved.parts.is_empty() {
+                job.preset = recipe;
+                remember_preset(v, recipe);
+                job.stage = Stage::RemovalInit;
+                return RestoreStep::Continue(job);
+            }
+            if !built && crate::tabs::vehicles::is_version(recipe) {
+                let fitted = unsafe { crate::vehicle_tools::saved_fitted_parts(v) }
+                    .unwrap_or_default();
+                let fitted: Vec<u32> = fitted.into_iter().map(|(_, hash)| hash).collect();
+                keep_fitted_body(&mut job.saved, &fitted, |hash| unsafe {
+                    crate::vehicle_tools::saved_mod_item_slot(hash)
+                });
                 job.stage = Stage::RemovalInit;
                 return RestoreStep::Continue(job);
             }
@@ -1808,33 +1990,24 @@ unsafe fn advance_restore(mut job: RestoreJob) -> RestoreStep {
                 return finish_restore(job);
             }
             if job.removal_next < job.removal_hashes.len() {
-                let end = (job.removal_next + BATCH_SIZE).min(job.removal_hashes.len());
-                for i in job.removal_next..end {
-                    let hash = job.removal_hashes[i];
-                    let _ = unsafe { crate::vehicle_tools::saved_remove_part_hash(v, hash) };
-                }
-                job.removal_next = end;
+                job.removal_next =
+                    run_budget(job.removal_next, job.removal_hashes.len(), spent, |i| {
+                        let hash = job.removal_hashes[i];
+                        let _ = unsafe { crate::vehicle_tools::saved_remove_part_hash(v, hash) };
+                    });
+                job.pace.removal_left = usize::MAX;
                 job.removal_deadline = Some(Instant::now() + REMOVAL_DEADLINE);
                 return RestoreStep::Continue(job);
             }
-            let mut pending = 0usize;
-            let mut fitted_fallback: Option<HashSet<u32>> = None;
-            for &hash in &job.removal_hashes {
-                let installed = match unsafe { crate::vehicle_tools::saved_is_mod_installed(v, hash) }
-                {
-                    Some(installed) => installed,
-                    None => {
-                        let set = fitted_fallback.get_or_insert_with(|| {
-                            unsafe { crate::vehicle_tools::saved_fitted_parts(v) }
-                                .map(|list| list.into_iter().map(|(_, h)| h).collect())
-                                .unwrap_or_default()
-                        });
-                        set.contains(&hash)
-                    }
-                };
-                if installed {
-                    pending += 1;
-                }
+            let fitted: HashSet<u32> = unsafe { crate::vehicle_tools::saved_fitted_parts(v) }
+                .map(|list| list.into_iter().map(|(_, h)| h).collect())
+                .unwrap_or_default();
+            let pending = job.removal_hashes.iter().filter(|h| fitted.contains(h)).count();
+            if pending < job.pace.removal_left {
+                job.pace.removal_left = pending;
+                job.pace.removal_stall = 0;
+            } else {
+                job.pace.removal_stall += 1;
             }
             if pending == 0 {
                 log(format!(
@@ -1848,7 +2021,7 @@ unsafe fn advance_restore(mut job: RestoreJob) -> RestoreStep {
                 let deadline = *job
                     .removal_deadline
                     .get_or_insert_with(|| Instant::now() + REMOVAL_DEADLINE);
-                if Instant::now() >= deadline {
+                if job.pace.removal_stall >= REMOVAL_STALL_TICKS || Instant::now() >= deadline {
                     job.removal_failed = pending;
                     if job.failure.is_none() {
                         job.failure = Some("removal_timeout");
@@ -1873,30 +2046,36 @@ unsafe fn advance_restore(mut job: RestoreJob) -> RestoreStep {
                 job.old_defs =
                     unsafe { crate::vehicle_tools::saved_fitted_parts(v) }.unwrap_or_default();
             }
-            for (slot, item) in job.saved.slots.clone() {
-                job.slots_total += 1;
-                let cur = unsafe { crate::vehicle_tools::saved_slot_read(v, slot) };
-                if cur == Some(item) {
-                    job.slots_ok += 1;
-                    continue;
-                }
-                let target = if item == 0 { None } else { Some(item) };
-                match unsafe { crate::vehicle_tools::saved_mutate_slot(v, slot, target) } {
-                    Ok(_) => job.pending_slots.push(SlotPending {
-                        slot,
-                        want: item,
-                        fallback_tried: false,
-                    }),
-                    Err(e) => {
-                        job.slots_failed += 1;
-                        push_slot_failure(&mut job, format!("0x{slot:08X}:{e}"));
+            job.pace.slot_next =
+                run_budget(job.pace.slot_next, job.saved.slots.len(), spent, |i| {
+                    let (slot, item) = job.saved.slots[i];
+                    job.slots_total += 1;
+                    let cur = unsafe { crate::vehicle_tools::saved_slot_read(v, slot) };
+                    if cur == Some(item) {
+                        job.slots_ok += 1;
+                        return;
                     }
-                }
+                    let target = if item == 0 { None } else { Some(item) };
+                    match unsafe { crate::vehicle_tools::saved_mutate_slot(v, slot, target) } {
+                        Ok(_) => job.pending_slots.push(SlotPending {
+                            slot,
+                            want: item,
+                            fallback_tried: false,
+                        }),
+                        Err(e) => {
+                            job.slots_failed += 1;
+                            push_slot_failure(&mut job, format!("0x{slot:08X}:{e}"));
+                        }
+                    }
+                });
+            if job.pace.slot_next < job.saved.slots.len() {
+                return RestoreStep::Continue(job);
             }
             if job.pending_slots.is_empty() {
                 job.stage = Stage::LooseInit;
             } else {
                 job.slot_started = Instant::now();
+                job.pace.slot_changed = Some(job.slot_started);
                 job.stage = Stage::SlotsWait;
             }
             RestoreStep::Continue(job)
@@ -1908,9 +2087,11 @@ unsafe fn advance_restore(mut job: RestoreJob) -> RestoreStep {
             }
             let elapsed = job.slot_started.elapsed();
             let fallback_due = elapsed >= SLOT_FALLBACK_DELAY;
-            let timed_out = elapsed >= SLOT_VERIFY_DEADLINE;
-            let mut remaining = Vec::new();
-            for mut pending in std::mem::take(&mut job.pending_slots) {
+            let timed_out = elapsed >= SLOT_VERIFY_DEADLINE
+                || job.pace.slot_changed.is_some_and(|at| at.elapsed() >= SLOT_STALL_DELAY);
+            // Unsettled slots go to the back, so every slot gets its turn.
+            run_budget(0, job.pending_slots.len(), spent, |_| {
+                let mut pending = job.pending_slots.remove(0);
                 let got = unsafe { crate::vehicle_tools::saved_slot_read(v, pending.slot) };
                 match slot_poll_outcome(
                     got,
@@ -1919,7 +2100,10 @@ unsafe fn advance_restore(mut job: RestoreJob) -> RestoreStep {
                     fallback_due,
                     timed_out,
                 ) {
-                    SlotPollOutcome::Match => job.slots_ok += 1,
+                    SlotPollOutcome::Match => {
+                        job.slots_ok += 1;
+                        job.pace.slot_changed = Some(Instant::now());
+                    }
                     SlotPollOutcome::RetryFallback => {
                         if let Some(cur) = got
                             && cur != 0
@@ -1935,7 +2119,8 @@ unsafe fn advance_restore(mut job: RestoreJob) -> RestoreStep {
                             };
                         }
                         pending.fallback_tried = true;
-                        remaining.push(pending);
+                        job.pace.slot_changed = Some(Instant::now());
+                        job.pending_slots.push(pending);
                     }
                     SlotPollOutcome::Timeout => {
                         job.slots_failed += 1;
@@ -1949,10 +2134,9 @@ unsafe fn advance_restore(mut job: RestoreJob) -> RestoreStep {
                             ),
                         );
                     }
-                    SlotPollOutcome::Wait => remaining.push(pending),
+                    SlotPollOutcome::Wait => job.pending_slots.push(pending),
                 }
-            }
-            job.pending_slots = remaining;
+            });
             if job.pending_slots.is_empty() {
                 job.stage = Stage::LooseInit;
                 log(format!(
@@ -2021,15 +2205,14 @@ unsafe fn advance_restore(mut job: RestoreJob) -> RestoreStep {
                 job.failure = Some("vehicle_gone");
                 return finish_restore(job);
             }
-            let take = job.loose_queue.len().min(BATCH_SIZE);
-            if take > 0 {
-                let chunk: Vec<u32> = job.loose_queue.drain(..take).collect();
-                job.loose_attempted.extend(chunk.iter().copied());
+            let taken = run_budget(0, job.loose_queue.len(), spent, |i| {
+                let hash = job.loose_queue[i];
                 let (added, refused) =
-                    unsafe { crate::vehicle_tools::saved_add_parts_by_hash(v, &chunk) };
+                    unsafe { crate::vehicle_tools::saved_add_parts_by_hash(v, &[hash]) };
                 job.loose_added += added;
                 job.loose_failed += refused;
-            }
+            });
+            job.loose_attempted.extend(job.loose_queue.drain(..taken));
             if job.loose_queue.is_empty() {
                 log(format!(
                     "Vehicles/Saved restore slot={} stage=loose added={}/{} refused={} result={}",
@@ -2210,10 +2393,40 @@ unsafe fn advance_restore(mut job: RestoreJob) -> RestoreStep {
                 job.failure = Some("vehicle_gone");
                 return finish_restore(job);
             }
+            if !job.pace.repairs.is_empty() {
+                let taken = run_budget(0, job.pace.repairs.len(), spent, |i| unsafe {
+                    match job.pace.repairs[i] {
+                        Repair::Add(hash) => {
+                            crate::vehicle_tools::saved_add_part_hash(v, hash);
+                        }
+                        Repair::Slot(slot, want) => {
+                            let target = (want != 0).then_some(want);
+                            let _ = crate::vehicle_tools::saved_mutate_slot(v, slot, target);
+                        }
+                        Repair::Remove(hash) => {
+                            if crate::vehicle_tools::saved_remove_part_hash(v, hash) {
+                                job.visual_removed += 1;
+                            }
+                        }
+                    }
+                });
+                job.pace.repairs.drain(..taken);
+                return RestoreStep::Continue(job);
+            }
             if job.verify_wait > 0 {
                 job.verify_wait -= 1;
                 return RestoreStep::Continue(job);
             }
+            job.visual_next = run_budget(job.visual_next, job.saved.slots.len(), spent, |i| {
+                let (slot, want) = job.saved.slots[i];
+                if unsafe { crate::vehicle_tools::saved_slot_read(v, slot) } != Some(want) {
+                    job.pace.slot_mismatch.push((slot, want));
+                }
+            });
+            if job.visual_next < job.saved.slots.len() {
+                return RestoreStep::Continue(job);
+            }
+            job.visual_next = 0;
             // Native-only repaint/settle: VISE's live copy-look recipe uses
             // SET_VEHICLE_MOD_ADD/REMOVE (no raw internal visual routine) and
             // reads the installed list back after ~1.5 s, repeating missing
@@ -2236,16 +2449,13 @@ unsafe fn advance_restore(mut job: RestoreJob) -> RestoreStep {
                 }
             };
             let (missing, unexpected) = installed_diff(&desired, &current_parts);
-            let mut slot_mismatch: Vec<(u32, u32)> = Vec::new();
-            for &(slot, want) in &job.saved.slots {
-                if unsafe { crate::vehicle_tools::saved_slot_read(v, slot) } != Some(want) {
-                    slot_mismatch.push((slot, want));
-                    if slot_mismatch.len() >= 64 {
-                        break;
-                    }
-                }
-            }
-            if missing.is_empty() && unexpected.is_empty() && slot_mismatch.is_empty() {
+            let diff = Diff {
+                missing,
+                unexpected,
+                slots: std::mem::take(&mut job.pace.slot_mismatch),
+            };
+            let step = verify_step(job.verify_round, &diff, job.pace.last_diff.as_ref());
+            if step == VerifyStep::Done {
                 job.removal_failed = 0;
                 job.slots_failed = 0;
                 job.slots_ok = job.slots_total;
@@ -2284,39 +2494,24 @@ unsafe fn advance_restore(mut job: RestoreJob) -> RestoreStep {
                 ));
                 return finish_restore(job);
             }
-            if job.verify_round < VERIFY_ROUNDS {
+            if step != VerifyStep::GiveUp {
                 job.verify_round += 1;
-                let mut removed = 0usize;
-                let mut added = 0usize;
-                let mut slots_retried = 0usize;
-                for &hash in missing.iter().take(32) {
-                    if unsafe { crate::vehicle_tools::saved_add_part_hash(v, hash) } {
-                        added += 1;
-                    }
+                if step == VerifyStep::Repair {
+                    job.pace.repairs = diff.repairs();
                 }
-                for &(slot, want) in slot_mismatch.iter().take(32) {
-                    let target = if want == 0 { None } else { Some(want) };
-                    if unsafe { crate::vehicle_tools::saved_mutate_slot(v, slot, target) }.is_ok() {
-                        slots_retried += 1;
-                    }
-                }
-                for &hash in unexpected.iter().take(32) {
-                    if unsafe { crate::vehicle_tools::saved_remove_part_hash(v, hash) } {
-                        removed += 1;
-                    }
-                }
-                job.visual_removed += removed;
                 job.visual_note = format!(
-                    "native_settle round={} missing={} unexpected={} slot_mismatch={} removed={removed} added={added} slots_retried={slots_retried}",
+                    "native_settle round={} missing={} unexpected={} slot_mismatch={} calls={}",
                     job.verify_round,
-                    missing.len(),
-                    unexpected.len(),
-                    slot_mismatch.len()
+                    diff.missing.len(),
+                    diff.unexpected.len(),
+                    diff.slots.len(),
+                    job.pace.repairs.len()
                 );
                 log(format!(
                     "Vehicles/Saved restore slot={} stage=visual {} result=retry",
                     job.slot, job.visual_note
                 ));
+                job.pace.last_diff = Some(diff);
                 job.verify_wait = VERIFY_SETTLE_TICKS;
                 return RestoreStep::Continue(job);
             }
@@ -2327,9 +2522,9 @@ unsafe fn advance_restore(mut job: RestoreJob) -> RestoreStep {
             job.visual_note = format!(
                 "native_settle verified=false rounds={} missing={} unexpected={} slot_mismatch={}",
                 job.verify_round,
-                missing.len(),
-                unexpected.len(),
-                slot_mismatch.len()
+                diff.missing.len(),
+                diff.unexpected.len(),
+                diff.slots.len()
             );
             log(format!(
                 "Vehicles/Saved restore slot={} stage=visual {} result=partial",
@@ -2399,7 +2594,18 @@ fn finish_restore(job: RestoreJob) -> RestoreStep {
     let entity_ok = unsafe { crate::vehicle_tools::saved_entity_exists(job.vehicle) };
     let result = restore_result(&job, entity_ok);
     log_restore_summary(&job, result);
-    RestoreStep::Done
+    RestoreStep::Done(job)
+}
+
+fn log_restore_timing(job: &RestoreJob) {
+    log(format!(
+        "Vehicles/Saved restore slot={} stage=timing name=\"{}\" version=0x{:08X} total_ms={} {}",
+        job.slot,
+        job.saved.name,
+        job.version,
+        job.started.elapsed().as_millis(),
+        job.pace.summary()
+    ));
 }
 
 unsafe fn start_restore_request(req: RestoreRequest) {
@@ -2474,6 +2680,7 @@ unsafe fn start_restore_request(req: RestoreRequest) {
                 verify_round: 0,
                 verify_wait: 0,
                 failure: None,
+                pace: Pace::default(),
             };
             *RESTORE_JOB.lock().unwrap_or_else(|e| e.into_inner()) = Some(job);
         }
@@ -2558,6 +2765,7 @@ unsafe fn start_restore_request(req: RestoreRequest) {
                 verify_round: 0,
                 verify_wait: 0,
                 failure: None,
+                pace: Pace::default(),
             };
             *RESTORE_JOB.lock().unwrap_or_else(|e| e.into_inner()) = Some(job);
         }
@@ -2592,19 +2800,24 @@ pub unsafe fn tick() {
                 job.failure = Some("restore_timeout");
             }
             log_restore_summary(&job, "failed");
+            log_restore_timing(&job);
             return;
         }
         job.last_progress = now;
+        let stage = job.stage.name();
         *RESTORE_ACTIVE.lock().unwrap_or_else(|e| e.into_inner()) = Some(job.clone());
         match unsafe { advance_restore(job) } {
             RestoreStep::Continue(mut job) => {
+                job.pace.record(stage, now.elapsed());
                 if job.epoch == restore_epoch() {
                     job.last_progress = Instant::now();
                     *RESTORE_JOB.lock().unwrap_or_else(|e| e.into_inner()) = Some(job);
                 }
                 *RESTORE_ACTIVE.lock().unwrap_or_else(|e| e.into_inner()) = None;
             }
-            RestoreStep::Done => {
+            RestoreStep::Done(mut job) => {
+                job.pace.record(stage, now.elapsed());
+                log_restore_timing(&job);
                 *RESTORE_ACTIVE.lock().unwrap_or_else(|e| e.into_inner()) = None;
             }
         }
@@ -2669,6 +2882,7 @@ pub fn watchdog() {
             age.as_millis()
         ));
         log_restore_summary(&job, "failed");
+        log_restore_timing(&job);
         clear_restore_queue_logged("stale_restore", now);
         return;
     }
@@ -3155,6 +3369,7 @@ slot.5 = Clamped|comet|0000000000000003|0|0|5.5|0:1,1324C9DA:ZZ,975AC445:18A4FBC
             verify_round: 0,
             verify_wait: 0,
             failure: None,
+            pace: Pace::default(),
         }
     }
 
@@ -3189,9 +3404,6 @@ slot.5 = Clamped|comet|0000000000000003|0|0|5.5|0:1,1324C9DA:ZZ,975AC445:18A4FBC
         assert_eq!(loose_next_stage(0, 0), Stage::Dirt);
         assert_eq!(loose_next_stage(3, 0), Stage::PostPartsWait(1));
         assert_eq!(loose_next_stage(3, 2), Stage::LooseAdd);
-        assert_eq!(next_batch_end(0, 40, VISUAL_REMOVE_BATCH), 16);
-        assert_eq!(next_batch_end(32, 40, VISUAL_REMOVE_BATCH), 40);
-        assert_eq!(next_batch_end(5, 5, VISUAL_REMOVE_BATCH), 5);
         assert_eq!(Stage::SlotsWait.name(), "slots_wait");
         assert_eq!(Stage::LooseAdd.name(), "loose_add");
         assert_eq!(Stage::Dirt.name(), "dirt");
@@ -3287,6 +3499,79 @@ slot.5 = Clamped|comet|0000000000000003|0|0|5.5|0:1,1324C9DA:ZZ,975AC445:18A4FBC
         assert!(restore_busy_from(true, false, 0));
         assert!(restore_busy_from(false, true, 0));
         assert!(restore_busy_from(false, false, 1));
+    }
+
+    #[test]
+    fn budget_does_one_slow_part_or_many_quick_ones_per_tick() {
+        let run = |next: usize, len: usize, cost_us: u64| {
+            let clock = std::cell::Cell::new(Duration::ZERO);
+            let mut done = Vec::new();
+            let left = run_budget(next, len, || clock.get(), |i| {
+                clock.set(clock.get() + Duration::from_micros(cost_us));
+                done.push(i);
+            });
+            (left, done)
+        };
+        assert_eq!(run(0, 117, 16_000), (1, vec![0]), "one add is over the budget");
+        assert_eq!(run(116, 117, 16_000), (117, vec![116]));
+        assert_eq!(run(0, 117, 500), (5, vec![0, 1, 2, 3, 4]));
+        assert_eq!(run(3, 6, 1), (6, vec![3, 4, 5]));
+        assert_eq!(run(6, 6, 1), (6, vec![]));
+    }
+
+    #[test]
+    fn verify_repeats_calls_only_after_a_change() {
+        let diff = |missing: &[u32], unexpected: &[u32], slots: &[(u32, u32)]| Diff {
+            missing: missing.into(),
+            unexpected: unexpected.into(),
+            slots: slots.into(),
+        };
+        let none = Diff::default();
+        let first = diff(&[7, 8], &[9], &[(0x10, 8), (0x11, 0)]);
+        assert_eq!(verify_step(0, &none, None), VerifyStep::Done);
+        assert_eq!(verify_step(VERIFY_ROUNDS, &none, Some(&first)), VerifyStep::Done);
+        assert_eq!(verify_step(0, &first, None), VerifyStep::Repair);
+        assert_eq!(verify_step(1, &first, Some(&first)), VerifyStep::Wait);
+        assert_eq!(verify_step(2, &first, Some(&first)), VerifyStep::GiveUp);
+        assert_eq!(verify_step(1, &diff(&[7], &[], &[]), Some(&first)), VerifyStep::Repair);
+        assert_eq!(verify_step(VERIFY_ROUNDS, &first, None), VerifyStep::GiveUp);
+        let refused = diff(&[], &[9], &[]);
+        assert_eq!(verify_step(0, &refused, None), VerifyStep::Repair);
+        assert_eq!(verify_step(1, &refused, Some(&refused)), VerifyStep::GiveUp);
+
+        // 8 belongs to slot 0x10, so only the slot step fits it.
+        assert_eq!(
+            first.repairs(),
+            [Repair::Add(7), Repair::Slot(0x10, 8), Repair::Slot(0x11, 0), Repair::Remove(9)]
+        );
+    }
+
+    #[test]
+    fn timing_names_the_longest_tick_and_sums_stages() {
+        let mut pace = Pace::default();
+        pace.record("preset", Duration::from_millis(2));
+        pace.record("slots_mutate", Duration::from_millis(16));
+        pace.record("slots_mutate", Duration::from_millis(33));
+        pace.record("visual", Duration::from_millis(1));
+        assert_eq!(
+            pace.summary(),
+            "ticks=4 work_ms=52.0 longest_tick_ms=33.0 longest_stage=slots_mutate stage_ms=[preset=2.0 slots_mutate=49.0 visual=1.0]"
+        );
+    }
+
+    #[test]
+    fn saved_version_keeps_the_body_of_another_build() {
+        let slot_of = |p: u32| Some(if p <= 2 { BODY_SLOT } else { 0x100 });
+        let mut saved = SavedVehicle {
+            slots: vec![(BODY_SLOT, 2), (0x100, 10)],
+            parts: vec![2, 10],
+            ..Default::default()
+        };
+        let mut unreadable = SavedVehicle { parts: Vec::new(), ..saved.clone() };
+        keep_fitted_body(&mut saved, &[1, 11], slot_of);
+        assert_eq!((saved.slots, saved.parts), (vec![(0x100, 10)], vec![10, 1]));
+        keep_fitted_body(&mut unreadable, &[1, 11], slot_of);
+        assert_eq!((unreadable.slots, unreadable.parts), (vec![(0x100, 10)], vec![]));
     }
 
     #[test]

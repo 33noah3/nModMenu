@@ -461,6 +461,18 @@ pub(crate) unsafe fn saved_kit(v: [u64; 2]) -> Option<u32> {
     components::kit(v)
 }
 
+pub(crate) unsafe fn saved_recipe(v: [u64; 2]) -> Option<u32> {
+    components::recipe(v)
+}
+
+pub(crate) fn saved_create_routine() -> Option<(usize, [u8; 64])> {
+    components::create_routine()
+}
+
+pub(crate) fn saved_recipe_fits(recipe: u32, model: u64) -> Result<(), String> {
+    components::preset_record(recipe, model).map(|_| ())
+}
+
 pub(crate) unsafe fn saved_fitted_parts(v: [u64; 2]) -> Result<Vec<(usize, u32)>, String> {
     components::fitted_parts(v)
 }

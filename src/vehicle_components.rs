@@ -200,6 +200,11 @@ const PRESET_PARTS: Routine = Routine(0x1698260, 0xef74c5081a663448);
 // Loaded recipes: catalogue pointer (+0x14 count, +0x18 heap offsets) and heap base.
 const PRESET_CATALOG: usize = 0xa922f18;
 const PRESET_HEAP: usize = 0xab83ec0;
+// Behind the create-vehicle native 0xE964952958DEF7B3 (handler 0x4A80260), its
+// only caller: (request, cancel token, task type) -> task. With the request's
+// +0x46 set, +0x00 names a recipe instead of a model (0x4AB91F0) and the car is
+// built from it (0x4AB8920 params+0x120, 0x3303F0, 0x3815BE0).
+const CREATE: Routine = Routine(0x4ab82c0, 0xb03111f2314dd28b);
 const DIRT_COMP: Routine = Routine(0x4ec8c40, 0xe3dbd53b2f6b3ab9);
 // CVehicleECS_C1C (0x4E9DBE0): light-group / event state bits (+0x20/+0x28).
 const LIGHT_COMP: Routine = Routine(0x4e9dbe0, 0x6558a30beb5756f4);
@@ -699,11 +704,14 @@ unsafe fn read_game_list(
     Ok(out)
 }
 
-/// Part hashes of one of the game's own recipes for `model`, read live so parts
-/// replaced by other mods are the ones the game really uses.
-pub(super) unsafe fn preset_parts(preset: u32, model: u64) -> Result<Vec<u32>, String> {
-    let expand = PRESET_PARTS.require("preset_parts")?;
-    let free = LIST_FREE.require("list_free")?;
+/// Address and first bytes of the create routine, for a checked detour.
+pub(super) fn create_routine() -> Option<(usize, [u8; 64])> {
+    let at = CREATE.checked()?;
+    Some((at, read(at)?))
+}
+
+/// The loaded record of recipe `preset`, only if it belongs to `model`.
+pub(super) fn preset_record(preset: u32, model: u64) -> Result<usize, String> {
     let base = crate::sound::game_base();
     let catalog = ptr(base + PRESET_CATALOG).ok_or("step=preset_catalog")?;
     let heap = read_usize(base + PRESET_HEAP).ok_or("step=preset_heap")?;
@@ -712,7 +720,26 @@ pub(super) unsafe fn preset_parts(preset: u32, model: u64) -> Result<Vec<u32>, S
     if count > 0x10000 {
         return Err(format!("step=preset_count_bad count={count}"));
     }
-    let record = (0..count as usize)
+    let count = count as usize;
+    let mut range = 0..count;
+    // Both flags set: sorted by hash, the game searches it in halves too.
+    if read::<2>(catalog + 0x20) == Some([1, 1]) {
+        let mut end = count;
+        while range.start < end {
+            let mid = (range.start + end) / 2;
+            let hash = word(offsets + 4 * mid)
+                .and_then(|o| word(heap.checked_add(o as usize + 0x20)?))
+                .ok_or("step=preset_search")?;
+            if hash < preset {
+                range.start = mid + 1;
+            } else {
+                end = mid;
+            }
+        }
+        range.end = count.min(range.start + 1);
+    }
+    range
+        .into_iter()
         .find_map(|i| {
             let offset = word(offsets + 4 * i).filter(|&o| o != 0)?;
             let entry = heap.checked_add(offset as usize)?;
@@ -723,7 +750,15 @@ pub(super) unsafe fn preset_parts(preset: u32, model: u64) -> Result<Vec<u32>, S
                 .then(|| ptr(entry + 0x10))
                 .flatten()
         })
-        .ok_or_else(|| format!("step=preset_missing count={count}"))?;
+        .ok_or_else(|| format!("step=preset_missing count={count}"))
+}
+
+/// Part hashes of one of the game's own recipes for `model`, read live so parts
+/// replaced by other mods are the ones the game really uses.
+pub(super) unsafe fn preset_parts(preset: u32, model: u64) -> Result<Vec<u32>, String> {
+    let expand = PRESET_PARTS.require("preset_parts")?;
+    let free = LIST_FREE.require("list_free")?;
+    let record = preset_record(preset, model)?;
     let listed = word(record + 0x24).ok_or("step=preset_record")?;
     if word(record + 8) != Some(preset) || !(1..=1024).contains(&listed) {
         return Err(format!("step=preset_record_bad listed={listed}"));
@@ -884,13 +919,22 @@ fn pointer_like(p: usize) -> bool {
 
 /// The mod kit the vehicle currently wears (CVehicleModComponent +0x2E0).
 pub(super) unsafe fn kit(v: Ref) -> Option<u32> {
+    mod_word(v, 0x2e0)
+}
+
+/// The recipe the vehicle was last built from (+0x2E4, written by 0x3D45450).
+pub(super) unsafe fn recipe(v: Ref) -> Option<u32> {
+    mod_word(v, 0x2e4)
+}
+
+unsafe fn mod_word(v: Ref, offset: usize) -> Option<u32> {
     let (_, id) = resolve_car(v).ok()?;
     let comp_of: Lookup = std::mem::transmute(COMPONENT.require("mod_component").ok()?);
     let comp = comp_of(id);
     if comp == 0 {
         return None;
     }
-    read::<4>(comp.checked_add(0x2e0)?).map(u32::from_le_bytes)
+    word(comp.checked_add(offset)?)
 }
 
 /// Every fitted mod item on the vehicle: (item definition pointer, item hash),

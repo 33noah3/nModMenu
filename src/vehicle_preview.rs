@@ -401,7 +401,7 @@ pub unsafe fn init(vh: HMODULE) {
         native_exists(NAT_PLAYER_PED_ID) && native_exists(NAT_GET_ENTITY_COORDS),
         Ordering::Release,
     );
-    drive::init();
+    drive::init(vh);
     CAP_READY.store(true, Ordering::Release);
 
     log(format!(

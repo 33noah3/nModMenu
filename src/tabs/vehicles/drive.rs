@@ -1,6 +1,8 @@
 use super::*;
-use std::sync::Mutex;
+use std::sync::atomic::AtomicU32;
+use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant};
+use windows::{Win32::System::LibraryLoader::GetModuleHandleExW, core::PCWSTR};
 
 // IDs and argument widths from natives-1794606036.json.
 const SEAT: u64 = 0x61E3F9C208A4F29D;
@@ -10,7 +12,81 @@ static CAN_SEAT: AtomicBool = AtomicBool::new(true);
 static READY: AtomicBool = AtomicBool::new(false);
 const PENDING_STALE_TIMEOUT: Duration = Duration::from_secs(15);
 
-pub(super) unsafe fn init() {
+/// ViceHook `hookInstall` (since 0.12.0): a detour that is refused unless the
+/// target starts with the expected bytes; ViceHook removes it with this DLL.
+type HookInstallFn = unsafe extern "C-unwind" fn(
+    HMODULE,
+    *const u8,
+    CreateFn,
+    *mut usize,
+    *const u8,
+    i32,
+) -> i32;
+/// (request, cancel token, task type) -> task, 0 when refused.
+type CreateFn = unsafe extern "C-unwind" fn(*mut u8, u64, u32) -> u64;
+static HOOK_INSTALL: AtomicUsize = AtomicUsize::new(0);
+static CREATE_HOOKED: OnceLock<bool> = OnceLock::new();
+static CREATE_ORIGINAL: AtomicUsize = AtomicUsize::new(0);
+/// Recipe for the next car of `RECIPE_MODEL`; taken by the first create call.
+static RECIPE: AtomicU32 = AtomicU32::new(0);
+static RECIPE_MODEL: AtomicU64 = AtomicU64::new(0);
+static RECIPE_REFUSED: AtomicBool = AtomicBool::new(false);
+
+/// Turns a create request for `model` into one for a car built from `recipe`.
+fn set_request_recipe(request: &mut [u8; 0x60], model: u64, recipe: u32) -> bool {
+    let plain = request[0x46] == 0 && request[0x47] == 0;
+    if recipe == 0 || !plain || request[..8] != model.to_le_bytes() {
+        return false;
+    }
+    request[..8].copy_from_slice(&u64::from(recipe).to_le_bytes());
+    request[0x46] = 1;
+    true
+}
+
+unsafe extern "C-unwind" fn create_detour(request: *mut u8, cancel: u64, task: u32) -> u64 {
+    let original: CreateFn = core::mem::transmute(CREATE_ORIGINAL.load(Ordering::Acquire));
+    // The handler passes its own 0x60 byte stack copy of the request.
+    let ours = RECIPE.load(Ordering::Acquire) != 0
+        && set_request_recipe(
+            &mut *request.cast(),
+            RECIPE_MODEL.load(Ordering::Acquire),
+            RECIPE.load(Ordering::Acquire),
+        );
+    let created = original(request, cancel, task);
+    if ours {
+        RECIPE.store(0, Ordering::Release);
+        RECIPE_REFUSED.store(created == 0, Ordering::Release);
+    }
+    created
+}
+
+unsafe fn hook_create() -> bool {
+    let install = HOOK_INSTALL.load(Ordering::Acquire);
+    let Some((at, expected)) = crate::vehicle_tools::saved_create_routine().filter(|_| install != 0)
+    else {
+        return false;
+    };
+    let mut module = HMODULE::default();
+    // FROM_ADDRESS | UNCHANGED_REFCOUNT
+    if GetModuleHandleExW(6, PCWSTR(create_detour as *const () as _), &mut module).is_err() {
+        return false;
+    }
+    let install: HookInstallFn = core::mem::transmute(install);
+    install(
+        module,
+        at as _,
+        create_detour,
+        CREATE_ORIGINAL.as_ptr(),
+        expected.as_ptr(),
+        expected.len() as i32,
+    ) > 0
+}
+
+pub(super) unsafe fn init(vh: HMODULE) {
+    HOOK_INSTALL.store(
+        GetProcAddress(vh, s!("hookInstall")).map_or(0, |f| f as usize),
+        Ordering::Release,
+    );
     CAN_SEAT.store(native_exists(SEAT), Ordering::Release);
     READY.store(
         CAP_PLAYER_COORDS.load(Ordering::Acquire)
@@ -169,12 +245,53 @@ pub fn spawn_saved(
     }
 }
 
+/// Has the game build the next car of `model` from `recipe`. When that is not
+/// possible the plain car spawns and the restore steps dress it.
+unsafe fn arm_recipe(recipe: u32, model: u64, title: &str) -> bool {
+    let ready = if !*CREATE_HOOKED.get_or_init(|| hook_create()) {
+        Err("step=create_hook".into())
+    } else {
+        crate::vehicle_tools::saved_recipe_fits(recipe, model)
+    };
+    if let Err(reason) = ready {
+        log(format!(
+            "Vehicles/{title} recipe=0x{recipe:08X} spawn result=plain reason={reason}"
+        ));
+        return false;
+    }
+    RECIPE_REFUSED.store(false, Ordering::Release);
+    RECIPE_MODEL.store(model, Ordering::Release);
+    RECIPE.store(recipe, Ordering::Release);
+    true
+}
+
 unsafe fn create(job: Job, path: &mut String) -> Result<([u64; 2], Option<bool>), &'static str> {
     let (ped, place) = vehicle_placement(job.model).ok_or("invalid player transform")?;
     *path = place.report(None);
     let spawn_fn: SpawnVehicleFn = core::mem::transmute(VH_SPAWN_VEHICLE.load(Ordering::Acquire));
     let mut ent = [0; 2];
-    if spawn_fn(job.model, &place.pos.into(), place.heading, &mut ent) == 0 || !entity_exists(ent) {
+    let recipe = match &job.saved {
+        Some(saved) => saved.saved.preset,
+        None => job.version,
+    };
+    let armed = recipe != 0 && arm_recipe(recipe, job.model, job.title);
+    let begin = Instant::now();
+    let mut created = spawn_fn(job.model, &place.pos.into(), place.heading, &mut ent) != 0;
+    if armed {
+        let unused = RECIPE.swap(0, Ordering::AcqRel) != 0;
+        let refused = RECIPE_REFUSED.load(Ordering::Acquire);
+        log(format!(
+            "Vehicles/{} recipe=0x{recipe:08X} spawn created={created} used={} refused={refused} ms={}",
+            job.title,
+            !unused,
+            begin.elapsed().as_millis()
+        ));
+        // Only a refusal is certain to leave no car behind; a timeout may not.
+        if !created && refused {
+            created = spawn_fn(job.model, &place.pos.into(), place.heading, &mut ent) != 0;
+        }
+    }
+    if !created || !entity_exists(ent) {
         return Err("creation failed");
     }
     let snap = ground_vehicle(ent);
@@ -299,6 +416,28 @@ mod tests {
                 slot: 1,
                 saved: crate::vehicle_saved::SavedVehicle::default(),
             }),
+        }
+    }
+
+    #[test]
+    fn only_a_plain_request_for_the_model_gets_the_recipe() {
+        let model = 0xB6D4_DCD1_E5AC_CBE0u64;
+        let mut plain = [0u8; 0x60];
+        plain[..8].copy_from_slice(&model.to_le_bytes());
+        plain[0x38] = 1;
+
+        let mut request = plain;
+        assert!(set_request_recipe(&mut request, model, 0x845C_4327));
+        assert_eq!(request[..8], 0x845C_4327u64.to_le_bytes());
+        assert_eq!((request[0x46], request[0x47], request[0x38]), (1, 0, 1));
+        let built = request;
+        assert!(!set_request_recipe(&mut request, 0x845C_4327, 1), "already a recipe request");
+        assert_eq!(request, built);
+
+        for (other, recipe) in [(model + 1, 5), (model, 0)] {
+            let mut request = plain;
+            assert!(!set_request_recipe(&mut request, other, recipe));
+            assert_eq!(request, plain);
         }
     }
 

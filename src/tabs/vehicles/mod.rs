@@ -450,6 +450,10 @@ fn version(v: &Vehicle) -> u32 {
         .find(|e| (e.0, e.1) == (v.0, v.2))
         .map_or(0, |e| e.2)
 }
+/// Whether `recipe` is one of the versions the rows above build.
+pub(crate) fn is_version(recipe: u32) -> bool {
+    VERSIONS.iter().any(|e| e.2 == recipe)
+}
 
 fn vehicles(page: usize) -> std::ops::Range<usize> {
     LIST.partition_point(|v| v.0 < page)..LIST.partition_point(|v| v.0 <= page)
