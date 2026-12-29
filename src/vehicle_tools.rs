@@ -4,6 +4,7 @@
 #![allow(dead_code)]
 
 use crate::log;
+use garage::owner::Routine;
 #[path="vehicle_components.rs"] mod components;
 #[path="vehicle_garage.rs"] pub mod garage;
 use std::sync::Mutex;
@@ -56,6 +57,7 @@ const NAT_SET_VEHICLE_ENGINE_CAN_DEGRADE: u64 = 0x58E3_D977_B71B_3EC8;
 const NAT_SET_VEHICLE_CAN_ENGINE_MISSFIRE: u64 = 0xBC58_A442_E1F8_4703;
 const NAT_GET_IS_VEHICLE_ENGINE_RUNNING: u64 = 0xD336_13CF_E552_CF8A;
 const NAT_IS_PED_SITTING_IN_ANY_VEHICLE: u64 = 0x1246_0107_7D95_5A79;
+const NAT_IS_VEHICLE_DRIVEABLE: u64 = 0xF09D_8C86_4792_D64E;
 const NAT_SET_DISABLE_VEHICLE_PETROL_TANK_FIRES: u64 = 0xE64F_B500_48F6_7954;
 const NAT_SET_VEHICLE_KEEP_ENGINE_ON_WHEN_ABANDONED: u64 = 0x17C5_DC7C_EAB6_4580;
 const NAT_SET_VEHICLE_GRAVITY: u64 = 0x588A_DBCC_60B3_3179;
@@ -620,11 +622,7 @@ unsafe fn health_triplet(veh: [u64; 2]) -> (Option<f32>, Option<f32>, Option<f32
     )
 }
 
-// The 1.0.2.1 SET_VEHICLE_FIXED handler calls the same vehicle repair as the
-// health cheat (RVA 1D1B1C0), without healing the player. Its tail (5B65960)
-// dereferences three manager pointers without null checks. Fail closed during
-// transitions and on unknown builds, even if nativeExists reports the hash.
-fn repair_ready() -> bool {
+fn read<const N: usize>(address: usize) -> Option<[u8; N]> {
     #[link(name = "kernel32")]
     unsafe extern "system" {
         fn ReadProcessMemory(
@@ -632,20 +630,29 @@ fn repair_ready() -> bool {
             out: *mut core::ffi::c_void, size: usize, read: *mut usize,
         ) -> i32;
     }
-    fn word(address: usize) -> Option<usize> {
-        if address < 0x10000 {
-            return None;
-        }
-        let mut value = 0usize;
-        let mut read = 0;
-        let ok = unsafe {
-            ReadProcessMemory(
-                windows::Win32::System::Threading::GetCurrentProcess().0,
-                address as _, (&mut value as *mut usize).cast(), 8, &mut read,
-            )
-        };
-        (ok != 0 && read == 8).then_some(value)
+    if address < 0x10000 {
+        return None;
     }
+    let mut value = [0u8; N];
+    let mut read = 0;
+    let ok = unsafe {
+        ReadProcessMemory(
+            windows::Win32::System::Threading::GetCurrentProcess().0,
+            address as _, value.as_mut_ptr().cast(), N, &mut read,
+        )
+    };
+    (ok != 0 && read == N).then_some(value)
+}
+
+fn word(address: usize) -> Option<usize> {
+    read(address).map(usize::from_le_bytes)
+}
+
+// The 1.0.2.1 SET_VEHICLE_FIXED handler calls the same vehicle repair as the
+// health cheat (RVA 1D1B1C0), without healing the player. Its tail (5B65960)
+// dereferences three manager pointers without null checks. Fail closed during
+// transitions and on unknown builds, even if nativeExists reports the hash.
+fn repair_ready() -> bool {
     let base = crate::sound::game_base();
     if base == 0 || word(base + 0x5B6597B) != Some(0x4803E445FE0D8B48) {
         return false;
@@ -815,6 +822,54 @@ impl EngineWatch {
     }
 }
 
+const POWERTRAIN: Routine = Routine { name: "powertrain", rva: 0x505_72a0, fingerprint: 0x99ac_e782_2704_dce8 };
+const RESET_ENGINES: Routine = Routine { name: "reset_engines", rva: 0x5b5_1320, fingerprint: 0x2f53_04dd_64dc_4a0b };
+type ResetEngines = unsafe extern "C" fn(usize);
+
+/// The vehicle's powertrain component and the game routine that resets its engines.
+#[cfg(not(test))]
+unsafe fn powertrain(veh: [u64; 2]) -> Option<(usize, ResetEngines)> {
+    let routine = |r: Routine| r.check_with(crate::sound::game_base(), read::<64>).ok();
+    let find: unsafe extern "C" fn(u32) -> usize = core::mem::transmute(routine(POWERTRAIN)?);
+    let reset: ResetEngines = core::mem::transmute(routine(RESET_ENGINES)?);
+    let at = find(components::entity_id(veh)?);
+    (at != 0).then_some((at, reset))
+}
+#[cfg(test)]
+use tests::powertrain;
+
+/// (failed, all) engines of a powertrain: count at +0xEC, array at +0xF0, failed byte at +0xED of each.
+fn failed_engines(powertrain: usize) -> Option<(usize, usize)> {
+    let all = word(powertrain + 0xec)? as u32 as usize;
+    let list = word(powertrain + 0xf0)?;
+    if !(1..=8).contains(&all) {
+        return None;
+    }
+    let mut failed = 0;
+    for i in 0..all {
+        failed += usize::from(read::<1>(list.checked_add(i * 0x120 + 0xed)?)? != [0]);
+    }
+    Some((failed, all))
+}
+
+/// At zero health the game marks the engine as failed. That mark refuses every
+/// start and outlives a refill. The game's own reset clears it and writes only
+/// engine state, so the body stays damaged. Returns whether it was called.
+unsafe fn clear_engine_failure(veh: [u64; 2]) -> (bool, String) {
+    // False for wrecked, submerged or overturned cars, which the game would not start anyway.
+    let driveable = native_exists(NAT_IS_VEHICLE_DRIVEABLE)
+        && call_native(NAT_IS_VEHICLE_DRIVEABLE, &[veh[0], veh[1], 0, 0]).is_some_and(|r| r[0] as u8 != 0);
+    let Some((at, reset)) = powertrain(veh) else {
+        return (false, format!("engines_failed=unknown driveable={driveable}"));
+    };
+    let before = failed_engines(at);
+    let clear = driveable && before.is_some_and(|(failed, _)| failed != 0);
+    if clear {
+        reset(at);
+    }
+    (clear, format!("engines_failed(failed, all)={before:?}->{:?} driveable={driveable} reset={clear}", failed_engines(at)))
+}
+
 /// A hard hit makes the game shut the engine down at once, and full health does
 /// not start it again. Runs before the refill, so it still sees the lowered
 /// health; the restart follows on the next tick, when health is full again.
@@ -869,6 +924,10 @@ unsafe fn revive_engine(w: &mut EngineWatch, veh: [u64; 2]) {
         w.restart = None;
         log(format!("vehicle_tools: toggle=invincible_engine {tag} restart failed after {tries} attempts engine={}", fmt_f(health)));
         return;
+    }
+    let (cleared, state) = clear_engine_failure(veh);
+    if cleared || tries == 0 {
+        log(format!("vehicle_tools: toggle=invincible_engine {tag} restart attempt={} {state} engine={}", tries + 1, fmt_f(health)));
     }
     call_native(NAT_SET_VEHICLE_ENGINE_ON, &[veh[0], veh[1], 1, 1, 0]);
     w.restart = Some((tries + 1, Some(std::time::Instant::now())));
@@ -1354,6 +1413,17 @@ unsafe fn tick_toggles(desired_mask: u32) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::sync::atomic::AtomicU8;
+
+    unsafe extern "C" fn f_reset(at: usize) {
+        assert_eq!(at, POWERTRAIN_MEM.as_ptr() as usize);
+        ENGINE_MEM[0xed].store(0, Ordering::SeqCst);
+    }
+    pub(super) unsafe fn powertrain(_: [u64; 2]) -> Option<(usize, ResetEngines)> {
+        POWERTRAIN_MEM[0xe8 / 8].store(1 << 32, Ordering::SeqCst); // count at +0xEC
+        POWERTRAIN_MEM[0xf0 / 8].store(ENGINE_MEM.as_ptr() as usize, Ordering::SeqCst);
+        Some((POWERTRAIN_MEM.as_ptr() as usize, f_reset))
+    }
 
     #[test]
     fn repair_cadence_handles_cosmetic_damage_and_impacts() {
@@ -1400,6 +1470,10 @@ mod tests {
     static VEH: AtomicUsize = AtomicUsize::new(0);
     static RUNNING: AtomicBool = AtomicBool::new(true);
     static SITTING: AtomicBool = AtomicBool::new(true);
+    static DRIVEABLE: AtomicBool = AtomicBool::new(true);
+    // One engine laid out like the game's: failed byte at +0xED.
+    static ENGINE_MEM: [AtomicU8; 0x120] = [const { AtomicU8::new(0) }; 0x120];
+    static POWERTRAIN_MEM: [AtomicUsize; 0x20] = [const { AtomicUsize::new(0) }; 0x20];
     static MISSING: AtomicUsize = AtomicUsize::new(0);
     static mut RET: [u64; 2] = [0; 2];
 
@@ -1424,8 +1498,11 @@ mod tests {
             }
             NAT_GET_IS_VEHICLE_ENGINE_RUNNING => [u64::from(RUNNING.load(Ordering::SeqCst)), 0],
             NAT_IS_PED_SITTING_IN_ANY_VEHICLE => [u64::from(SITTING.load(Ordering::SeqCst)), 0],
+            NAT_IS_VEHICLE_DRIVEABLE => [u64::from(DRIVEABLE.load(Ordering::SeqCst)), 0],
             NAT_SET_VEHICLE_ENGINE_ON => {
-                RUNNING.store(args[2] != 0, Ordering::SeqCst);
+                // Like the game: a failed engine or an undriveable car refuses to start.
+                let can_start = ENGINE_MEM[0xed].load(Ordering::SeqCst) == 0 && DRIVEABLE.load(Ordering::SeqCst);
+                RUNNING.store(args[2] != 0 && can_start, Ordering::SeqCst);
                 [0, 0]
             }
             _ => [0, 0],
@@ -1453,6 +1530,8 @@ mod tests {
             VEH.store(7, Ordering::SeqCst);
             RUNNING.store(true, Ordering::SeqCst);
             SITTING.store(true, Ordering::SeqCst);
+            DRIVEABLE.store(true, Ordering::SeqCst);
+            ENGINE_MEM[0xed].store(0, Ordering::SeqCst);
             MISSING.store(0, Ordering::SeqCst);
             CALLS.lock().unwrap().clear();
             unsafe {
@@ -1564,6 +1643,9 @@ mod tests {
         f.take();
         ENGINE_H.store(health.to_bits(), Ordering::SeqCst);
         RUNNING.store(false, Ordering::SeqCst);
+        if health == 0.0 {
+            ENGINE_MEM[0xed].store(1, Ordering::SeqCst);
+        }
         for _ in 0..3 {
             f.tick(IE);
         }
@@ -1580,6 +1662,36 @@ mod tests {
         drop(f);
         let f = Fake::new(ALL_CAPS);
         assert_eq!(crash(&f, 0.3).len(), 1);
+    }
+
+    #[test]
+    fn engine_destroyed_in_one_crash_is_reset_and_started() {
+        let f = Fake::new(ALL_CAPS);
+        f.tick(IE);
+        assert_eq!(crash(&f, 0.0).len(), 1);
+        assert!(RUNNING.load(Ordering::SeqCst), "start is refused until the failed mark is gone");
+        assert_eq!(unsafe { failed_engines(powertrain([7, 1]).unwrap().0) }, Some((0, 1)));
+        drop(f);
+        // Wrecked or submerged: nothing is reset, and the attempts end.
+        let f = Fake::new(ALL_CAPS);
+        f.tick(IE);
+        DRIVEABLE.store(false, Ordering::SeqCst);
+        crash(&f, 0.0);
+        assert!(!RUNNING.load(Ordering::SeqCst));
+        assert_eq!(ENGINE_MEM[0xed].load(Ordering::SeqCst), 1);
+        unsafe { (*core::ptr::addr_of_mut!(FIBER_STATE)).engine.restart = Some((RESTART_TRIES, None)) };
+        f.take();
+        f.tick(IE);
+        f.tick(IE);
+        assert!(f.take().iter().all(|c| c.0 != NAT_SET_VEHICLE_ENGINE_ON));
+        drop(f);
+        // Switched off in the menu after the engine failed: stays off and untouched.
+        let f = Fake::new(ALL_CAPS);
+        f.tick(IE);
+        ENGINE_MEM[0xed].store(1, Ordering::SeqCst);
+        unsafe { run_action(Action::Engine(false)) };
+        assert!(crash(&f, 1.0).is_empty());
+        assert_eq!(ENGINE_MEM[0xed].load(Ordering::SeqCst), 1);
     }
 
     #[test]
