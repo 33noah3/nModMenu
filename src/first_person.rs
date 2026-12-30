@@ -1144,7 +1144,8 @@ fn verify_file_image(base: usize) -> Result<ImageFacts, String> {
     if pe.timestamp != BUILD_STAMP {
         return Err(format!("build_stamp_mismatch:0x{:08x}", pe.timestamp));
     }
-    if pe.size_of_image != IMAGE_SIZE {
+    // Darner and Tequila Native append sections to the game's file; the checks below still pin the build.
+    if pe.size_of_image < IMAGE_SIZE {
         return Err(format!("image_size_mismatch:0x{:x}", pe.size_of_image));
     }
     let mut buf = [0u8; 32];
