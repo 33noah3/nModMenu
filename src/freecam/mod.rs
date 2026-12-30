@@ -15,10 +15,10 @@ pub fn is_ready() -> bool {
     config::is_ready()
 }
 
-/// Whether the script tick has to hold the player. Only under Darner: its controls never reach
-/// the pad hooks here, which do it on the other runtimes.
+/// Whether the script tick has to hold the player. Only where the runtime replaces the controls:
+/// they never reach the pad hooks here, which do it under LARP.
 pub(crate) fn holds_player() -> bool {
-    crate::on_darner()
+    crate::runtime().replaces_controls()
         && input::FREECAM_ACTIVE.load(std::sync::atomic::Ordering::Acquire)
         && config::freeze_player_input()
 }

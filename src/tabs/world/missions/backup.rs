@@ -64,14 +64,24 @@ pub fn darner_saves(env: &dyn Fn(&str) -> Option<OsString>) -> Result<(PathBuf, 
         Some(dir) => dir.into(),
         None => Path::new(&set("LOCALAPPDATA").ok_or(Error::NoDataFolder)?).join("darner").join("data"),
     };
-    let saves = match set("DARNER_PROFILE").map(|p| p.to_string_lossy().into_owned()) {
-        None => "saves".into(),
-        Some(p) if p == "main" => "saves".into(),
-        // The id becomes a path: only what Darner hands out.
-        Some(p) if p.len() <= 32 && p.bytes().all(|b| b.is_ascii_alphanumeric()) => Path::new("profiles").join(p).join("saves"),
-        Some(_) => return Err(Error::NoDataFolder),
-    };
-    Ok((data, saves))
+    Ok((data, profile_saves(set("DARNER_PROFILE"))?))
+}
+
+/// The same for Tequila Native: Tequila hands it the data folder and, unless the main
+/// profile plays, the profile. `beside` is the folder next to the mods folder.
+pub fn tequila_native_saves(env: &dyn Fn(&str) -> Option<OsString>, beside: PathBuf) -> Result<(PathBuf, PathBuf), Error> {
+    let set = |name: &str| env(name).filter(|v| !v.is_empty());
+    let profile = set("LARP_PROFILE").map(|p| p.to_string_lossy().trim().into());
+    Ok((set("LARP_DATA_DIR").map_or(beside, Into::into), profile_saves(profile)?))
+}
+
+fn profile_saves(profile: Option<OsString>) -> Result<PathBuf, Error> {
+    match profile.map(|p| p.to_string_lossy().into_owned()).as_deref() {
+        None | Some("" | "main") => Ok("saves".into()),
+        // The id becomes a path: only what the runtime hands out.
+        Some(p) if p.len() <= 32 && p.bytes().all(|b| b.is_ascii_alphanumeric()) => Ok(Path::new("profiles").join(p).join("saves")),
+        Some(_) => Err(Error::NoDataFolder),
+    }
 }
 
 /// `<data>/<title>/<saves>`, which must be unambiguous: exactly one title folder
@@ -379,6 +389,28 @@ mod tests {
         put(&moved, "AB12CD34/saves/a", b"moved");
         assert_eq!(find(None, moved.to_str()), Ok(moved.join("AB12CD34").join("saves")));
         assert_eq!(darner_saves(&|_| None), Err(Error::NoDataFolder));
+    }
+
+    #[test]
+    fn tequila_native_saves_follow_its_data_folder_and_profile() {
+        let t = Tmp::new("tequila-native");
+        put(&t.0, "data/AB12CD34/saves/a", b"main");
+        put(&t.0, "moved/AB12CD34/profiles/p2/saves/a", b"second");
+        let find = |profile: Option<&str>, given: Option<PathBuf>| {
+            let env = |name: &str| match name {
+                "LARP_PROFILE" => profile.map(Into::into),
+                "LARP_DATA_DIR" => given.clone().map(Into::into),
+                _ => None,
+            };
+            let (data, saves) = tequila_native_saves(&env, t.0.join("data"))?;
+            find_saves(&data, &saves)
+        };
+        assert_eq!(find(None, None), Ok(t.0.join("data").join("AB12CD34").join("saves")));
+        let moved = t.0.join("moved");
+        let second = moved.join("AB12CD34").join("profiles").join("p2").join("saves");
+        assert_eq!(find(Some("p2"), Some(moved.clone())), Ok(second));
+        assert_eq!(find(Some("main"), Some(moved)), Err(Error::NoSaveFolder));
+        assert_eq!(find(Some(".."), None), Err(Error::NoDataFolder));
     }
 
     #[test]

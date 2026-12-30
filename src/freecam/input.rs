@@ -160,7 +160,8 @@ unsafe extern "system" fn getmsg_proc(code: i32, wparam: WPARAM, lparam: LPARAM)
             }
             // Darner's controls take the mouse on a thread of their own, past our window
             // procedure: while the menu holds the input they get an empty message instead.
-            if crate::on_darner() && crate::input_block::is_holding() {
+            // (Tequila Native has such a thread too; its GetRawInputData import is hooked.)
+            if crate::runtime() == crate::Runtime::Darner && crate::input_block::is_holding() {
                 unsafe { win32::DefWindowProcW(msg.hwnd, WM_INPUT, msg.wParam, msg.lParam) };
                 msg.message = WM_NULL;
             }

@@ -33,7 +33,7 @@ use windows::Win32::{
 unsafe extern "system" fn worker(p: *mut std::ffi::c_void) -> u32 {
     let dir_ok = init_dir(p as usize).is_some();
     let pid = GetCurrentProcessId();
-    log(format!("ui: worker started (pid={pid}, dir_ok={dir_ok})"));
+    log(format!("ui: worker started (pid={pid}, dir_ok={dir_ok}, runtime={})", runtime().name()));
     let result = std::panic::catch_unwind(|| window::game(p as usize));
     hook::OPEN.store(false, std::sync::atomic::Ordering::Release);
     input_block::stop_blocking();
@@ -44,26 +44,84 @@ unsafe extern "system" fn worker(p: *mut std::ffi::c_void) -> u32 {
     }
     0
 }
-/// Darner loads mods before it installs its own hooks and refuses to start
-/// when a call it hooks (the camera update) is already redirected.
-fn waits_for_game_window(program: &std::path::Path) -> bool {
-    program.file_name().is_some_and(|name| name.eq_ignore_ascii_case("darner.exe"))
+/// What runs the game.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Runtime {
+    /// Any LARP build, Tequila Classic included: a program of its own that maps the game.
+    Larp,
+    Darner,
+    /// The game as a Windows program that starts in Tequila's library.
+    TequilaNative,
 }
-pub(crate) fn on_darner() -> bool {
-    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| waits_for_game_window(&std::env::current_exe().unwrap_or_default()))
+impl Runtime {
+    fn name(self) -> &'static str {
+        match self {
+            Runtime::Larp => "LARP",
+            Runtime::Darner => "Darner",
+            Runtime::TequilaNative => "Tequila Native",
+        }
+    }
+    /// It loads mods before it installs its own hooks and refuses to start when a
+    /// call it hooks (the camera update) is already redirected.
+    fn hooks_after_mods(self) -> bool {
+        self != Runtime::Larp
+    }
+    /// It replaces the game's controls: what a mod does to pad and keys counts only
+    /// through the library behind the game's GameInput import, and the game's own pad
+    /// readers are never called.
+    pub(crate) fn replaces_controls(self) -> bool {
+        self != Runtime::Larp
+    }
+}
+pub(crate) const TEQUILA_LIBRARY: windows::core::PCWSTR = windows::core::w!("tequila_native.dll");
+/// `SizeOfImage` of build 1.0.2.1.
+const TITLE_IMAGE_SIZE: u32 = 0x0b06_d000;
+/// Tequila Native shows mods the path of its Classic program while it loads them, so there
+/// only its library tells: Classic never loads it, and there the game is not the program.
+fn detect(program: &std::path::Path, program_size: u32, tequila_library: bool) -> Runtime {
+    if tequila_library && program_size >= TITLE_IMAGE_SIZE {
+        Runtime::TequilaNative
+    } else if program.file_name().is_some_and(|name| name.eq_ignore_ascii_case("darner.exe")) {
+        Runtime::Darner
+    } else {
+        Runtime::Larp
+    }
+}
+pub(crate) fn runtime() -> Runtime {
+    static RUNTIME: std::sync::OnceLock<Runtime> = std::sync::OnceLock::new();
+    *RUNTIME.get_or_init(|| {
+        let size = unsafe { program_image_size() };
+        detect(&std::env::current_exe().unwrap_or_default(), size, is_module_loaded(TEQUILA_LIBRARY))
+    })
+}
+unsafe fn program_image_size() -> u32 {
+    let Ok(program) = windows::Win32::System::LibraryLoader::GetModuleHandleW(None) else { return 0 };
+    // Windows started this program, so its headers are valid.
+    let base = program.0 as usize;
+    let pe = base + ((base + 0x3c) as *const u32).read_unaligned() as usize;
+    ((pe + 0x50) as *const u32).read_unaligned()
+}
+/// The game's own image size for the size in its mapped header. Tequila Native appends
+/// sections to the game and states the larger size once its mods are loaded.
+pub(crate) fn title_image_size(header: u32) -> u32 {
+    own_image_size(runtime(), header)
+}
+fn own_image_size(runtime: Runtime, header: u32) -> u32 {
+    if runtime == Runtime::TequilaNative { header.min(TITLE_IMAGE_SIZE) } else { header }
 }
 unsafe extern "system" fn late_start(p: *mut std::ffi::c_void) -> u32 {
     init_dir(p as usize);
-    log("start: Darner detected; waiting for the game window before hooking");
+    let (name, pid) = (runtime().name(), GetCurrentProcessId());
+    log(format!("start: {name} detected (pid={pid}); waiting for the game window before hooking"));
+    let since = std::time::Instant::now();
     while !game_window_exists() {
         Sleep(20);
     }
-    log("start: game window found");
+    log(format!("start: game window found after {} ms; hooks go in now", since.elapsed().as_millis()));
     start_all(HINSTANCE(p));
     0
 }
-/// The engine creates this window only once all of Darner's hooks are in.
+/// The engine creates this window only once all of the runtime's hooks are in.
 unsafe fn game_window_exists() -> bool {
     let mut pid = 0;
     FindWindowW(windows::core::w!("sgaWindowClass"), None).is_ok_and(|window| {
@@ -93,7 +151,7 @@ pub unsafe extern "system" fn DllMain(
     _: *mut std::ffi::c_void,
 ) -> i32 {
     if reason == 1 {
-        if on_darner() {
+        if runtime().hooks_after_mods() {
             spawn(late_start, instance);
         } else {
             start_all(instance);
@@ -115,11 +173,43 @@ pub unsafe extern "system" fn DllMain(
 }
 #[cfg(test)]
 mod start_tests {
+    use super::{Runtime, TITLE_IMAGE_SIZE, detect, own_image_size};
+    /// The size of a program that only loads the game.
+    const LOADER: u32 = 0x0300_0000;
+
     #[test]
-    fn only_darner_delays_the_start() {
-        let waits = |p: &str| super::waits_for_game_window(std::path::Path::new(p));
-        assert!(waits(r"C:\games\darner\native\Darner.exe"));
-        assert!(!waits(r"C:\games\lmb\bin\larp-znver5.exe"));
-        assert!(!waits(""));
+    fn runtime_is_told_by_program_and_library() {
+        let at = |p: &str, size, library| detect(std::path::Path::new(p), size, library);
+        assert_eq!(at(r"C:\games\darner\native\Darner.exe", TITLE_IMAGE_SIZE, false), Runtime::Darner);
+        assert_eq!(at(r"C:\games\lmb\bin\larp-znver5.exe", LOADER, false), Runtime::Larp);
+        assert_eq!(at("", 0, false), Runtime::Larp);
+        // Tequila names the Classic program while Native loads its mods, and its own afterwards.
+        for path in [r"C:\games\tequila\tequila.exe", r"C:\games\tequila\native\tequila.exe"] {
+            assert_eq!(at(path, LOADER, false), Runtime::Larp);
+            assert_eq!(at(path, TITLE_IMAGE_SIZE, true), Runtime::TequilaNative);
+            assert_eq!(at(path, 0x0b07_3000, true), Runtime::TequilaNative);
+        }
+        // Folder names say nothing, nor does the library in a program that is not the game.
+        assert_eq!(at(r"C:\native\tequila_native\tequila.exe", LOADER, false), Runtime::Larp);
+        assert_eq!(at(r"C:\games\tequila\tequila.exe", LOADER, true), Runtime::Larp);
+    }
+
+    #[test]
+    fn only_larp_builds_are_hooked_at_once() {
+        assert!(!Runtime::Larp.hooks_after_mods() && !Runtime::Larp.replaces_controls());
+        for runtime in [Runtime::Darner, Runtime::TequilaNative] {
+            assert!(runtime.hooks_after_mods() && runtime.replaces_controls());
+        }
+    }
+
+    #[test]
+    fn appended_sections_count_only_in_tequila_native() {
+        assert_eq!(own_image_size(Runtime::TequilaNative, 0x0b07_3000), TITLE_IMAGE_SIZE);
+        assert_eq!(own_image_size(Runtime::TequilaNative, TITLE_IMAGE_SIZE), TITLE_IMAGE_SIZE);
+        // Another build stays another build.
+        assert_eq!(own_image_size(Runtime::TequilaNative, 0x0abc_e3a0), 0x0abc_e3a0);
+        for runtime in [Runtime::Larp, Runtime::Darner] {
+            assert_eq!(own_image_size(runtime, 0x0b07_3000), 0x0b07_3000);
+        }
     }
 }

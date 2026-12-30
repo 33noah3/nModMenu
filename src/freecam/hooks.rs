@@ -705,7 +705,7 @@ pub fn install_all(gm: GameModule) -> bool {
         .emit(&emit_abs_jmp(&[], hook_look_pull as *const () as usize))
         .unwrap();
 
-    // Darner replaces the keyboard update as a whole; its reader is then the original to call.
+    // Darner and Tequila Native replace the keyboard update as a whole; their reader is then the original to call.
     let kbd_site = base + RVA_KBD_UPDATE;
     let mut kbd_expected = VERIFY_KBD_UPDATE;
     let mut kbd_orig = kbd_tramp;
@@ -817,9 +817,10 @@ pub fn install_all(gm: GameModule) -> bool {
     );
 
     // Darner's TrueKeys wants these two call sites itself and falls back to a worse mouse look
-    // when they are taken. The freecam overrides the camera anyway.
-    if crate::on_darner() {
-        super::log::log_info!("SKIPPED: LOOK_PULL sites left to Darner");
+    // when they are taken. The freecam overrides the camera anyway. Under Tequila Native a TrueKeys
+    // mod may still come after this, and the player is held there as well.
+    if crate::runtime().replaces_controls() {
+        super::log::log_info!("SKIPPED: LOOK_PULL sites left to {}", crate::runtime().name());
         return true;
     }
 

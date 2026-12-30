@@ -421,7 +421,7 @@ fn verify_game_image(base: usize) -> std::result::Result<usize, &'static str> {
     if magic != 0x20b {
         return Err("not PE32+");
     }
-    let image_size = u32::from_le_bytes([pe[0x50], pe[0x51], pe[0x52], pe[0x53]]) as usize;
+    let image_size = crate::title_image_size(u32::from_le_bytes([pe[0x50], pe[0x51], pe[0x52], pe[0x53]])) as usize;
     let max_needed = RVA_G_FE + OFF_FE_PAUSED + 1;
     if image_size < max_needed || RVA_PLAY + PROLOGUE.len() > image_size {
         return Err("mapped image smaller than expected RVAs");

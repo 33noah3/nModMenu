@@ -343,7 +343,7 @@ pub unsafe fn init(base: usize, image_size: usize) {
             why = "game PE header unreadable";
         } else {
             let stamp = u32::from_le_bytes(stamp_bytes);
-            let size = u32::from_le_bytes(size_bytes) as usize;
+            let size = crate::title_image_size(u32::from_le_bytes(size_bytes)) as usize;
             if stamp != BUILD_STAMP || size != IMAGE_SIZE {
                 why = "game build is not 1.0.2.1";
             } else {

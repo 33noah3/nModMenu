@@ -26,13 +26,15 @@ fn unix_secs() -> u64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs())
 }
 
-/// The saves the running game uses: Darner's data folder, else the one next to
-/// the mods folder (LARP).
+/// The saves the running game uses: Darner's data folder, the one Tequila Native was
+/// started with, else the one next to the mods folder (LARP).
 fn saves(mods: &Path) -> Result<PathBuf, backup::Error> {
-    let (data, sub) = if crate::on_darner() {
-        backup::darner_saves(&|name| std::env::var_os(name))?
-    } else {
-        (mods.parent().ok_or(backup::Error::NoDataFolder)?.join("data"), "saves".into())
+    let env = |name: &str| std::env::var_os(name);
+    let beside = || Ok(mods.parent().ok_or(backup::Error::NoDataFolder)?.join("data"));
+    let (data, sub) = match crate::runtime() {
+        crate::Runtime::Darner => backup::darner_saves(&env)?,
+        crate::Runtime::TequilaNative => backup::tequila_native_saves(&env, beside()?)?,
+        crate::Runtime::Larp => (beside()?, "saves".into()),
     };
     backup::find_saves(&data, &sub)
 }

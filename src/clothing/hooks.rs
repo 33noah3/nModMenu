@@ -53,7 +53,7 @@ fn check_pe64_game(base: usize) -> Option<GameModule> {
     let machine = u16::from_le_bytes([nt[4], nt[5]]);
     let timestamp = u32::from_le_bytes([nt[8], nt[9], nt[10], nt[11]]);
     let magic = u16::from_le_bytes([nt[0x18], nt[0x19]]);
-    let size_of_image = u32::from_le_bytes([nt[0x50], nt[0x51], nt[0x52], nt[0x53]]);
+    let size_of_image = crate::title_image_size(u32::from_le_bytes([nt[0x50], nt[0x51], nt[0x52], nt[0x53]]));
     if machine == 0x8664 && magic == 0x020B && size_of_image == MIN_GAME_IMAGE_SIZE && timestamp == STAMP {
         Some(GameModule { base, size_of_image, timestamp })
     } else {

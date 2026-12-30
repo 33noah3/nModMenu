@@ -293,7 +293,7 @@ fn exact_build(m: &dyn Scripts, base: usize) -> bool {
     base != 0
         && m.u32(base + 0x3C).filter(|o| *o <= 0x1000).is_some_and(|o| {
             let pe = base + o as usize;
-            m.u32(pe + 8) == Some(BUILD_STAMP) && m.u32(pe + 0x50) == Some(IMAGE_SIZE)
+            m.u32(pe + 8) == Some(BUILD_STAMP) && m.u32(pe + 0x50).map(crate::title_image_size) == Some(IMAGE_SIZE)
         })
         && m.holds(base + POST_RVA, &POST_CODE)
 }

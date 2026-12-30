@@ -21,7 +21,7 @@ const MIN_GAME_IMAGE_SIZE: u32 = 0x0abc_e3a0;
 // Game build 1.0.2.1 (b99f876b) globals / functions used for the input
 // choke points that VODKA drives independently of its GameInput HLE hub.
 const GAME_HLE_INPUT_GLOBAL: usize = 0x09ab_15e8;
-/// The game's import slot for GameInputCreate. Darner puts its own library there for mods and
+/// The game's import slot for GameInputCreate. Darner and Tequila Native put their own library there for mods and
 /// lets the pad and keys pass through it, but only once a mod has asked for it.
 const GAME_INPUT_CREATE_SLOT: usize = 0x0679_3f10;
 const GAME_KBM_SET_SOURCE: usize = 0x00a7_5a50;
@@ -477,7 +477,7 @@ pub fn filter_keys_for_game(keys: &mut [GameKeyState], holding: bool, sticky: &m
     }
 }
 
-/// Moves the keys that are left to the front and returns how many there are. Darner takes
+/// Moves the keys that are left to the front and returns how many there are. Darner and Tequila Native take
 /// every returned entry for a key that is down, also a zeroed one.
 fn compact_keys(keys: &mut [GameKeyState]) -> usize {
     let mut kept = 0;
@@ -676,14 +676,17 @@ unsafe fn restore_slots(slots: &[AtomicUsize; MAX_SLOTS], orig: &AtomicUsize) {
 }
 
 /// Hooks the host executable's IAT for `XInputGetState`, `GetAsyncKeyState`,
-/// `GetKeyState`, and `GetRawInputData`.
+/// `GetKeyState`, and `GetRawInputData`. In Tequila Native the executable is the game
+/// itself; pads, keys and the raw mouse are read by Tequila's library, so its IAT is hooked.
 /// Does not modify `nModMenu.dll`'s own imports, so the menu continues reading real input.
 pub unsafe fn install() {
     if INSTALLED.swap(true, Ordering::AcqRel) {
         log("input: IAT install skipped (already installed)");
         return;
     }
-    let exe = match GetModuleHandleW(None) {
+    let native = crate::runtime() == crate::Runtime::TequilaNative;
+    let host = if native { crate::TEQUILA_LIBRARY } else { windows::core::PCWSTR::null() };
+    let exe = match GetModuleHandleW(host) {
         Ok(h) => h,
         Err(e) => {
             log(format!("input: IAT install skipped (GetModuleHandleW failed: {e})"));
@@ -1287,15 +1290,20 @@ unsafe extern "system" fn hooked_hle_key_state(
     let orig: unsafe extern "system" fn(usize, u32, *mut GameKeyState) -> u32 =
         core::mem::transmute(p);
     let n = orig(this, count, out);
-    // Darner asks for exactly the keys that are down: none means that all were released.
-    let darner = crate::on_darner();
-    if (n > 0 || darner) && !out.is_null() {
+    // Darner and Tequila Native ask for exactly the keys that are down: none means that all were released.
+    let only_down = crate::runtime().replaces_controls();
+    if (n > 0 || only_down) && !out.is_null() {
         let len = (n as usize).min(count as usize).min(1024);
         let keys = unsafe { std::slice::from_raw_parts_mut(out, len) };
         let holding = is_holding();
         let mut sticky = KEY_STICKY.lock().unwrap_or_else(|e| e.into_inner());
+        // Tequila Native does not ask at all while no key is down, so a key could stay masked after
+        // its release. The IAT hooks already hide keys held at close there.
+        if crate::runtime() == crate::Runtime::TequilaNative {
+            *sticky = [0; 4];
+        }
         filter_keys_for_game(keys, holding, &mut sticky);
-        if darner {
+        if only_down {
             return compact_keys(keys) as u32;
         }
     }
@@ -1324,7 +1332,7 @@ unsafe extern "system" fn hooked_hle_gamepad_state(this: usize, out: *mut GameIn
 
 /// The controller library's object, or 0 while there is none.
 unsafe fn hle_object(base: usize) -> usize {
-    if !crate::on_darner() {
+    if !crate::runtime().replaces_controls() {
         return unsafe { *((base + GAME_HLE_INPUT_GLOBAL) as *const usize) };
     }
     let create = unsafe { ((base + GAME_INPUT_CREATE_SLOT) as *const usize).read_volatile() };
