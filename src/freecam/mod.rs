@@ -15,7 +15,7 @@ pub fn is_ready() -> bool {
     config::is_ready()
 }
 
-/// Whether the script tick has to hold the player. Only where the runtime replaces the controls:
+/// Whether the input lock has to hold the player. Only where the runtime replaces the controls:
 /// they never reach the pad hooks here, which do it under LARP.
 pub(crate) fn holds_player() -> bool {
     crate::runtime().replaces_controls()
@@ -106,6 +106,7 @@ unsafe extern "system" fn worker_main(param: *mut c_void) -> DWORD {
                     camera::toggle();
                 }
             }
+            crate::input_block::follow_freecam();
             unsafe { Sleep(16) };
         }
     });

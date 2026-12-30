@@ -315,7 +315,12 @@ fn xinput_axes_mask(pad: &XInputGamepad) -> u8 {
     m
 }
 
-/// Normal menus pass analog input through. The weapon studio captures
+/// Sticks and triggers steer the weapon studio or the freecam, not the player.
+fn captures_axes() -> bool {
+    crate::weapons::preview3d::owns_axes() || crate::freecam::holds_player()
+}
+
+/// Normal menus pass analog input through. The weapon studio and the freecam capture
 /// both sticks and triggers and keeps deflected axes masked until neutral.
 pub fn filter_xinput_for_game(
     pad: &mut XInputGamepad,
@@ -323,7 +328,7 @@ pub fn filter_xinput_for_game(
     sticky_buttons: &mut u16,
     sticky_axes: &mut u8,
 ) {
-    filter_xinput_axes(pad, holding, crate::weapons::preview3d::owns_axes(), sticky_buttons, sticky_axes);
+    filter_xinput_axes(pad, holding, captures_axes(), sticky_buttons, sticky_axes);
 }
 
 fn filter_xinput_axes(
@@ -411,7 +416,7 @@ pub fn filter_hle_pad_for_game(
     holding: bool,
     sticky: &mut PadSticky,
 ) {
-    filter_hle_axes(pad, holding, crate::weapons::preview3d::owns_axes(), sticky);
+    filter_hle_axes(pad, holding, captures_axes(), sticky);
 }
 
 fn filter_hle_axes(
@@ -520,8 +525,13 @@ pub fn filter_key_for_game(vk: i32, raw_state: i16, holding: bool, sticky: &mut 
     raw_state
 }
 
+/// Whether the game gets no input: the menu is open, or the freecam flies while the player stands.
 #[inline]
 pub(crate) fn is_holding() -> bool {
+    menu_holding() || crate::freecam::holds_player()
+}
+
+fn menu_holding() -> bool {
     let asked = BLOCK_ASKED_AT.load(Ordering::Acquire);
     if asked == 0 {
         return false;
@@ -1478,7 +1488,8 @@ unsafe extern "system" fn input_wnd_proc(
     if is_holding() {
         // Keyboard messages: the game reads GameInput/GetAsyncKeyState, and
         // VODKA's window handler must not process its PC hotkeys either.
-        if matches!(msg, 0x0100..=0x0107 | 0x0109 | 0x0312) {
+        // The freecam leaves them, so that Alt+F4 and those hotkeys keep working.
+        if menu_holding() && matches!(msg, 0x0100..=0x0107 | 0x0109 | 0x0312) {
             return 0;
         }
         // Raw mouse input: drop the packet's processing; DefWindowProc
@@ -1755,6 +1766,24 @@ pub fn stop_blocking() {
     BLOCK_ASKED_AT.store(0, Ordering::Release);
     if was_active {
         end_open();
+    }
+}
+
+/// Called by the freecam's loop: keeps the window's mouse messages away from the game while the
+/// freecam flies with the menu closed.
+pub(crate) fn follow_freecam() {
+    static HELD: AtomicBool = AtomicBool::new(false);
+    let want = crate::freecam::holds_player();
+    if HELD.swap(want, Ordering::AcqRel) != want {
+        log(format!("input: freecam holds the player={want}"));
+    }
+    if SESSION_ACTIVE.load(Ordering::Acquire) {
+        return;
+    }
+    if want {
+        unsafe { retry_lazy_hooks() };
+    } else {
+        unsafe { restore_window_subclass() };
     }
 }
 
