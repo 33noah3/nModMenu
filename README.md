@@ -2,7 +2,7 @@
   <img src="docs/screenshots/banner.jpg" width="760" alt="nModMenu">
 </p>
 <p align="center">
-  <a href="https://github.com/33noah3/nModMenu/releases/latest"><img alt="Version v1.3.4" src="https://img.shields.io/github/v/release/33noah3/nModMenu?style=for-the-badge&amp;label=Version&amp;color=e4167a"></a>
+  <a href="https://github.com/33noah3/nModMenu/releases/latest"><img alt="Version v1.3.5" src="https://img.shields.io/github/v/release/33noah3/nModMenu?style=for-the-badge&amp;label=Version&amp;color=e4167a"></a>
   <a href="https://github.com/33noah3/nModMenu/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/33noah3/nModMenu/total?style=for-the-badge&amp;label=Downloads&amp;color=2ea44f&amp;v=2"></a>
   <img alt="GTA VI build 1.0.2.1" src="https://img.shields.io/badge/Build-1.0.2.1-a64a95?style=for-the-badge">
 </p>
@@ -138,9 +138,9 @@ Pick from 17 languages, adjust menu size and remap keybinds. Snapshot your setup
 
 ## Download and installation
 
-[Download nModMenu v1.3.4](https://github.com/33noah3/nModMenu/releases/tag/v1.3.4) · [All releases](https://github.com/33noah3/nModMenu/releases)
+[Download nModMenu v1.3.5](https://github.com/33noah3/nModMenu/releases/tag/v1.3.5) · [All releases](https://github.com/33noah3/nModMenu/releases)
 
-**Requirements** — Windows 10 or 11 x64, GTA VI Xbox Series / GDK build 1.0.2.1 and a compatible Windows runtime with native mods enabled, including Darner and Tequila. The release ZIP includes ViceHook 0.29.2.
+**Requirements** — Windows 10 or 11 x64, GTA VI Xbox Series / GDK build 1.0.2.1 and a compatible Windows runtime with native mods enabled, including Darner and Tequila. CNF 2.0 works too, with [cnf-loader](https://github.com/scarlettdoppler/cnf-loader) for its mods. The release ZIP includes ViceHook 0.29.2.
 
 1. Close the game, back up your files and extract the release ZIP to a temporary directory.
 2. Copy the contents of its `mods` directory into your runtime's existing `mods` directory. You should see `mods/nModMenu.dll`, `mods/ViceHook.dll` and the `mods/nModMenu/` resource folder together. Legacy `mods/ModMenu/` resource folders are still recognised as a fallback. Avoid nesting two `mods` folders.
