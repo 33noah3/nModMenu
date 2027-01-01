@@ -25,6 +25,18 @@ pub fn is_human_ped(ped:usize)->Option<bool> {
 pub const PED_POOL:usize=0xabb6918;
 
 pub fn map_owners(pool:usize,owners:&[usize],mapped:&mut Vec<usize>) {
+    map_peds(pool,owners,mapped,&|owner|Some(owner));
+}
+
+/// Replaces render data pointers by the render owners of the peds they belong to.
+pub fn owners_of_gfx(pool:usize,gfx:&mut Vec<usize>,mapped:&mut Vec<usize>) {
+    map_peds(pool,gfx,mapped,&|owner|pointer(owner+0x158));
+    gfx.clear();
+    gfx.extend(mapped.iter().filter(|&&ped|ped!=0).filter_map(|&ped|pointer(ped+0x28)));
+    gfx.sort_unstable();
+}
+
+fn map_peds(pool:usize,owners:&[usize],mapped:&mut Vec<usize>,key:&dyn Fn(usize)->Option<usize>) {
     mapped.clear();
     mapped.resize(owners.len(),0);
     if owners.is_empty() || pool==0 {return}
@@ -46,7 +58,7 @@ pub fn map_owners(pool:usize,owners:&[usize],mapped:&mut Vec<usize>) {
             if u32::from_le_bytes(word.try_into().unwrap())&mask!=mask {continue}
             let ped=storage+(start+i)*stride as usize;
             let Some(owner)=pointer(ped+0x28) else {continue};
-            let Ok(slot)=owners.binary_search(&owner) else {continue};
+            let Some(Ok(slot))=key(owner).map(|k|owners.binary_search(&k)) else {continue};
             if u32_at(ped+0x9c).is_some_and(|h|h&0x3e0000==0x60000) &&
                u32_at(flags+(start+i)*4).is_some_and(|v|v&mask==mask) &&
                pointer(ped+0x28)==Some(owner) {
@@ -290,6 +302,13 @@ mod tests {
         let mut mapped=Vec::new();
         map_owners(addr,&owners,&mut mapped);
         assert_eq!(mapped,[0,0,storage[256].as_ptr() as usize]);
+        let mut owner=[0usize;0x160/8];
+        owner[0x158/8]=0x7770000;
+        storage[256][5]=owner.as_ptr() as usize;
+        std::hint::black_box((&storage,&owner));
+        let mut drawn=vec![0x6660000,0x7770000];
+        owners_of_gfx(addr,&mut drawn,&mut mapped);
+        assert_eq!(drawn,[owner.as_ptr() as usize]);
         storage[256][5]=0;
         std::hint::black_box(&storage);
         map_owners(addr,&owners,&mut mapped);

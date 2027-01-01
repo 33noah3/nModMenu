@@ -160,7 +160,7 @@ fn emit_abs_jmp(prefix: &[u8], target: usize) -> Vec<u8> {
 }
 
 
-use std::sync::{Mutex,MutexGuard,atomic::{AtomicBool,AtomicU64}};
+use std::sync::{Mutex,MutexGuard,atomic::{AtomicBool,AtomicU32,AtomicU64}};
 use super::metadata;
 
 use super::config;
@@ -521,6 +521,29 @@ impl Table {
             std::hint::spin_loop();
         }
         GfxState::default()
+    }
+
+    // All hidden component indices of one figure's render data in a single lookup.
+    fn gfx_hidden(&self,gfx:usize)->(GfxState,u64) {
+        let state=self.gfx_state(gfx,usize::MAX,0);
+        if !state.is_player && !state.is_npc {return (state,0)}
+        for _ in 0..16 {
+            let before=self.seq.load(SeqCst);
+            if before&1!=0 {std::hint::spin_loop(); continue}
+            let mut hidden=0;
+            if state.is_player {
+                for (i,objects) in self.objects.iter().enumerate() {
+                    if objects.iter().any(|o|o.load(Relaxed)!=0) {hidden|=1<<i;}
+                }
+            }
+            let count=self.npc_count.load(Relaxed).min(NPC_CAP);
+            if let Some(slot)=(0..count).find(|&s|self.npc_gfx[s].load(Relaxed)==gfx) {
+                hidden|=self.npc_hide[slot].load(Relaxed);
+            }
+            if self.seq.load(SeqCst)==before {return (state,hidden)}
+            std::hint::spin_loop();
+        }
+        (state,0)
     }
 
     #[inline]
@@ -1231,6 +1254,10 @@ impl Worker {
         }
         if npc_active || !stubbed_snap.is_empty() {
             self.drain_observed();
+            if crate::runtime()==crate::Runtime::Cnf {
+                let pool=metadata::pointer(base+metadata::PED_POOL).unwrap_or(0);
+                metadata::owners_of_gfx(pool,&mut self.observed,&mut self.mapped);
+            }
         } else {
             self.observed.clear();
             self.last_observed_head=OBS_HEAD.load(Acquire);
@@ -1856,12 +1883,64 @@ unsafe fn without_cover(gfx:usize,entries:&mut [CoverEntry;20])->Option<[usize;1
     Some(head)
 }
 
+// CNF draws figures with its own code, so the draw hooks above never run there. Like the game,
+// that code skips every component whose bit is set in the render data's exclude mask.
+const EXCLUDE_MASK:usize=0x38c;
+const EXCLUDED_CAP:usize=256;
+static EXCLUDED:Mutex<Vec<(usize,u64)>>=Mutex::new(Vec::new());
+
+// The new mask and the bits in it that are ours. OURS no longer in MASK: the game rebuilt it.
+fn merge_exclude(mask:u64,ours:u64,hide:u64)->(u64,u64) {
+    let game=if mask&ours==ours {mask&!ours} else {mask};
+    (game|hide,hide&!game)
+}
+
+unsafe fn hidden_components(table:&Table,gfx:usize,enabled:bool,include_npcs:bool)->u64 {
+    let (state,mut hidden)=table.gfx_hidden(gfx);
+    if table.stub_obj_count.load(Relaxed)==0 || !path2_should_hide(enabled,include_npcs,state,true) {return hidden}
+    let (count,rows)=unsafe {(((gfx+0x1c) as *const u32).read() as usize,((gfx+0x48) as *const usize).read())};
+    let mut row=[0usize;12];
+    for i in 0..count.min(64) {
+        let bytes=unsafe {std::slice::from_raw_parts_mut(row.as_mut_ptr().cast::<u8>(),0x60)};
+        if safe_read(rows+i*0x60,bytes) && [row[0],row[3],row[6]].iter().any(|&o|table.stub_object_matches(o)) {
+            hidden|=1<<i;
+        }
+    }
+    hidden
+}
+
+// GFX is live: the game passes it to `upload`, before this frame's draws read it.
+unsafe fn exclude_hidden(table:&Table,excluded:&Mutex<Vec<(usize,u64)>>,gfx:usize,enabled:bool,include_npcs:bool) {
+    let hide=unsafe {hidden_components(table,gfx,enabled,include_npcs)};
+    let mut list=excluded.lock().unwrap_or_else(|e|e.into_inner());
+    let at=list.iter().position(|e|e.0==gfx);
+    if hide==0 && at.is_none() {return}
+    let words=[0,4].map(|o|unsafe {&*((gfx+EXCLUDE_MASK+o) as *const AtomicU32)});
+    let mask=words[0].load(Relaxed) as u64 | (words[1].load(Relaxed) as u64)<<32;
+    let (next,ours)=merge_exclude(mask,at.map_or(0,|i|list[i].1),hide);
+    if next!=mask {
+        words[0].store(next as u32,Relaxed);
+        words[1].store((next>>32) as u32,Relaxed);
+    }
+    if let Some(i)=at {list.remove(i);}
+    if ours!=0 {
+        if list.len()>=EXCLUDED_CAP {list.remove(0);}
+        list.push((gfx,ours));
+    }
+}
+
 // Game function 0x3aea70: copies all masks of a figure into its shader constants. Every draw
 // path takes the cut from there. It compares first, so F2 off restores the game's masks.
 type Upload=unsafe extern "win64" fn(u32,usize,usize,u32);
 unsafe extern "win64" fn upload(level:u32,gfx:usize,constants:usize,flag:u32) {
     let base=BASE.load(Acquire);
     let original:Upload=unsafe {std::mem::transmute(base+UPLOAD_METHOD)};
+    if gfx!=0 && crate::runtime()==crate::Runtime::Cnf {
+        let include_npcs=config::include_npcs();
+        // Nothing else reports drawn figures there; the worker finds their owners.
+        if include_npcs || HAS_STUBBED.load(Relaxed) {unsafe {record_observed(gfx);}}
+        unsafe {exclude_hidden(&TABLE,&EXCLUDED,gfx,config::is_enabled(),include_npcs);}
+    }
     let kind=exposed_kind(base,gfx);
     if kind!=0 {
         let mut entries=[[0;21];20];
@@ -2270,6 +2349,50 @@ mod tests {
             assert_eq!(frame[0x1a0/8],want);
         }
         TABLE.publish(0,0,0,&empty,&[],&DetailTemplate::default());
+    }
+
+    #[test]
+    fn exclude_mask_hides_components_and_gives_back_only_its_own_bits() {
+        let table=Table::new();
+        let excluded=Mutex::new(Vec::new());
+        let mut rows_buf=vec![0usize;12*40];
+        rows_buf[12*9+3]=0x5750_0000; // component 9, second object: the unstubbed piece
+        let mut gfx_buf=vec![0usize;0x3a0/8];
+        let gfx=gfx_buf.as_mut_ptr() as usize;
+        let mask=||unsafe {((gfx+EXCLUDE_MASK) as *const u64).read_unaligned()};
+        unsafe {
+            ((gfx+0x1c) as *mut u32).write(40);
+            ((gfx+0x48) as *mut usize).write(rows_buf.as_ptr() as usize);
+            ((gfx+EXCLUDE_MASK) as *mut u64).write_unaligned(1<<3); // the game's own
+        }
+        let mut rows=[[0usize;3];64];
+        rows[3][0]=0x1000_0000;
+        rows[20][1]=0x2000_0000;
+        rows[35][2]=0x3000_0000;
+        let none=DetailTemplate::default();
+        let run=|on,npcs|unsafe {exclude_hidden(&table,&excluded,gfx,on,npcs)};
+        table.publish_all(1,2,0,&rows,&[],&none,&[],&[0x5750_0000],gfx);
+        run(true,false);
+        assert_eq!(mask(),1<<3|1<<20|1<<35);
+        // The game rebuilt its mask: added again. Off: the unstubbed piece goes, clothes return.
+        unsafe {((gfx+EXCLUDE_MASK) as *mut u64).write_unaligned(1<<3)};
+        run(true,false);
+        assert_eq!(mask(),1<<3|1<<20|1<<35);
+        table.publish_all(1,2,0,&[[0;3];64],&[],&none,&[],&[0x5750_0000],gfx);
+        run(false,false);
+        assert_eq!(mask(),1<<3|1<<9);
+        table.publish_all(1,2,0,&[[0;3];64],&[],&none,&[],&[],gfx);
+        run(false,false);
+        assert_eq!(mask(),1<<3);
+        assert!(excluded.lock().unwrap().is_empty());
+        // An NPC hides its published garments while Nearby NPCs is on.
+        let npc=NpcEntry{ped:1,owner:2,gfx,uncovered:1,rows,detail:0,skip:0,src:0,trigger:usize::MAX};
+        table.publish_all(0,0,0,&[[0;3];64],&[npc],&none,&[],&[],0);
+        run(false,true);
+        assert_eq!(mask(),1<<3|1<<20|1<<35);
+        table.publish_all(0,0,0,&[[0;3];64],&[],&none,&[],&[],0);
+        run(false,false);
+        assert_eq!(mask(),1<<3);
     }
 
     #[test]
