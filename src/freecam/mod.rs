@@ -15,10 +15,10 @@ pub fn is_ready() -> bool {
     config::is_ready()
 }
 
-/// Whether the input lock has to hold the player. Only where the runtime replaces the controls:
-/// they never reach the pad hooks here, which do it under LARP.
+/// Whether the input lock has to hold the player: everywhere but under LARP, where the pad
+/// hooks here see all of the controls and do it.
 pub(crate) fn holds_player() -> bool {
-    crate::runtime().replaces_controls()
+    crate::runtime().freecam_locks_input()
         && input::FREECAM_ACTIVE.load(std::sync::atomic::Ordering::Acquire)
         && config::freeze_player_input()
 }

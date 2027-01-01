@@ -27,11 +27,12 @@ fn unix_secs() -> u64 {
 }
 
 /// The saves the running game uses: Darner's data folder, the one Tequila Native was
-/// started with, else the one next to the mods folder (LARP).
+/// started with, CNF's own folder, else the one next to the mods folder (LARP).
 fn saves(mods: &Path) -> Result<PathBuf, backup::Error> {
     let env = |name: &str| std::env::var_os(name);
     let beside = || Ok(mods.parent().ok_or(backup::Error::NoDataFolder)?.join("data"));
     let (data, sub) = match crate::runtime() {
+        crate::Runtime::Cnf => return backup::cnf_saves(&env),
         crate::Runtime::Darner => backup::darner_saves(&env)?,
         crate::Runtime::TequilaNative => backup::tequila_native_saves(&env, beside()?)?,
         crate::Runtime::Larp => (beside()?, "saves".into()),

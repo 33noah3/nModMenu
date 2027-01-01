@@ -52,6 +52,8 @@ pub(crate) enum Runtime {
     Darner,
     /// The game as a Windows program that starts in Tequila's library.
     TequilaNative,
+    /// A program of its own that maps the game. Mods get in through a separate loader.
+    Cnf,
 }
 impl Runtime {
     fn name(self) -> &'static str {
@@ -59,17 +61,23 @@ impl Runtime {
             Runtime::Larp => "LARP",
             Runtime::Darner => "Darner",
             Runtime::TequilaNative => "Tequila Native",
+            Runtime::Cnf => "CNF",
         }
     }
     /// It loads mods before it installs its own hooks and refuses to start when a
     /// call it hooks (the camera update) is already redirected.
     fn hooks_after_mods(self) -> bool {
-        self != Runtime::Larp
+        matches!(self, Runtime::Darner | Runtime::TequilaNative)
     }
     /// It replaces the game's controls: what a mod does to pad and keys counts only
     /// through the library behind the game's GameInput import, and the game's own pad
     /// readers are never called.
     pub(crate) fn replaces_controls(self) -> bool {
+        matches!(self, Runtime::Darner | Runtime::TequilaNative)
+    }
+    /// The freecam holds the player with the input lock and leaves the mouse look's call
+    /// sites alone. Under CNF a keyboard mod feeds the game past the pad hooks and wants them.
+    pub(crate) fn freecam_locks_input(self) -> bool {
         self != Runtime::Larp
     }
 }
@@ -83,6 +91,8 @@ fn detect(program: &std::path::Path, program_size: u32, tequila_library: bool) -
         Runtime::TequilaNative
     } else if program.file_name().is_some_and(|name| name.eq_ignore_ascii_case("darner.exe")) {
         Runtime::Darner
+    } else if program.file_name().is_some_and(|name| name.eq_ignore_ascii_case("cnf.exe")) {
+        Runtime::Cnf
     } else {
         Runtime::Larp
     }
@@ -182,6 +192,7 @@ mod start_tests {
         let at = |p: &str, size, library| detect(std::path::Path::new(p), size, library);
         assert_eq!(at(r"C:\games\darner\native\Darner.exe", TITLE_IMAGE_SIZE, false), Runtime::Darner);
         assert_eq!(at(r"C:\games\lmb\bin\larp-znver5.exe", LOADER, false), Runtime::Larp);
+        assert_eq!(at(r"C:\games\cnf\bin\cnf.exe", LOADER, false), Runtime::Cnf);
         assert_eq!(at("", 0, false), Runtime::Larp);
         // Tequila names the Classic program while Native loads its mods, and its own afterwards.
         for path in [r"C:\games\tequila\tequila.exe", r"C:\games\tequila\native\tequila.exe"] {
@@ -195,10 +206,13 @@ mod start_tests {
     }
 
     #[test]
-    fn only_larp_builds_are_hooked_at_once() {
-        assert!(!Runtime::Larp.hooks_after_mods() && !Runtime::Larp.replaces_controls());
+    fn only_darner_and_tequila_native_are_hooked_late() {
+        for runtime in [Runtime::Larp, Runtime::Cnf] {
+            assert!(!runtime.hooks_after_mods() && !runtime.replaces_controls());
+            assert_eq!(runtime.freecam_locks_input(), runtime == Runtime::Cnf);
+        }
         for runtime in [Runtime::Darner, Runtime::TequilaNative] {
-            assert!(runtime.hooks_after_mods() && runtime.replaces_controls());
+            assert!(runtime.hooks_after_mods() && runtime.replaces_controls() && runtime.freecam_locks_input());
         }
     }
 
@@ -208,7 +222,7 @@ mod start_tests {
         assert_eq!(own_image_size(Runtime::TequilaNative, TITLE_IMAGE_SIZE), TITLE_IMAGE_SIZE);
         // Another build stays another build.
         assert_eq!(own_image_size(Runtime::TequilaNative, 0x0abc_e3a0), 0x0abc_e3a0);
-        for runtime in [Runtime::Larp, Runtime::Darner] {
+        for runtime in [Runtime::Larp, Runtime::Darner, Runtime::Cnf] {
             assert_eq!(own_image_size(runtime, 0x0b07_3000), 0x0b07_3000);
         }
     }

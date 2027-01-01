@@ -75,6 +75,13 @@ pub fn tequila_native_saves(env: &dyn Fn(&str) -> Option<OsString>, beside: Path
     Ok((set("LARP_DATA_DIR").map_or(beside, Into::into), profile_saves(profile)?))
 }
 
+/// CNF keeps the saves of all users in one folder.
+pub fn cnf_saves(env: &dyn Fn(&str) -> Option<OsString>) -> Result<PathBuf, Error> {
+    let local = env("LOCALAPPDATA").filter(|v| !v.is_empty()).ok_or(Error::NoDataFolder)?;
+    let saves = Path::new(&local).join("cnf").join("GameSave");
+    if saves.is_dir() { Ok(saves) } else { Err(Error::NoSaveFolder) }
+}
+
 fn profile_saves(profile: Option<OsString>) -> Result<PathBuf, Error> {
     match profile.map(|p| p.to_string_lossy().into_owned()).as_deref() {
         None | Some("" | "main") => Ok("saves".into()),
@@ -411,6 +418,16 @@ mod tests {
         assert_eq!(find(Some("p2"), Some(moved.clone())), Ok(second));
         assert_eq!(find(Some("main"), Some(moved)), Err(Error::NoSaveFolder));
         assert_eq!(find(Some(".."), None), Err(Error::NoDataFolder));
+    }
+
+    #[test]
+    fn cnf_saves_are_in_its_own_folder() {
+        let t = Tmp::new("cnf");
+        let env = |_: &str| Some(t.0.clone().into());
+        assert_eq!(cnf_saves(&env), Err(Error::NoSaveFolder));
+        put(&t.0, "cnf/GameSave/user/scid/a/v1/0", b"save");
+        assert_eq!(cnf_saves(&env), Ok(t.0.join("cnf").join("GameSave")));
+        assert_eq!(cnf_saves(&|_| None), Err(Error::NoDataFolder));
     }
 
     #[test]

@@ -819,7 +819,7 @@ pub fn install_all(gm: GameModule) -> bool {
     // Darner's TrueKeys wants these two call sites itself and falls back to a worse mouse look
     // when they are taken. The freecam overrides the camera anyway. Under Tequila Native a TrueKeys
     // mod may still come after this, and the player is held there as well.
-    if crate::runtime().replaces_controls() {
+    if crate::runtime().freecam_locks_input() {
         super::log::log_info!("SKIPPED: LOOK_PULL sites left to {}", crate::runtime().name());
         return true;
     }

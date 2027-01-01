@@ -609,6 +609,28 @@ unsafe extern "system" fn hooked_get_key_state(vk: i32) -> i16 {
     filter_atomic_key(vk, raw, is_holding())
 }
 
+/// CNF reads its keyboard only here: without the release it would take a key that was down when
+/// the menu opened as held for good.
+unsafe fn is_key_release(hraw: usize) -> bool {
+    use windows::Win32::UI::Input::{GetRawInputData, HRAWINPUT, RAWINPUT, RAWINPUTHEADER, RID_INPUT};
+    let mut raw = RAWINPUT::default();
+    let mut size = size_of::<RAWINPUT>() as u32;
+    let got = GetRawInputData(
+        HRAWINPUT(hraw as _),
+        RID_INPUT,
+        Some((&raw mut raw).cast()),
+        &mut size,
+        size_of::<RAWINPUTHEADER>() as u32,
+    );
+    got != u32::MAX && is_release(&raw)
+}
+
+fn is_release(raw: &windows::Win32::UI::Input::RAWINPUT) -> bool {
+    const RIM_TYPEKEYBOARD: u32 = 1;
+    const RI_KEY_BREAK: u16 = 1;
+    raw.header.dwType == RIM_TYPEKEYBOARD && unsafe { raw.data.keyboard.Flags } & RI_KEY_BREAK != 0
+}
+
 unsafe extern "system" fn hooked_get_raw_input_data(
     hraw: usize,
     command: u32,
@@ -616,7 +638,7 @@ unsafe extern "system" fn hooked_get_raw_input_data(
     size: *mut u32,
     header_size: u32,
 ) -> u32 {
-    if is_holding() {
+    if is_holding() && !(crate::runtime() == crate::Runtime::Cnf && is_key_release(hraw)) {
         // VODKA's 1:1 mouse-look raw_input() treats u32::MAX as failure and
         // drops the packet, so no camera delta accumulates while the menu is open.
         return u32::MAX;
@@ -1809,6 +1831,17 @@ mod tests {
         assert!(!should_block_vk(0));
         assert!(!should_block_vk(255));
         assert!(!should_block_vk(-1));
+    }
+
+    #[test]
+    fn only_key_releases_pass_the_raw_input_lock() {
+        let mut raw = windows::Win32::UI::Input::RAWINPUT::default();
+        raw.header.dwType = 1;
+        assert!(!is_release(&raw));
+        raw.data.keyboard.Flags = 1 | 2;
+        assert!(is_release(&raw));
+        raw.header.dwType = 0;
+        assert!(!is_release(&raw));
     }
 
     #[test]
